@@ -61,8 +61,8 @@ class CoopFedEvent(models.Model):
     status = fields.Selection([
         ('pending', 'Ждёт печати'),
         ('ok', 'Подписано'),
-        ('suspect', 'Сомнительно'),
-        ('deferred', 'Отложено — пропуск в номерах'),
+        ('suspect', 'На проверке'),
+        ('deferred', 'Досылается'),
         ('rejected', 'Отвергнуто'),
         ('unknown_type', 'Незнакомый тип — сохранено'),
     ], string='Состояние', default='pending', required=True, readonly=True, index=True)

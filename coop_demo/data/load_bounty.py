@@ -829,7 +829,11 @@ def _demo_tasks_to_projects(env, Task, methods):
     Move = env['coop.project.token.move'].sudo()
     for task in Task.search([('payer_kind', '=', 'project'), ('state', '=', 'accepted'),
                              ('project_id', '!=', False), ('assignee_id', '!=', False)]):
-        if not Move.search_count([('task_id', '=', task.id)]):
+        existing = Move.search([('task_id', '=', task.id)])
+        # Начисления по бывшим задачам «только за долю» (до решения 690)
+        # заведены с нулём — сумма задачи им положена (№ 467).
+        existing.filtered(lambda m: not m.amount).write({'amount': task.reward_tokens})
+        if not existing:
             Move.create({'project_id': task.project_id.id, 'partner_id': task.assignee_id.id,
                          'amount': task.reward_tokens, 'task_id': task.id,
                          'date': task.accepted_on or fields.Date.context_today(task),

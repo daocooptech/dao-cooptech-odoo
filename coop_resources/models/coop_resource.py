@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 import logging
+import re
+
+from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
 from odoo.tools.safe_eval import safe_eval
@@ -751,26 +754,129 @@ class CoopResource(models.Model):
         string='Показывать телефон', default=False,
         help='Выключено — номер видят только ваши друзья и стороны сделок '
              'с вами. Включено — все вошедшие на платформу.')
+    # Владелец 28.11: вместо галочки — «Нет / Всем / Только друзьям»; у
+    # организации друзей нет — ей две кнопки (`phone_visibility_org`).
+    # `show_phone` остался в базе для старых миграций, экраны его не читают.
+    phone_visibility = fields.Selection([
+        ('none', 'Нет'),
+        ('all', 'Всем'),
+        ('friends', 'Только друзьям'),
+    ], string='Показывать телефон', default='friends', required=True)
+    phone_visibility_org = fields.Selection([
+        ('none', 'Нет'),
+        ('all', 'Всем'),
+    ], string='Показывать телефон', compute='_compute_phone_visibility_org',
+        inverse='_inverse_phone_visibility_org')
+    owner_is_company = fields.Boolean(related='owner_id.is_company')
     owner_has_phone = fields.Boolean(
         string='Можно показать номер', compute='_compute_owner_has_phone')
 
-    @api.depends_context('uid')
-    @api.depends('owner_id', 'contact_method', 'show_phone')
-    def _compute_owner_has_phone(self):
-        user = self.env.user
-        mine = user.coop_actor_partner_ids if not user._is_public() \
-            else self.env['res.partner']
-        closed_owners = self.filtered(
-            lambda r: not r.show_phone and r.owner_id not in mine).owner_id
-        linked = set()
-        for actor in mine:
-            linked |= closed_owners.sudo()._coop_linked_to(actor)
+    @api.depends('phone_visibility')
+    def _compute_phone_visibility_org(self):
         for record in self:
-            owner = record.owner_id.sudo()
-            allowed = bool(mine) and (
-                record.show_phone or owner in mine or owner.id in linked)
+            record.phone_visibility_org = 'all' if record.phone_visibility == 'all' else 'none'
+
+    def _inverse_phone_visibility_org(self):
+        for record in self:
+            record.phone_visibility = record.phone_visibility_org or 'none'
+
+    def _coop_contact_allowed(self):
+        """{id объявления: виден ли номер и мессенджеры текущему вошедшему}."""
+        user = self.env.user
+        mine = user.coop_actor_partner_ids if not user._is_public()             else self.env['res.partner']
+        friend_owners = set()
+        asking = self.filtered(lambda r: r.phone_visibility == 'friends'
+                               and r.owner_id not in mine).owner_id
+        if mine and asking and 'coop.friendship' in self.env:
+            for link in self.env['coop.friendship'].sudo().search([
+                    ('state', '=', 'accepted'), '|',
+                    '&', ('requester_id', 'in', mine.ids), ('addressee_id', 'in', asking.ids),
+                    '&', ('addressee_id', 'in', mine.ids), ('requester_id', 'in', asking.ids)]):
+                friend_owners.add(link.addressee_id.id if link.requester_id in mine
+                                  else link.requester_id.id)
+        result = {}
+        for record in self:
+            owner = record.owner_id
+            result[record.id] = bool(mine) and (
+                owner in mine
+                or record.phone_visibility == 'all'
+                or (record.phone_visibility == 'friends' and owner.id in friend_owners))
+        return result
+
+    # Связь в объявлении (№ 486, владелец 27.10): телефон и мессенджеры —
+    # из профиля или свои для этого объявления. Видны тем же, кому номер.
+    contact_source = fields.Selection([
+        ('profile', 'Из профиля'),
+        ('own', 'Свои для объявления'),
+    ], string='Контакты', default='profile', required=True)
+    contact_phone = fields.Char(string='Телефон для объявления')
+    contact_telegram = fields.Char(string='Telegram', help='Имя после @ или ссылка.')
+    contact_whatsapp = fields.Char(string='WhatsApp', help='Номер телефона.')
+    contact_max = fields.Char(string='MAX', help='Имя или ссылка.')
+    contact_messengers = fields.Html(
+        string='Мессенджеры', compute='_compute_contact_messengers',
+        sanitize=False)
+
+    @api.depends_context('uid')
+    @api.depends('owner_id', 'contact_method', 'phone_visibility', 'contact_source', 'contact_phone')
+    def _compute_owner_has_phone(self):
+        allowed = self._coop_contact_allowed()
+        for record in self:
             record.owner_has_phone = bool(
-                allowed and record.contact_method != 'messages' and owner.phone)
+                allowed[record.id] and record.contact_method != 'messages'
+                and record._coop_contact_phone())
+
+    def _coop_contact_phone(self):
+        """Номер объявления: свой, если указан, иначе из профиля."""
+        self.ensure_one()
+        if self.contact_source == 'own' and self.contact_phone:
+            return self.contact_phone
+        return self.owner_id.sudo().phone
+
+    def _coop_messengers(self):
+        """[(название, адрес ссылки, подпись)] — свои или из строк профиля."""
+        self.ensure_one()
+        if self.contact_source == 'own':
+            raw = [('Telegram', self.contact_telegram), ('WhatsApp', self.contact_whatsapp),
+                   ('MAX', self.contact_max)]
+        else:
+            raw = []
+            for line in self.owner_id.sudo().coop_contact_line_ids:
+                name = (line.name or '').lower()
+                for key, label in (('telegram', 'Telegram'), ('телеграм', 'Telegram'),
+                                   ('whatsapp', 'WhatsApp'), ('вацап', 'WhatsApp'),
+                                   ('max', 'MAX'), ('макс', 'MAX')):
+                    if key in name:
+                        raw.append((label, line.value))
+                        break
+        result = []
+        for label, value in raw:
+            value = (value or '').strip()
+            if not value:
+                continue
+            if value.startswith('http'):
+                url = value
+            elif label == 'Telegram':
+                url = 'https://t.me/%s' % value.lstrip('@')
+            elif label == 'WhatsApp':
+                url = 'https://wa.me/%s' % re.sub(r'\D', '', value)
+            else:
+                url = 'https://max.ru/%s' % value.lstrip('@')
+            result.append((label, url, value))
+        return result
+
+    @api.depends_context('uid')
+    @api.depends('owner_id', 'contact_source', 'contact_telegram', 'contact_whatsapp',
+                 'contact_max', 'phone_visibility')
+    def _compute_contact_messengers(self):
+        """Мессенджеры на витрине — тем же, кому номер."""
+        allowed_map = self._coop_contact_allowed()
+        for record in self:
+            allowed = allowed_map[record.id]
+            items = record._coop_messengers() if allowed else []
+            record.contact_messengers = Markup('').join(
+                Markup('<a href="%s" target="_blank" rel="noopener">%s</a> ')
+                % (url, label) for label, url, _value in items) or False
 
     def coop_owner_phone(self):
         """Номер владельца по нажатию «Показать номер»."""
@@ -778,8 +884,7 @@ class CoopResource(models.Model):
         self.check_access('read')
         if not self.owner_has_phone:
             return False
-        owner = self.owner_id.sudo()
-        return owner.phone
+        return self._coop_contact_phone()
 
     @api.depends_context('uid')
     @api.depends('state', 'owner_id')

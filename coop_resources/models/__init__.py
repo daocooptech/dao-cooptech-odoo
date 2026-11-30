@@ -8,3 +8,4 @@ from . import coop_resource_term
 from . import coop_resource_word
 from . import coop_resource_uom
 from . import coop_resource_image
+from . import coop_resource_view

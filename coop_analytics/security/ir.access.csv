@@ -2,3 +2,5 @@ id,name,model_id,group_id/id,operation,domain
 rule_account_activity_own,Своя активность,coop.account.activity,base.group_user,r,"[('partner_id', '=', user.partner_id.id)]"
 rule_analytics_plan_own,Свои планы,coop.analytics.plan,base.group_user,r,"[('partner_id', 'in', user.coop_actor_partner_ids.ids)]"
 rule_account_snapshot_own,Свои снимки показателей,coop.account.snapshot,base.group_user,r,"[('partner_id', '=', user.partner_id.id)]"
+rule_listing_funnel_own,Воронка своих объявлений,coop.listing.funnel,base.group_user,r,"[('owner_id', 'in', user.coop_actor_partner_ids.ids)]"
+rule_listing_funnel_system,Воронка объявлений — администратор,coop.listing.funnel,base.group_system,r,

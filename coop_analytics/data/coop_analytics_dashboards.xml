@@ -236,6 +236,79 @@
   </record>
 
   <!--
+    Объявления — воронка «просмотры → избранное → обращение → сделка» по
+    своим объявлениям (кусок 5б задачи 494, владелец 28.11). Источник —
+    модель-отчёт `coop.listing.funnel`; просмотры пишет `coop_resources`.
+  -->
+  <record id="dashboard_listings" model="spreadsheet.dashboard">
+    <field name="name">Объявления</field>
+    <field name="spreadsheet_binary_data" type="bytes" file="coop_analytics/data/dashboards/listings.json"/>
+    <field name="dashboard_group_id" ref="dashboard_group_platform"/>
+    <field name="group_ids" eval="[Command.set([ref('base.group_user')])]"/>
+    <field name="sequence">25</field>
+    <field name="is_published">True</field>
+  </record>
+  <record id="action_coop_an_dash_listings" model="ir.actions.client">
+    <field name="name">Объявления</field>
+    <field name="tag">action_spreadsheet_dashboard</field>
+    <field name="path">analytics-listings</field>
+    <field name="params" eval="{'dashboard_id': ref('dashboard_listings'), 'coop_single': True}"/>
+    <field name="context">{'coop_section': 1}</field>
+  </record>
+  <record id="view_coop_an_listings_graph" model="ir.ui.view">
+    <field name="name">coop.listing.funnel.graph</field>
+    <field name="model">coop.listing.funnel</field>
+    <field name="arch" type="xml">
+      <graph string="Объявления" type="bar">
+        <field name="step"/>
+      </graph>
+    </field>
+  </record>
+  <record id="view_coop_an_listings_pivot" model="ir.ui.view">
+    <field name="name">coop.listing.funnel.pivot</field>
+    <field name="model">coop.listing.funnel</field>
+    <field name="arch" type="xml">
+      <pivot string="Объявления">
+        <field name="resource_id" type="row"/>
+        <field name="step" type="col"/>
+      </pivot>
+    </field>
+  </record>
+  <record id="view_coop_an_listings_search" model="ir.ui.view">
+    <field name="name">coop.listing.funnel.search</field>
+    <field name="model">coop.listing.funnel</field>
+    <field name="arch" type="xml">
+      <search string="Объявления">
+        <field name="resource_id"/>
+        <field name="category_id"/>
+        <field name="city"/>
+        <filter name="mine" string="Мои объявления" domain="[('owner_id.coop_is_me', '=', True)]"/>
+        <separator/>
+        <filter name="offer" string="Предложения" domain="[('listing_type', '=', 'offer')]"/>
+        <filter name="request" string="Спрос" domain="[('listing_type', '=', 'request')]"/>
+        <separator/>
+        <filter name="event_date" string="Дата" date="event_date"/>
+        <filter name="by_step" string="Шаг воронки" context="{'group_by': 'step'}"/>
+        <filter name="by_category" string="Рубрика" context="{'group_by': 'category_id'}"/>
+        <filter name="by_resource" string="Объявление" context="{'group_by': 'resource_id'}"/>
+        <filter name="by_month" string="Месяц" context="{'group_by': 'event_date:month'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="action_coop_an_rep_listings" model="ir.actions.act_window">
+    <field name="name">Объявления</field>
+    <field name="res_model">coop.listing.funnel</field>
+    <field name="path">analytics-listings-report</field>
+    <field name="view_mode">graph,pivot</field>
+    <field name="search_view_id" ref="view_coop_an_listings_search"/>
+    <field name="context">{'search_default_mine': 1}</field>
+    <field name="view_ids"
+           eval="[(5, 0, 0),
+                  (0, 0, {'view_mode': 'graph', 'view_id': ref('view_coop_an_listings_graph')}),
+                  (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_coop_an_listings_pivot')})]"/>
+  </record>
+
+  <!--
     CRM и Пайщики — дашборды организаций (кусок 5 задачи 494, выбор
     владельца 28.11). CRM — пользователям продаж, как «Продажи»; Пайщики —
     правлению, ревизии и администратору: чьи счета видно, решают правила
@@ -335,6 +408,12 @@
             action="action_coop_an_dash_deals" sequence="10"/>
   <menuitem id="menu_coop_analytics_deals" name="Отчёт" parent="menu_coop_an_sec_deals"
             action="action_coop_an_deals" sequence="20"/>
+  <menuitem id="menu_coop_an_sec_listings" name="Объявления" parent="menu_coop_analytics_root"
+            action="action_coop_an_dash_listings" sequence="33"/>
+  <menuitem id="menu_coop_an_tab_listings_dash" name="Дашборд" parent="menu_coop_an_sec_listings"
+            action="action_coop_an_dash_listings" sequence="10"/>
+  <menuitem id="menu_coop_an_tab_listings_report" name="Отчёт" parent="menu_coop_an_sec_listings"
+            action="action_coop_an_rep_listings" sequence="20"/>
   <menuitem id="menu_coop_an_sec_trust" name="Доверие" parent="menu_coop_analytics_root"
             action="action_coop_an_dash_trust" sequence="35"/>
   <menuitem id="menu_coop_an_sec_projects" name="Проекты" parent="menu_coop_analytics_root"

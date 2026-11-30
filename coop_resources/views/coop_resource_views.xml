@@ -280,6 +280,11 @@
                 <li class="coop-meta_state" invisible="condition == 'na' or not condition">
                   <field name="condition" readonly="1" nolabel="1"/>
                 </li>
+                <!-- Просмотры — как на досках объявлений (задача 494, кусок 5б). -->
+                <li class="coop-meta_views" invisible="not view_count">
+                  <field name="view_count" invisible="1"/>
+                  <field name="view_count_display" readonly="1" nolabel="1"/>
+                </li>
               </ul>
               <hr class="coop-show_rule"/>
               <!--
@@ -327,7 +332,9 @@
                     <field name="condition" widget="coop_inline"/>
                     <field name="bargain"/>
                     <field name="contact_method" widget="coop_inline"/>
-                    <field name="show_phone" invisible="contact_method == 'messages'"/>
+                    <field name="owner_is_company" invisible="1"/>
+                    <field name="phone_visibility" invisible="contact_method == 'messages' or owner_is_company"/>
+                    <field name="phone_visibility_org" invisible="contact_method == 'messages' or not owner_is_company"/>
                     <field name="owner_id" widget="coop_inline"/>
                   </group>
                 </group>
@@ -418,6 +425,9 @@
                 </dl>
                 <ul class="coop-owner_lines" invisible="not contact_method">
                   <li><field name="contact_method" readonly="1" nolabel="1"/></li>
+                  <li class="coop-owner_messengers" invisible="not contact_messengers">
+                    <field name="contact_messengers" readonly="1" nolabel="1"/>
+                  </li>
                 </ul>
                 <div class="coop-owner_acts" invisible="not can_respond">
                   <button name="action_message_owner" type="object" class="btn-secondary"
@@ -708,8 +718,37 @@
                     <field name="contact_method" widget="badges_selection" nolabel="1"/>
                   </div>
                   <div class="coop-add_field" invisible="contact_method == 'messages'">
-                    <label for="show_phone" string="Показывать телефон"/>
-                    <field name="show_phone" nolabel="1"/>
+                    <label for="phone_visibility" string="Показывать телефон"/>
+                    <field name="owner_is_company" invisible="1"/>
+                    <field name="phone_visibility" widget="badges_selection" nolabel="1"
+                           invisible="owner_is_company"/>
+                    <field name="phone_visibility_org" widget="badges_selection" nolabel="1"
+                           invisible="not owner_is_company"/>
+                  </div>
+                  <!-- Телефон и мессенджеры — из профиля или свои (№ 486). -->
+                  <div class="coop-add_field">
+                    <label for="contact_source" string="Контакты"/>
+                    <field name="contact_source" widget="badges_selection" nolabel="1"/>
+                  </div>
+                  <div class="coop-add_row" invisible="contact_source != 'own'">
+                    <div class="coop-add_field" invisible="contact_method == 'messages'">
+                      <label for="contact_phone" string="Телефон"/>
+                      <field name="contact_phone" nolabel="1" widget="phone" placeholder="+7 900 000-00-00"/>
+                    </div>
+                    <div class="coop-add_field">
+                      <label for="contact_telegram" string="Telegram"/>
+                      <field name="contact_telegram" nolabel="1" placeholder="@имя"/>
+                    </div>
+                  </div>
+                  <div class="coop-add_row" invisible="contact_source != 'own'">
+                    <div class="coop-add_field">
+                      <label for="contact_whatsapp" string="WhatsApp"/>
+                      <field name="contact_whatsapp" nolabel="1" placeholder="+7 900 000-00-00"/>
+                    </div>
+                    <div class="coop-add_field">
+                      <label for="contact_max" string="MAX"/>
+                      <field name="contact_max" nolabel="1" placeholder="Имя или ссылка"/>
+                    </div>
                   </div>
                 </div>
               </section>

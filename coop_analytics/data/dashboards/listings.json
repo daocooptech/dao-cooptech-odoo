@@ -1,0 +1,1382 @@
+{
+ "borders": {
+  "1": {
+   "bottom": {
+    "color": "#d2d2cb",
+    "style": "thin"
+   }
+  }
+ },
+ "chartOdooMenusReferences": {
+  "0a73e546-50b1-5d4d-9749-8f0819685267": "coop_analytics.menu_coop_an_tab_listings_report",
+  "0b511804-30cb-5e70-9d6c-61c01e3627f3": "coop_analytics.menu_coop_an_tab_listings_report",
+  "16a92589-58ed-5c20-be65-094144246af1": "coop_analytics.menu_coop_an_tab_listings_report",
+  "561b6d3b-5967-5397-b431-ae01df44400d": "coop_analytics.menu_coop_an_tab_listings_report",
+  "75d11a91-871e-5155-ac01-16ea6c0f3a08": "coop_analytics.menu_coop_an_tab_listings_report",
+  "86aa6232-b7b7-5d56-bbfa-c0c4a331f0ff": "coop_analytics.menu_coop_an_tab_listings_report",
+  "884b5d04-1f93-57c1-9835-035f3d6cb3cc": "coop_analytics.menu_coop_an_tab_listings_report",
+  "8ed088f4-298a-50fb-955e-56ae9b6b94ac": "coop_analytics.menu_coop_an_tab_listings_report",
+  "9a310ba6-9c2b-55c1-a6b3-0f88ff79de19": "coop_analytics.menu_coop_an_tab_listings_report",
+  "ab161572-4ff2-5d1b-bc77-477128c8b4d6": "coop_analytics.menu_coop_an_tab_listings_report",
+  "e12d731d-e825-50ca-b600-fefbec792ebc": "coop_analytics.menu_coop_an_tab_listings_report"
+ },
+ "customTableStyles": {},
+ "formats": {
+  "1": "#,##0",
+  "2": "0[$ %]"
+ },
+ "globalFilters": [
+  {
+   "defaultValue": "last_12_months",
+   "id": "1dba296a-12fb-572f-9b1a-94c00fcc079d",
+   "label": "Период",
+   "type": "date"
+  },
+  {
+   "id": "4ef65877-6698-5242-b693-842a348ef7c1",
+   "label": "Город",
+   "rangesOfAllowedValues": [
+    "Lists!A1:A35"
+   ],
+   "type": "text"
+  },
+  {
+   "defaultValueDisplayNames": [],
+   "id": "17d4794f-1a25-5337-ae3c-8f7a386460bc",
+   "label": "Рубрика",
+   "modelName": "coop.resource.category",
+   "type": "relation"
+  },
+  {
+   "id": "736ff443-8150-53a0-87da-15ad71ed5fa2",
+   "label": "Тип объявления",
+   "resModel": "coop.listing.funnel",
+   "selectionField": "listing_type",
+   "type": "selection"
+  }
+ ],
+ "listNextId": 1,
+ "lists": {},
+ "pivotNextId": 13,
+ "pivots": {
+  "1": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "1_view"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": 0,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "1",
+   "id": "1",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "просмотры",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  },
+  "10": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "1_view"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": 0,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "10",
+   "id": "10",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "Рубрика",
+   "rows": [
+    {
+     "fieldName": "category_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "__count",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "11": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "1_view"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": 0,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "11",
+   "id": "11",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "Объявление",
+   "rows": [
+    {
+     "fieldName": "resource_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "__count",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "12": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "3_inquiry"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": 0,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "12",
+   "id": "12",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "Объявление",
+   "rows": [
+    {
+     "fieldName": "resource_id"
+    }
+   ],
+   "sortedColumn": {
+    "domain": [],
+    "measure": "__count",
+    "order": "desc"
+   },
+   "type": "ODOO"
+  },
+  "2": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "1_view"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": -1,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "2",
+   "id": "2",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "просмотры — прошлый период",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  },
+  "3": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "2_favorite"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": 0,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "3",
+   "id": "3",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "избранное",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  },
+  "4": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "2_favorite"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": -1,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "4",
+   "id": "4",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "избранное — прошлый период",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  },
+  "5": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "3_inquiry"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": 0,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "5",
+   "id": "5",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "обращения",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  },
+  "6": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "3_inquiry"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": -1,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "6",
+   "id": "6",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "обращения — прошлый период",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  },
+  "7": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "4_deal"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": 0,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "7",
+   "id": "7",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "сделки",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  },
+  "8": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "step",
+     "=",
+     "4_deal"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+     "chain": "event_date",
+     "offset": -1,
+     "type": "date"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "8",
+   "id": "8",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.listing.funnel",
+   "name": "сделки — прошлый период",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  },
+  "9": {
+   "columns": [],
+   "context": {},
+   "domain": [
+    [
+     "owner_id.coop_is_me",
+     "=",
+     true
+    ],
+    [
+     "state",
+     "=",
+     "published"
+    ]
+   ],
+   "fieldMatching": {
+    "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+     "chain": "category_id",
+     "type": "many2one"
+    },
+    "4ef65877-6698-5242-b693-842a348ef7c1": {
+     "chain": "city",
+     "type": "char"
+    },
+    "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+     "chain": "listing_type",
+     "type": "selection"
+    }
+   },
+   "formulaId": "9",
+   "id": "9",
+   "measures": [
+    {
+     "fieldName": "__count",
+     "id": "__count"
+    }
+   ],
+   "model": "coop.resource",
+   "name": "опубликованные",
+   "rows": [],
+   "sortedColumn": null,
+   "type": "ODOO"
+  }
+ },
+ "revisionId": "START_REVISION",
+ "settings": {
+  "locale": {
+   "code": "ru_RU",
+   "dateFormat": "dd.mm.yyyy",
+   "decimalSeparator": ",",
+   "formulaArgSeparator": ";",
+   "name": "Russian",
+   "thousandsSeparator": " ",
+   "timeFormat": "hh:mm:ss",
+   "weekStart": 1
+  }
+ },
+ "sheets": [
+  {
+   "areGridLinesVisible": false,
+   "borders": {
+    "A11:G11": 1,
+    "A28:C28": 1,
+    "A45:C45": 1,
+    "A62:C62": 1,
+    "E28:G28": 1,
+    "E45:G45": 1,
+    "E62:G62": 1
+   },
+   "cells": {
+    "A11": "Воронка: просмотры → избранное → обращение → сделка",
+    "A28": "Просмотры по месяцам",
+    "A45": "Просмотры — 15 рубрик",
+    "A62": "Больше всего просмотров",
+    "A63": "=PIVOT(11, 10, FALSE, FALSE)",
+    "E28": "Обращения по месяцам",
+    "E45": "Обращения: предложение или спрос",
+    "E62": "Больше всего обращений",
+    "E63": "=PIVOT(12, 10, FALSE, FALSE)"
+   },
+   "colNumber": 7,
+   "cols": {
+    "0": {
+     "size": 250
+    },
+    "1": {
+     "size": 110
+    },
+    "2": {
+     "size": 80
+    },
+    "3": {
+     "size": 20
+    },
+    "4": {
+     "size": 250
+    },
+    "5": {
+     "size": 110
+    },
+    "6": {
+     "size": 80
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [
+    {
+     "col": 0,
+     "data": {
+      "baseline": "Data!C2",
+      "baselineColorDown": "#b3413a",
+      "baselineColorUp": "#146b64",
+      "baselineDescr": {
+       "text": "к прошлому"
+      },
+      "baselineMode": "percentage",
+      "humanize": false,
+      "keyValue": "Data!B2",
+      "title": {
+       "bold": true,
+       "text": "Просмотры"
+      },
+      "type": "scorecard"
+     },
+     "height": 96,
+     "id": "0a73e546-50b1-5d4d-9749-8f0819685267",
+     "offset": {
+      "x": 0,
+      "y": 12
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 293
+    },
+    {
+     "col": 0,
+     "data": {
+      "baseline": "Data!C3",
+      "baselineColorDown": "#b3413a",
+      "baselineColorUp": "#146b64",
+      "baselineDescr": {
+       "text": "к прошлому"
+      },
+      "baselineMode": "difference",
+      "humanize": false,
+      "keyValue": "Data!B3",
+      "title": {
+       "bold": true,
+       "text": "В избранном"
+      },
+      "type": "scorecard"
+     },
+     "height": 96,
+     "id": "561b6d3b-5967-5397-b431-ae01df44400d",
+     "offset": {
+      "x": 303,
+      "y": 12
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 293
+    },
+    {
+     "col": 0,
+     "data": {
+      "baseline": "Data!C4",
+      "baselineColorDown": "#b3413a",
+      "baselineColorUp": "#146b64",
+      "baselineDescr": {
+       "text": "к прошлому"
+      },
+      "baselineMode": "difference",
+      "humanize": false,
+      "keyValue": "Data!B4",
+      "title": {
+       "bold": true,
+       "text": "Обращения"
+      },
+      "type": "scorecard"
+     },
+     "height": 96,
+     "id": "75d11a91-871e-5155-ac01-16ea6c0f3a08",
+     "offset": {
+      "x": 606,
+      "y": 12
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 293
+    },
+    {
+     "col": 0,
+     "data": {
+      "baseline": "Data!C5",
+      "baselineColorDown": "#b3413a",
+      "baselineColorUp": "#146b64",
+      "baselineDescr": {
+       "text": "к прошлому"
+      },
+      "baselineMode": "difference",
+      "humanize": false,
+      "keyValue": "Data!B5",
+      "title": {
+       "bold": true,
+       "text": "Сделки"
+      },
+      "type": "scorecard"
+     },
+     "height": 96,
+     "id": "9a310ba6-9c2b-55c1-a6b3-0f88ff79de19",
+     "offset": {
+      "x": 0,
+      "y": 118
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 293
+    },
+    {
+     "col": 0,
+     "data": {
+      "baseline": "Data!C6",
+      "baselineColorDown": "#b3413a",
+      "baselineColorUp": "#146b64",
+      "baselineDescr": {
+       "text": "к прошлому"
+      },
+      "baselineMode": "difference",
+      "humanize": false,
+      "keyValue": "Data!B6",
+      "title": {
+       "bold": true,
+       "text": "Из просмотра в обращение"
+      },
+      "type": "scorecard"
+     },
+     "height": 96,
+     "id": "0b511804-30cb-5e70-9d6c-61c01e3627f3",
+     "offset": {
+      "x": 303,
+      "y": 118
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 293
+    },
+    {
+     "col": 0,
+     "data": {
+      "baselineColorDown": "#b3413a",
+      "baselineColorUp": "#146b64",
+      "baselineMode": "difference",
+      "humanize": false,
+      "keyValue": "Data!B7",
+      "title": {
+       "bold": true,
+       "text": "Опубликовано сейчас"
+      },
+      "type": "scorecard"
+     },
+     "height": 96,
+     "id": "e12d731d-e825-50ca-b600-fefbec792ebc",
+     "offset": {
+      "x": 606,
+      "y": 118
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 293
+    },
+    {
+     "col": 0,
+     "data": {
+      "dataSets": [],
+      "fieldMatching": {
+       "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+        "chain": "category_id",
+        "type": "many2one"
+       },
+       "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+        "chain": "event_date",
+        "offset": 0,
+        "type": "date"
+       },
+       "4ef65877-6698-5242-b693-842a348ef7c1": {
+        "chain": "city",
+        "type": "char"
+       },
+       "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+        "chain": "listing_type",
+        "type": "selection"
+       }
+      },
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "step"
+       ],
+       "measure": "__count",
+       "mode": "bar",
+       "order": null,
+       "resModel": "coop.listing.funnel"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "owner_id.coop_is_me",
+         "=",
+         true
+        ]
+       ],
+       "groupBy": [
+        "step"
+       ],
+       "orderBy": []
+      },
+      "stacked": true,
+      "title": {
+       "text": ""
+      },
+      "type": "odoo_bar",
+      "verticalAxisPosition": "left"
+     },
+     "height": 345,
+     "id": "8ed088f4-298a-50fb-955e-56ae9b6b94ac",
+     "offset": {
+      "x": 0,
+      "y": 270
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 900
+    },
+    {
+     "col": 0,
+     "data": {
+      "dataSets": [],
+      "fieldMatching": {
+       "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+        "chain": "category_id",
+        "type": "many2one"
+       },
+       "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+        "chain": "event_date",
+        "offset": 0,
+        "type": "date"
+       },
+       "4ef65877-6698-5242-b693-842a348ef7c1": {
+        "chain": "city",
+        "type": "char"
+       },
+       "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+        "chain": "listing_type",
+        "type": "selection"
+       }
+      },
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "event_date:month"
+       ],
+       "measure": "__count",
+       "mode": "bar",
+       "order": null,
+       "resModel": "coop.listing.funnel"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "owner_id.coop_is_me",
+         "=",
+         true
+        ],
+        [
+         "step",
+         "=",
+         "1_view"
+        ]
+       ],
+       "groupBy": [
+        "event_date:month"
+       ],
+       "orderBy": []
+      },
+      "stacked": true,
+      "title": {
+       "text": ""
+      },
+      "type": "odoo_bar",
+      "verticalAxisPosition": "left"
+     },
+     "height": 345,
+     "id": "884b5d04-1f93-57c1-9835-035f3d6cb3cc",
+     "offset": {
+      "x": 0,
+      "y": 678
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 440
+    },
+    {
+     "col": 0,
+     "data": {
+      "dataSets": [],
+      "fieldMatching": {
+       "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+        "chain": "category_id",
+        "type": "many2one"
+       },
+       "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+        "chain": "event_date",
+        "offset": 0,
+        "type": "date"
+       },
+       "4ef65877-6698-5242-b693-842a348ef7c1": {
+        "chain": "city",
+        "type": "char"
+       },
+       "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+        "chain": "listing_type",
+        "type": "selection"
+       }
+      },
+      "legendPosition": "none",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "event_date:month"
+       ],
+       "measure": "__count",
+       "mode": "bar",
+       "order": null,
+       "resModel": "coop.listing.funnel"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "owner_id.coop_is_me",
+         "=",
+         true
+        ],
+        [
+         "step",
+         "=",
+         "3_inquiry"
+        ]
+       ],
+       "groupBy": [
+        "event_date:month"
+       ],
+       "orderBy": []
+      },
+      "stacked": true,
+      "title": {
+       "text": ""
+      },
+      "type": "odoo_bar",
+      "verticalAxisPosition": "left"
+     },
+     "height": 345,
+     "id": "ab161572-4ff2-5d1b-bc77-477128c8b4d6",
+     "offset": {
+      "x": 460,
+      "y": 678
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 440
+    },
+    {
+     "col": 0,
+     "data": {
+      "aggregated": false,
+      "dataSets": [
+       {
+        "dataRange": "Data!E1:E15"
+       }
+      ],
+      "dataSetsHaveTitle": false,
+      "labelRange": "Data!D1:D15",
+      "legendPosition": "none",
+      "stacked": false,
+      "title": {
+       "text": ""
+      },
+      "type": "bar",
+      "verticalAxisPosition": "left"
+     },
+     "height": 345,
+     "id": "86aa6232-b7b7-5d56-bbfa-c0c4a331f0ff",
+     "offset": {
+      "x": 0,
+      "y": 1086
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 440
+    },
+    {
+     "col": 0,
+     "data": {
+      "dataSets": [],
+      "fieldMatching": {
+       "17d4794f-1a25-5337-ae3c-8f7a386460bc": {
+        "chain": "category_id",
+        "type": "many2one"
+       },
+       "1dba296a-12fb-572f-9b1a-94c00fcc079d": {
+        "chain": "event_date",
+        "offset": 0,
+        "type": "date"
+       },
+       "4ef65877-6698-5242-b693-842a348ef7c1": {
+        "chain": "city",
+        "type": "char"
+       },
+       "736ff443-8150-53a0-87da-15ad71ed5fa2": {
+        "chain": "listing_type",
+        "type": "selection"
+       }
+      },
+      "legendPosition": "right",
+      "metaData": {
+       "cumulatedStart": false,
+       "groupBy": [
+        "listing_type"
+       ],
+       "measure": "__count",
+       "mode": "pie",
+       "order": null,
+       "resModel": "coop.listing.funnel"
+      },
+      "searchParams": {
+       "comparison": null,
+       "context": {},
+       "domain": [
+        [
+         "owner_id.coop_is_me",
+         "=",
+         true
+        ],
+        [
+         "step",
+         "=",
+         "3_inquiry"
+        ]
+       ],
+       "groupBy": [
+        "listing_type"
+       ],
+       "orderBy": []
+      },
+      "title": {
+       "text": ""
+      },
+      "type": "odoo_pie"
+     },
+     "height": 345,
+     "id": "16a92589-58ed-5c20-be65-094144246af1",
+     "offset": {
+      "x": 460,
+      "y": 1086
+     },
+     "row": 0,
+     "tag": "chart",
+     "width": 440
+    }
+   ],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "sheet1",
+   "isVisible": true,
+   "merges": [],
+   "name": "Dashboard",
+   "rowNumber": 75,
+   "rows": {
+    "10": {
+     "size": 40
+    },
+    "27": {
+     "size": 40
+    },
+    "44": {
+     "size": 40
+    },
+    "61": {
+     "size": 40
+    }
+   },
+   "styles": {
+    "A11": 1,
+    "A28": 1,
+    "A45": 1,
+    "A62": 1,
+    "E28": 1,
+    "E45": 1,
+    "E62": 1
+   },
+   "tables": []
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A2": "Просмотры",
+    "A3": "В избранном",
+    "A4": "Обращения",
+    "A5": "Сделки",
+    "A6": "Из просмотра в обращение",
+    "A7": "Опубликовано сейчас",
+    "B1": "Сейчас",
+    "B2": "=PIVOT.VALUE(1,\"__count\")",
+    "B3": "=PIVOT.VALUE(3,\"__count\")",
+    "B4": "=PIVOT.VALUE(5,\"__count\")",
+    "B5": "=PIVOT.VALUE(7,\"__count\")",
+    "B6": "=IFERROR(Data!B4/Data!B2*100,0)",
+    "B7": "=PIVOT.VALUE(9,\"__count\")",
+    "C1": "Прошлый период",
+    "C2": "=IFERROR(IF((PIVOT.VALUE(2,\"__count\"))=0,\"\",(PIVOT.VALUE(2,\"__count\"))),\"\")",
+    "C3": "=IFERROR(IF((PIVOT.VALUE(4,\"__count\"))=0,\"\",(PIVOT.VALUE(4,\"__count\"))),\"\")",
+    "C4": "=IFERROR(IF((PIVOT.VALUE(6,\"__count\"))=0,\"\",(PIVOT.VALUE(6,\"__count\"))),\"\")",
+    "C5": "=IFERROR(IF((PIVOT.VALUE(8,\"__count\"))=0,\"\",(PIVOT.VALUE(8,\"__count\"))),\"\")",
+    "C6": "=IFERROR(IF((IFERROR(Data!C4/Data!C2*100,0))=0,\"\",(IFERROR(Data!C4/Data!C2*100,0))),\"\")",
+    "D1": "=PIVOT(10, 15, FALSE, FALSE)"
+   },
+   "colNumber": 5,
+   "cols": {
+    "0": {
+     "size": 220
+    },
+    "1": {
+     "size": 140
+    },
+    "2": {
+     "size": 140
+    },
+    "3": {
+     "size": 140
+    },
+    "4": {
+     "size": 140
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {
+    "B2": 1,
+    "B3": 1,
+    "B4": 1,
+    "B5": 1,
+    "B6": 2,
+    "B7": 1,
+    "C2": 1,
+    "C3": 1,
+    "C4": 1,
+    "C5": 1,
+    "C6": 2
+   },
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "a54ef70c-6335-54ba-8d79-c40ad5ede099",
+   "isVisible": true,
+   "merges": [],
+   "name": "Data",
+   "rowNumber": 20,
+   "rows": {},
+   "styles": {
+    "A1": 2,
+    "B1": 2,
+    "C1": 2
+   },
+   "tables": []
+  },
+  {
+   "areGridLinesVisible": true,
+   "borders": {},
+   "cells": {
+    "A1": "Алтайский край",
+    "A10": "Ишим",
+    "A11": "Казань",
+    "A12": "Калининград",
+    "A13": "Кемерово",
+    "A14": "Краснодар",
+    "A15": "Красноярск",
+    "A16": "Курск",
+    "A17": "Магнитогорск",
+    "A18": "Москва",
+    "A19": "Нижний Новгород",
+    "A2": "Архангельск",
+    "A20": "Нижний Тагил",
+    "A21": "Новосибирск",
+    "A22": "Омск",
+    "A23": "Пермь",
+    "A24": "Псков",
+    "A25": "Ростов-на-Дону",
+    "A26": "Самара",
+    "A27": "Санкт-Петербург",
+    "A28": "Сочи",
+    "A29": "Тобольск",
+    "A3": "Владивосток",
+    "A30": "Тула",
+    "A31": "Тюмень",
+    "A32": "Уфа",
+    "A33": "Хабаровск",
+    "A34": "Челябинск",
+    "A35": "Ярославль",
+    "A4": "Волгоград",
+    "A5": "Вологда",
+    "A6": "Воронеж",
+    "A7": "Дербент",
+    "A8": "Екатеринбург",
+    "A9": "Иркутск"
+   },
+   "colNumber": 1,
+   "cols": {
+    "0": {
+     "size": 200
+    }
+   },
+   "comments": {},
+   "conditionalFormats": [],
+   "dataValidationRules": [],
+   "figures": [],
+   "formats": {},
+   "headerGroups": {
+    "COL": [],
+    "ROW": []
+   },
+   "id": "bee41636-14a2-5f6b-a9bb-00b6be691984",
+   "isVisible": true,
+   "merges": [],
+   "name": "Lists",
+   "rowNumber": 40,
+   "rows": {},
+   "styles": {},
+   "tables": []
+  }
+ ],
+ "styles": {
+  "1": {
+   "bold": true,
+   "fontSize": 14,
+   "textColor": "#14171a"
+  },
+  "2": {
+   "bold": true
+  }
+ },
+ "uniqueFigureIds": true,
+ "version": "18.4.14"
+}

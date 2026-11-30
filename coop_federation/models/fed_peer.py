@@ -69,7 +69,7 @@ class CoopFedPeer(models.Model):
     next_try_at = fields.Datetime('Следующая попытка', readonly=True)
     country_id = fields.Many2one('res.country', string='Страна (из объявления узла)', readonly=True)
     event_count = fields.Integer('Событий принято', compute='_compute_event_count')
-    divergence_ids = fields.One2many('coop.fed.divergence', 'peer_id', string='Расхождения')
+    divergence_ids = fields.One2many('coop.fed.divergence', 'peer_id', string='Не сходится')
 
     # Чек-лист подключения узла (решения 501, 502). Сборка узла передаётся
     # с шифрованием вложений, поэтому изъятие п. 3 «в» ПП № 313 к ней не

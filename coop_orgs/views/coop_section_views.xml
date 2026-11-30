@@ -10,7 +10,7 @@
       <form string="Кооперативный участок">
         <sheet>
           <div class="oe_title">
-            <h1><field name="name" placeholder="Название участка"/></h1>
+            <h1><field name="name" placeholder="Название кооперативного участка"/></h1>
           </div>
           <group>
             <group>
@@ -26,7 +26,7 @@
           </group>
           <div class="text-muted mb-3"><field name="note" nolabel="1" readonly="1"/></div>
           <notebook>
-            <page string="Собрания участка" name="meetings">
+            <page string="Собрания кооперативного участка" name="meetings">
               <field name="meeting_ids" nolabel="1">
                 <list editable="bottom">
                   <field name="date"/>
@@ -41,7 +41,7 @@
                 </list>
               </field>
             </page>
-            <page string="Пайщики участка" name="members">
+            <page string="Пайщики кооперативного участка" name="members">
               <field name="membership_ids" nolabel="1" readonly="1">
                 <list>
                   <field name="partner_id"/>

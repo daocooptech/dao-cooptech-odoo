@@ -7,3 +7,4 @@ from . import portfolio
 from . import forecast
 from . import dashboard_ru
 from . import menu_modules
+from . import listing_funnel

@@ -765,7 +765,77 @@ def shares():
     return d
 
 
-DASHBOARDS = [money, deals, trust, projects, exchange, crm, shares]
+def listings():
+    # Объявления (кусок 5б, владелец 28.11): воронка «просмотры → избранное →
+    # обращение → сделка» по своим объявлениям — модель-отчёт
+    # `coop.listing.funnel`, шаг воронки — поле `step`.
+    d = Dashboard('listings', 'Объявления', 'coop_analytics.menu_coop_an_tab_listings_report')
+    period = d.date_filter('period')
+    city = d.city_filter()
+    cat = d.relation_filter('category', 'Рубрика', 'coop.resource.category')
+    kind = d.selection_filter('type', 'Тип объявления', 'coop.listing.funnel', 'listing_type')
+    m = 'coop.listing.funnel'
+    pairs = {period: ('event_date', 'date'), city: ('city', 'char'),
+             cat: ('category_id', 'many2one'), kind: ('listing_type', 'selection')}
+    mine = [['owner_id.coop_is_me', '=', True]]
+
+    def step(code):
+        return mine + [['step', '=', code]]
+
+    views, views0 = both(d, 'просмотры', m, step('1_view'), ['__count'], pairs)
+    favs, favs0 = both(d, 'избранное', m, step('2_favorite'), ['__count'], pairs)
+    inq, inq0 = both(d, 'обращения', m, step('3_inquiry'), ['__count'], pairs)
+    deal, deal0 = both(d, 'сделки', m, step('4_deal'), ['__count'], pairs)
+    # Опубликованные сейчас — без периода: это витрина на сегодня.
+    live = d.pivot('опубликованные', 'coop.resource',
+                   [['owner_id.coop_is_me', '=', True], ['state', '=', 'published']],
+                   ['__count'], match({city: ('city', 'char'), cat: ('category_id', 'many2one'),
+                                       kind: ('listing_type', 'selection')}))
+
+    def cnt(label, pid, pid0):
+        return d.value(label, '=PIVOT.VALUE(%s,"__count")' % pid, INT,
+                       '=PIVOT.VALUE(%s,"__count")' % pid0)
+
+    k_v, b_v = cnt('Просмотры', views, views0)
+    k_f, b_f = cnt('В избранном', favs, favs0)
+    k_i, b_i = cnt('Обращения', inq, inq0)
+    k_d, b_d = cnt('Сделки', deal, deal0)
+    k_c, b_c = d.value('Из просмотра в обращение',
+                       '=IFERROR(%s/%s*100,0)' % (k_i, k_v), PCT,
+                       '=IFERROR(%s/%s*100,0)' % (b_i, b_v))
+    k_l, _ = d.value('Опубликовано сейчас', '=PIVOT.VALUE(%s,"__count")' % live, INT)
+    d.cards([
+        ('Просмотры', k_v, b_v, 'percentage'),
+        ('В избранном', k_f, b_f, 'difference'),
+        ('Обращения', k_i, b_i, 'difference'),
+        ('Сделки', k_d, b_d, 'difference'),
+        ('Из просмотра в обращение', k_c, b_c, 'difference'),
+        ('Опубликовано сейчас', k_l, None, None),
+    ])
+    mt = match(pairs, 0)
+    d.section(('Воронка: просмотры → избранное → обращение → сделка',
+               chart('odoo_bar', m, mine, ['step'], '__count', mt)))
+    # Двумя графиками: просмотров в десятки раз больше, на одной шкале
+    # обращения ложатся в ноль.
+    d.section(('Просмотры по месяцам',
+               chart('odoo_bar', m, step('1_view'), ['event_date:month'], '__count', mt)),
+              ('Обращения по месяцам',
+               chart('odoo_bar', m, step('3_inquiry'), ['event_date:month'], '__count', mt)))
+    by_cat = d.pivot('Рубрика', m, step('1_view'), ['__count'], mt, rows=['category_id'],
+                     sorted_by='__count')
+    d.section(('Просмотры — 15 рубрик', d.top(by_cat, 15)),
+              ('Обращения: предложение или спрос',
+               chart('odoo_pie', m, step('3_inquiry'), ['listing_type'], '__count', mt,
+                     legend='right')))
+    top_v = d.pivot('Объявление', m, step('1_view'), ['__count'], mt, rows=['resource_id'],
+                    sorted_by='__count')
+    top_i = d.pivot('Объявление', m, step('3_inquiry'), ['__count'], mt,
+                    rows=['resource_id'], sorted_by='__count')
+    d.tables(('Больше всего просмотров', top_v), ('Больше всего обращений', top_i))
+    return d
+
+
+DASHBOARDS = [money, deals, trust, projects, exchange, crm, shares, listings]
 
 
 

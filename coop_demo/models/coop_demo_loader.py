@@ -40,6 +40,7 @@ from ..data import load_showcase_timesheets
 from ..data import load_showcase_events
 from ..data import load_showcase_crm
 from ..data import load_showcase_shares
+from ..data import load_showcase_listings
 from ..data import load_org_notes
 from ..data import load_deal_leads
 from ..data import load_deal_activities
@@ -488,6 +489,9 @@ class CoopDemoLoader(models.AbstractModel):
         # Обращения людей (решение 451) — откликами на объявления, когда
         # у организаций уже есть держатели «Сделок», чтобы отвечать.
         load_deal_leads.load_deal_leads(self.env)
+        # Просмотры и избранное объявлений (задача 494, кусок 5б) — после
+        # обращений: воронка «Аналитики → Объявления».
+        load_showcase_listings.load_showcase_listings(self.env)
         # Ответственные сторон и дела по сделкам (решение 450) — после
         # обращений: дела ставятся и по ним.
         load_deal_activities.load_deal_activities(self.env)

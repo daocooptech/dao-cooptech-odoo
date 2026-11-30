@@ -9,7 +9,7 @@ SECTION_KINDS = ('consumer_society', 'consumer')
 SECTION_NOTE = (
     'Часть потребительского общества: объединяет пайщиков для участия в '
     'собраниях (ст. 1 и 17 Закона РФ № 3085-1). Не юридическое лицо и не '
-    'филиал: своих органов, имущества и сделок у участка нет.')
+    'филиал: своих органов, имущества и сделок у кооперативного участка нет.')
 SECTION_NOTE_ABROAD = (
     ' В стране пребывания не зарегистрирован и деятельности там не ведёт — '
     'только членство и голосование.')
@@ -32,23 +32,23 @@ class CoopOrgSection(models.Model):
     _description = 'Кооперативный участок'
     _order = 'organization_id, sequence, name'
 
-    name = fields.Char(string='Участок', required=True)
+    name = fields.Char(string='Кооперативный участок', required=True)
     sequence = fields.Integer(default=10)
     organization_id = fields.Many2one(
         'res.partner', string='Потребительское общество', required=True,
         index=True, ondelete='cascade', domain=[('is_company', '=', True)])
-    city = fields.Char(string='Где живут пайщики участка')
+    city = fields.Char(string='Где живут пайщики кооперативного участка')
     country_id = fields.Many2one('res.country', string='Страна')
     abroad = fields.Boolean(string='За рубежом', compute='_compute_abroad', store=True)
     note = fields.Text(string='Что это такое', compute='_compute_note')
-    membership_ids = fields.One2many('coop.membership', 'section_id', string='Пайщики участка')
+    membership_ids = fields.One2many('coop.membership', 'section_id', string='Пайщики кооперативного участка')
     member_count = fields.Integer(string='Пайщиков', compute='_compute_member_count')
     delegate_ids = fields.Many2many(
         'res.partner', 'coop_org_section_delegate_rel', 'section_id', 'partner_id',
         string='Уполномоченные',
-        help='Избраны собранием участка на общее собрание уполномоченных '
+        help='Избраны собранием кооперативного участка на общее собрание уполномоченных '
              'потребительского общества (ст. 17 Закона № 3085-1).')
-    meeting_ids = fields.One2many('coop.org.section.meeting', 'section_id', string='Собрания участка')
+    meeting_ids = fields.One2many('coop.org.section.meeting', 'section_id', string='Собрания кооперативного участка')
     image_512 = fields.Image(related='organization_id.image_512')
 
     @api.depends('country_id')
@@ -83,7 +83,7 @@ class CoopOrgSectionMeeting(models.Model):
     _description = 'Собрание кооперативного участка'
     _order = 'date desc, id desc'
 
-    section_id = fields.Many2one('coop.org.section', string='Участок', required=True,
+    section_id = fields.Many2one('coop.org.section', string='Кооперативный участок', required=True,
                                  index=True, ondelete='cascade')
     date = fields.Date(string='Дата', required=True, default=fields.Date.context_today)
     mode = fields.Selection([
@@ -108,7 +108,7 @@ class CoopMembership(models.Model):
     section_id = fields.Many2one(
         'coop.org.section', string='Кооперативный участок', index=True,
         ondelete='set null', domain="[('organization_id', '=', organization_id)]",
-        help='Участок общества, в собраниях которого пайщик участвует.')
+        help='Кооперативный участок общества, в собраниях которого пайщик участвует.')
 
 
 class ResPartner(models.Model):

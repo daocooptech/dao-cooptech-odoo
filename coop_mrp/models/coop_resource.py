@@ -124,7 +124,7 @@ class CoopResource(models.Model):
             raise UserError('В последней партии эта операция не выполнялась.')
         rows = [
             ('Партия', batch.name),
-            ('Участок', wo.workcenter_id.name),
+            ('Производственный участок', wo.workcenter_id.name),
             ('Закончена', fields.Datetime.context_timestamp(self, wo.date_finished).strftime('%d.%m.%Y %H:%M')
              if wo.date_finished else '—'),
             ('Заняло', _duration(wo.duration)),

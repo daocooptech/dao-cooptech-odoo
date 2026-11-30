@@ -192,7 +192,7 @@
                 </group>
               </group>
             </page>
-            <page string="Расхождения" name="divergences" invisible="not divergence_ids">
+            <page string="Не сходится" name="divergences" invisible="not divergence_ids">
               <field name="divergence_ids">
                 <list create="false" delete="false">
                   <field name="create_date"/>

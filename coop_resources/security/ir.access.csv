@@ -27,3 +27,4 @@ rule_resource_image_read,Снимки опубликованных объявл�
 rule_resource_image_own_read,Снимки своих объявлений — чтение,coop.resource.image,base.group_user,r,"[('resource_id.owner_id', 'in', user.coop_actor_partner_ids.ids)]"
 rule_resource_image_own,Снимки своего объявления — правка,coop.resource.image,base.group_user,cud,"[('resource_id.owner_id', 'in', user.coop_publisher_partner_ids.ids)]"
 rule_resource_image_system,Снимки объявлений — администратор,coop.resource.image,base.group_system,crud,
+access_resource_view_system,Просмотры объявлений — администратор,coop.resource.view,base.group_system,crud,

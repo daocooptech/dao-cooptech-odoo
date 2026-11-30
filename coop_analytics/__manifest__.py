@@ -21,7 +21,7 @@
     'author': 'ДАО КООПТЕХ',
     'website': 'https://daocooptech.ru',
     'category': 'Cooperative',
-    'version': '20.0.1.5.0',
+    'version': '20.0.1.6.0',
     'license': 'LGPL-3',
     'depends': ['board', 'crm', 'spreadsheet_dashboard', 'spreadsheet_dashboard_sale',
                 'spreadsheet_dashboard_stock_account', 'spreadsheet_dashboard_event_sale',
