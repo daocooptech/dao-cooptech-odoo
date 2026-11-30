@@ -179,11 +179,13 @@ class CoopProject(models.Model):
 
         state_counts = counts('state', without('state'))
         blocks.append({
-            'code': 'state', 'label': 'Состояние',
+            # «Стадия», а не «Состояние» (владелец 30.11.2026: стадии проекта —
+            # идея, сбор, запущен, завершён — те же, что в полосе хода карточки).
+            'code': 'state', 'label': 'Стадия',
             'hint': 'Сбор — проект ищет людей, ресурсы и деньги. Запущен — '
                     'собранного хватило, идут работы.',
             'widget': 'select', 'field': 'state', 'operator': '=',
-            'placeholder': 'Любое', 'counted': True,
+            'placeholder': 'Любая', 'counted': True,
             'options': [{'value': code, 'label': label,
                          'count': state_counts.get(code, 0)}
                         for code, label in self._fields['state'].selection

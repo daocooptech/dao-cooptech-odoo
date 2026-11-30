@@ -296,3 +296,34 @@ $coop-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     color: var(--coop-teal);
   }
 }
+
+// ── Ряд 1: путь и кнопки-счётчики ──────────────────────────────────────
+//
+// Движок делит строку на три равные колонки: путь, счётчики, навигация.
+// Пути доставалась треть, и «Проекты › Сельское хозяйство и еда ›
+// Пищевое производство» переносился на вторую строку. Владелец 30.11.2026:
+// «кнопку управление проектом размести справа в конце» — счётчики уходят
+// в правый край строки, путь занимает остальное и стоит в одну строку.
+@media (min-width: 992px) {
+  .o_form_view .o_control_panel_main:has(.o-form-buttonbox) {
+    // Кнопка — по центру строки пути (движок прижимает к верху,
+    // `align-items-lg-start`), под строкой — зазор до полосы хода: без
+    // него пилюля упиралась в плашку (замер 30.11: низ 129 = верх 129).
+    align-items: center !important;
+    margin-bottom: 8px;
+    // Порядок и рост у движка — утилитами с `!important` (`order-lg-1`,
+    // `flex-grow-1`), без него правило не берёт.
+    > .o_control_panel_breadcrumbs { flex: 1 1 auto !important; min-width: 0; }
+    > .o_control_panel_navigation { flex: 0 0 auto !important; order: 2 !important; }
+    > .o_control_panel_actions {
+      order: 3 !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      margin-left: auto;
+      // Правый край — по краю рабочего поля (плашки ниже уже панели на
+      // 16 px с каждой стороны): иначе пилюля вылезала за поле.
+      margin-right: 16px;
+      justify-content: flex-end !important;
+    }
+  }
+}

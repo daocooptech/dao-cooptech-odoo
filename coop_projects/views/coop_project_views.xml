@@ -321,7 +321,7 @@
                      идут работы, не открывая управление. Пока этапа нет
                      — подпись прежняя. -->
                 <span class="o_stat_value" invisible="not project_stage_id">
-                  <field name="project_stage_id" nolabel="1"/>
+                  <field name="project_stage_id" nolabel="1" options="{'no_open': True}"/>
                 </span>
                 <span class="o_stat_text">Управление</span>
                 <span class="o_stat_text">проектом</span>
