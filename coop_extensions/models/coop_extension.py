@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 _CYRILLIC = re.compile('[А-Яа-яЁё]')
@@ -203,8 +203,49 @@ class CoopExtension(models.Model):
             raise UserError(
                 'Это расширение пока заявлено, но не готово к установке: '
                 'технический модуль для него не указан.')
+        self._coop_check_on_platform()
         self.module_id.sudo().button_immediate_install()
         return {'type': 'ir.actions.client', 'tag': 'reload'}
+
+    def _coop_check_on_platform(self):
+        """Код модуля есть на платформе — иначе ставить нечего.
+
+        Список приложений движка знает и модули платной редакции Odoo
+        Enterprise («Бухгалтерия», «Служба поддержки», «Подписание
+        документов» — двадцать штук), но их кода у нас нет: движок держит
+        их в состоянии `uninstallable`. 27.11.2026 владелец подключал
+        «Бухгалтерию»: пункт повис «устанавливается», с правами админа
+        установка тоже не прошла (№ 495).
+        """
+        self.ensure_one()
+        if self.module_id and self.module_id.state == 'uninstallable':
+            raise UserError(_(
+                '«%s» есть только в платной редакции Odoo Enterprise: кода '
+                'этого модуля на платформе нет, поставить его нельзя.') % self.name)
+
+    def _coop_request_install(self, user, face):
+        """Заявка рабочей группе: модуль подключили, а на платформе его нет.
+
+        Решение 463 — модуль ставит рабочая группа после проверки кода, и
+        раньше заявка ни до кого не доходила (№ 495): пункт висел
+        «устанавливается», а группа о нём не знала. Теперь — извещение
+        каждому из группы и строка в ленте карточки расширения.
+        """
+        self.ensure_one()
+        group = self.env.ref('coop_base.group_coop_platform', raise_if_not_found=False)
+        members = group.sudo().user_ids.mapped('partner_id') if group else \
+            self.env['res.partner']
+        who = user.partner_id.display_name
+        if face != user.partner_id:
+            who = _('%s от имени «%s»') % (who, face.display_name)
+        body = _('Заявка на установку «%s» (модуль %s): подключил %s. '
+                 'Проверьте код и установите модуль на платформу.') % (
+            self.name, self.module_name, who)
+        self.env['coop.notification'].sudo()._notify(
+            members, body, record=self, kind='other')
+        # Без partner_ids: извещение уже ушло по каналам, которые человек
+        # себе оставил (`_coop_deliver`); второе письмо не нужно.
+        self.sudo().message_post(body=body)
 
     def action_open_module(self):
         self.ensure_one()
@@ -283,8 +324,11 @@ class CoopExtension(models.Model):
                 if rec.source != 'third' and rec.source != source:
                     rec.source = source
                 continue
+            # Модули Odoo Enterprise: движок знает их по списку приложений,
+            # но кода на платформе нет — в каталоге им не место (№ 495).
             if (set(names) & set(self.SKIP_CATEGORIES)
-                    or module.name.startswith('test_')):
+                    or module.name.startswith('test_')
+                    or module.state == 'uninstallable'):
                 continue
             vals_list.append({
                 'name': module.shortdesc or module.name,
@@ -298,6 +342,11 @@ class CoopExtension(models.Model):
                 'sequence': 50,
             })
             existing[module.name] = True
+        # Уже заведённые карточки Enterprise — снять с публикации (№ 495,
+        # владелец 30.11.2026: «убери интерпрайс»).
+        self.sudo().search([('module_id.state', '=', 'uninstallable'),
+                            ('publication_state', '=', 'published')]).with_context(
+            tracking_disable=True).write({'publication_state': 'archived'})
         # Карточки, у которых признак «стоит» разошёлся с модулем, —
         # пересчитать (см. `_compute_module`).
         stale = self.sudo().with_context(active_test=False).search(

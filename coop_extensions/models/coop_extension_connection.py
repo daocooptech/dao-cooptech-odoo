@@ -412,6 +412,7 @@ class CoopExtension(models.Model):
             raise UserError(_(
                 'Это расширение пока заявлено, но не готово к установке: '
                 'технический модуль для него не указан.'))
+        self._coop_check_on_platform()
         if self.module_name in self._coop_base_modules():
             raise UserError(_('Этот раздел есть в меню у всех участников платформы.'))
         if not self._coop_face_is_org() and self._coop_is_org_only():
@@ -472,6 +473,8 @@ class CoopExtension(models.Model):
                 'sequence': (last.sequence if last else 1000) + 10,
                 'access_user_ids': [(6, 0, user.ids)] if org_box else [],
             })
+            if not self.is_installed:
+                self._coop_request_install(user, face)
         if face == user.partner_id:
             self.env['coop.sidebar.item']._coop_place_extension(user, self, entry)
         # Без действия: каталог сам перечитает карточку и сохранит отбор, а

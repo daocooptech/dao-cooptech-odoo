@@ -75,8 +75,12 @@
                         class="o_coop_badge o_coop_on">✓ Включён на платформе</span>
                   <span t-if="record.kind.raw_value == 'plugin' and record.module_id.raw_value and record.module_state.raw_value != 'installed'"
                         class="o_coop_badge o_coop_off">Не установлен</span>
-                  <span t-if="record.kind.raw_value == 'app' and record.coop_connect_state.raw_value == 'off' and record.module_id.raw_value"
+                  <span t-if="record.kind.raw_value == 'app' and record.coop_connect_state.raw_value == 'off' and record.module_id.raw_value and record.module_state.raw_value != 'uninstallable'"
                         class="o_coop_badge o_coop_off">Не подключено</span>
+                  <!-- Модуль платной редакции: кода на платформе нет,
+                       подключать нечего (№ 495). -->
+                  <span t-if="record.module_state.raw_value == 'uninstallable'"
+                        class="o_coop_badge o_coop_third">Только Odoo Enterprise</span>
                   <span t-if="!record.module_id.raw_value and record.source.raw_value != 'third'"
                         class="o_coop_badge o_coop_off">Заявлено</span>
                   <span t-if="record.source.raw_value == 'third'"
@@ -91,7 +95,7 @@
                        — в общее (решение 468). Модуля на платформе нет —
                        пункт встаёт «устанавливается», это заявка рабочей
                        группе (решение 463). -->
-                  <button t-if="record.kind.raw_value == 'app' and record.coop_connect_state.raw_value == 'off' and record.module_id.raw_value"
+                  <button t-if="record.kind.raw_value == 'app' and record.coop_connect_state.raw_value == 'off' and record.module_id.raw_value and record.module_state.raw_value != 'uninstallable'"
                           name="action_coop_connect" type="object"
                           class="btn o_coop_action">
                     Подключить
@@ -150,11 +154,11 @@
           <field name="coop_connect_state" invisible="1"/>
           <button name="action_coop_connect" type="object" string="Подключить"
                   class="btn-primary"
-                  invisible="coop_connect_state != 'off' or not module_id or kind == 'plugin'"/>
+                  invisible="coop_connect_state != 'off' or not module_id or kind == 'plugin' or module_state == 'uninstallable'"/>
           <button name="action_coop_disconnect" type="object" string="Убрать из меню"
                   invisible="coop_connect_state in ('off', 'base')"/>
           <button name="action_install" type="object" string="Установить на платформу"
-                  invisible="is_installed or not module_id"
+                  invisible="is_installed or not module_id or module_state == 'uninstallable'"
                   groups="base.group_system,coop_base.group_coop_platform"
                   confirm="Установить модуль на платформу? Он ставится в общую базу, для всех участников."/>
           <button name="action_publish" type="object" string="Опубликовать в каталоге"
