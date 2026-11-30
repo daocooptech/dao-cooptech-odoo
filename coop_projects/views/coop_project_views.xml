@@ -756,12 +756,23 @@
                   <field name="labour_form" optional="hide"
                          column_invisible="1"/>
                   <field name="currency_id" column_invisible="True"/>
+                  <field name="coop_can_dispute" column_invisible="1"/>
+                  <field name="in_dispute" column_invisible="1"/>
                   <field name="state" widget="badge"
-                         decoration-success="state == 'accepted'"
+                         decoration-warning="in_dispute"
+                         decoration-success="state == 'accepted' and not in_dispute"
                          decoration-info="state in ('returned', 'compensated', 'waived')"
                          decoration-muted="state in ('declined', 'expired',
                                                      'withdrawn', 'released',
                                                      'consumed')"/>
+                  <!-- Спор об оценке (решение 710): доля на время спора —
+                       прежняя, пометка «Оспаривается». -->
+                  <button name="action_open_dispute" type="object"
+                          string="Оспаривается" icon="balance"
+                          class="btn-link text-warning" invisible="not in_dispute"/>
+                  <button name="action_open_dispute_wizard" type="object"
+                          string="Оспорить" icon="gavel"
+                          invisible="not coop_can_dispute"/>
                   <button name="action_counter_agree" type="object"
                           string="Согласиться" class="btn-primary btn-sm"
                           invisible="state != 'offered' or not is_mine or not counter_rate"/>

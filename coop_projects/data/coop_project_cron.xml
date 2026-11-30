@@ -16,4 +16,17 @@
     <field name="interval_type">days</field>
     <field name="active" eval="True"/>
   </record>
+
+  <!-- Спор об оценке вклада (решение 710): этапы по 7 дней — переговоры,
+       голосование, ответ вкладчика, независимая оценка. Вышел срок —
+       этап закрывается. -->
+  <record id="cron_contribution_dispute_deadlines" model="ir.cron">
+    <field name="name">Проекты: сроки споров об оценке вкладов</field>
+    <field name="model_id" ref="model_coop_project_contribution_dispute"/>
+    <field name="state">code</field>
+    <field name="code">model._cron_deadlines()</field>
+    <field name="interval_number">1</field>
+    <field name="interval_type">days</field>
+    <field name="active" eval="True"/>
+  </record>
 </odoo>

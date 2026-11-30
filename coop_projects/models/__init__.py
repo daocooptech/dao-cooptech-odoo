@@ -8,3 +8,4 @@ from . import res_company
 from . import project_task_note
 from . import catalog_filters
 from . import project_catalog
+from . import coop_contribution_dispute

@@ -11,3 +11,4 @@ from . import test_investment_basis
 from . import test_project_feed
 from . import test_project_wall
 from . import test_need_skill
+from . import test_dispute

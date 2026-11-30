@@ -20,3 +20,8 @@ access_coop_project_contribute,Окно вклада — участник,coop.p
 rule_coop_task_own,Задачи: свои и своего проекта,project.task,,crud,
 rule_project_need_closed_read,Закрытые потребности проекта видны в его смете (решение 652),coop.resource,base.group_user,r,"[('project_id', '!=', False), ('listing_type', '=', 'request'), ('state', '=', 'closed')]"
 rule_coop_space_project,Заметки и задачи проекта — его команда (решение 696),project.task,base.group_user,cru,"[('project_id', '=', False), ('parent_id', '=', False), ('coop_space', '=', 'project'), '|', ('coop_project_id.partner_id', 'in', user.coop_actor_partner_ids.ids), ('coop_project_id.contribution_ids', 'any', [('partner_id', 'in', user.coop_actor_partner_ids.ids), ('state', '=', 'accepted')])]"
+access_coop_contribution_dispute_user,Споры о вкладах — чтение,coop.project.contribution.dispute,base.group_user,r,
+access_coop_contribution_dispute_admin,Споры о вкладах — администратор,coop.project.contribution.dispute,base.group_system,crud,
+access_coop_contribution_dispute_vote_user,Голоса в спорах — чтение,coop.project.contribution.dispute.vote,base.group_user,r,
+access_coop_contribution_dispute_vote_admin,Голоса в спорах — администратор,coop.project.contribution.dispute.vote,base.group_system,crud,
+access_coop_contribution_dispute_wizard_user,Спор о вкладе — окно ввода,coop.project.contribution.dispute.wizard,base.group_user,crud,

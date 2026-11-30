@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Спор об оценке вклада (решение 710, задача № 499). -->
+
+  <record id="view_coop_contribution_dispute_wizard_form" model="ir.ui.view">
+    <field name="name">coop.project.contribution.dispute.wizard.form</field>
+    <field name="model">coop.project.contribution.dispute.wizard</field>
+    <field name="arch" type="xml">
+      <form>
+        <field name="mode" invisible="1"/>
+        <field name="currency_id" invisible="1"/>
+        <div class="alert alert-info" role="status" invisible="mode != 'open'">
+          Доля — это вклад, делённый на сумму всех вкладов: завышенная оценка
+          чужого вклада уменьшает вашу. Семь дней стороны договариваются, потом
+          голосуют вкладчики проекта, итог — медиана их оценок. Пока идёт спор,
+          доля считается по прежней оценке.
+        </div>
+        <div class="alert alert-info" role="status" invisible="mode != 'vote'">
+          Назовите, во сколько рублей вы оцениваете этот вклад. 0 — снять
+          вклад. Итог — медиана оценок всех вкладчиков с учётом веса голоса.
+        </div>
+        <div class="alert alert-info" role="status" invisible="mode != 'appraisal'">
+          Оценка заказана за ваш счёт. Укажите сумму из отчёта и приложите
+          его — принимающая сторона утвердит оценку или отклонит вклад.
+        </div>
+        <group>
+          <field name="contribution_id" readonly="1" options="{'no_open': True}"/>
+          <field name="current_value"/>
+          <field name="value" string="Сумма из отчёта, ₽" invisible="mode != 'appraisal'"/>
+          <field name="value" invisible="mode == 'appraisal'"/>
+          <field name="reason" invisible="mode != 'open'" required="mode == 'open'"
+                 placeholder="Например: такой станок в аренду на месяц стоит 15 000 ₽, а не 50 000 ₽"/>
+          <field name="attachment_ids" widget="many2many_binary"
+                 invisible="mode != 'appraisal'"/>
+        </group>
+        <footer>
+          <button name="action_confirm" type="object" class="btn-primary"
+                  string="Оспорить" invisible="mode != 'open'"/>
+          <button name="action_confirm" type="object" class="btn-primary"
+                  string="Проголосовать" invisible="mode != 'vote'"/>
+          <button name="action_confirm" type="object" class="btn-primary"
+                  string="Представить оценку" invisible="mode != 'appraisal'"/>
+          <button special="cancel" string="Отмена"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_coop_contribution_dispute_form" model="ir.ui.view">
+    <field name="name">coop.project.contribution.dispute.form</field>
+    <field name="model">coop.project.contribution.dispute</field>
+    <field name="arch" type="xml">
+      <form string="Спор об оценке вклада" create="0" edit="0" delete="0">
+        <field name="me_contributor" invisible="1"/>
+        <field name="me_challenger" invisible="1"/>
+        <field name="me_voter" invisible="1"/>
+        <field name="me_decider" invisible="1"/>
+        <field name="currency_id" invisible="1"/>
+        <header>
+          <button name="action_agree" type="object" class="btn-primary"
+                  string="Согласиться с предложенной оценкой"
+                  invisible="state != 'talks' or not me_contributor"/>
+          <button name="action_start_voting" type="object"
+                  string="Не договорились — к голосованию"
+                  invisible="state != 'talks' or not (me_contributor or me_challenger)"/>
+          <button name="action_open_vote" type="object" class="btn-primary"
+                  string="Проголосовать"
+                  invisible="state != 'voting' or not me_voter"/>
+          <button name="action_accept_median" type="object" class="btn-primary"
+                  string="Согласиться с итогом"
+                  invisible="state != 'decided' or not me_contributor"/>
+          <button name="action_request_appraisal" type="object"
+                  string="Не согласен — закажу оценку"
+                  invisible="state != 'decided' or not me_contributor"/>
+          <button name="action_open_appraisal" type="object" class="btn-primary"
+                  string="Представить независимую оценку"
+                  invisible="state != 'appraisal' or not me_contributor or appraisal_value"/>
+          <button name="action_approve_appraisal" type="object" class="btn-primary"
+                  string="Утвердить оценку"
+                  invisible="state != 'appraisal' or not me_decider or not appraisal_value"
+                  confirm="Оценка из отчёта станет оценкой вклада, доли пересчитаются."/>
+          <button name="action_reject_appraisal" type="object"
+                  string="Отклонить вклад"
+                  invisible="state != 'appraisal' or not me_decider or not appraisal_value"
+                  confirm="Вклад будет отклонён и выйдет из расчёта долей."/>
+          <button name="action_withdraw" type="object" string="Снять спор"
+                  invisible="state not in ('talks', 'voting') or not me_challenger"
+                  confirm="Оценка вклада останется прежней."/>
+          <field name="state" widget="statusbar"
+                 statusbar_visible="talks,voting,decided,closed"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="contribution_id" readonly="1"/></h1>
+          </div>
+          <group>
+            <group>
+              <field name="project_id" readonly="1"/>
+              <field name="contributor_id" readonly="1"/>
+              <field name="challenger_id" readonly="1"/>
+              <field name="deadline" readonly="1" invisible="not deadline"/>
+              <field name="weighting"/>
+            </group>
+            <group>
+              <field name="old_value" readonly="1"/>
+              <field name="proposed_value" readonly="1"/>
+              <field name="median_value" readonly="1" invisible="not median_value"/>
+              <field name="my_vote" invisible="state != 'voting' or not my_vote"/>
+              <field name="appraisal_value" readonly="1" invisible="not appraisal_value"/>
+              <field name="appraisal_attachment_ids" widget="many2many_binary"
+                     readonly="1" invisible="not appraisal_attachment_ids"/>
+              <field name="result_value" readonly="1" invisible="state != 'closed'"/>
+              <field name="outcome" readonly="1" invisible="not outcome"/>
+            </group>
+          </group>
+          <separator string="Обоснование"/>
+          <field name="reason" readonly="1"/>
+          <separator string="Голоса" invisible="not vote_ids"/>
+          <field name="vote_ids" readonly="1" invisible="not vote_ids">
+            <list>
+              <field name="partner_id"/>
+              <field name="value"/>
+              <field name="weight" optional="show"/>
+              <field name="currency_id" column_invisible="1"/>
+            </list>
+          </field>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_coop_contribution_dispute_list" model="ir.ui.view">
+    <field name="name">coop.project.contribution.dispute.list</field>
+    <field name="model">coop.project.contribution.dispute</field>
+    <field name="arch" type="xml">
+      <list create="0">
+        <field name="project_id"/>
+        <field name="contribution_id"/>
+        <field name="contributor_id"/>
+        <field name="challenger_id"/>
+        <field name="old_value"/>
+        <field name="proposed_value"/>
+        <field name="result_value"/>
+        <field name="deadline"/>
+        <field name="currency_id" column_invisible="1"/>
+        <field name="state" widget="badge"
+               decoration-warning="state in ('talks', 'voting', 'decided', 'appraisal')"
+               decoration-muted="state in ('closed', 'withdrawn')"/>
+      </list>
+    </field>
+  </record>
+</odoo>
