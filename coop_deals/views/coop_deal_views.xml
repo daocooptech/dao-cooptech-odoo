@@ -201,6 +201,15 @@
         </header>
         <sheet>
           <field name="coop_can_edit" invisible="1"/>
+          <!-- Что мешает согласовать и что делать (владелец 01.12.2026). -->
+          <div class="alert alert-warning o_coop_agree_blockers" role="status"
+               invisible="state not in ('lead', 'draft') or not coop_agree_blockers">
+            <div class="fw-bold mb-1">Что нужно, чтобы согласовать сделку</div>
+            <field name="coop_agree_blockers" nolabel="1" readonly="1" class="d-block"/>
+            <button name="action_coop_fill_spec" type="object"
+                    string="Заполнить спецификацию" class="btn btn-secondary mt-2"
+                    invisible="line_ids"/>
+          </div>
           <div class="oe_title">
             <span class="o_form_label">Сделка</span>
             <h1><field name="number" readonly="1"/></h1>

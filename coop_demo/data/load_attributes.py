@@ -61,7 +61,6 @@ ATTRIBUTES = [
     ('storage', 'Условия хранения', 'selection', '', 'checkbox', False,
      ['Комнатная температура', 'Прохладное место', 'Холодильник',
       'Заморозка']),
-    ('organic', 'Без химии', 'boolean', '', 'switch', True, []),
     ('packaging', 'Упаковка', 'selection', '', 'checkbox', False,
      ['Без упаковки', 'Мешок', 'Ящик', 'Банка', 'Вакуум']),
 
@@ -104,7 +103,7 @@ ASSIGNMENTS = {
     'Склады и коммерческая недвижимость': ['floor', 'floors_total'],
     'Гаражи и машиноместа': ['garage_kind', 'garage_area_m2'],
 
-    'Продовольственные товары': ['lot_kg', 'organic', 'storage'],
+    'Продовольственные товары': ['lot_kg', 'storage'],
     'Овощи и фрукты': ['packaging'],
     'Крупы, мука и бакалея': ['shelf_life_days', 'packaging'],
     'Мясная и молочная продукция': ['shelf_life_days'],
@@ -299,8 +298,6 @@ def _value_for(code, resource, rnd, by_code):
             return round(rnd.uniform(low, high), 1)
         return rnd.randint(low, high)
 
-    if code == 'organic':
-        return rnd.random() < 0.4
     if code == 'with_operator':
         return rnd.random() < 0.5
     if code == 'gost':

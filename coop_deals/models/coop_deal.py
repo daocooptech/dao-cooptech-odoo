@@ -170,6 +170,12 @@ class CoopDeal(models.Model):
         string='Сумма', currency_field='currency_id', tracking=True,
         help='Ноль — это не пропуск: у дара и обмена суммы нет.')
     line_ids = fields.One2many('coop.deal.line', 'deal_id', string='Спецификация')
+    # Что мешает согласовать — словами и с тем, что делать (владелец
+    # 01.12.2026: «не понял, что мешает»). Та же проверка, что в
+    # action_agree, — одна на плашку и на отказ.
+    coop_agree_blockers = fields.Text(
+        string='Что нужно, чтобы согласовать',
+        compute='_compute_coop_agree_blockers')
     payment_ids = fields.One2many('coop.deal.payment', 'deal_id', string='График платежей')
     amount_paid = fields.Monetary(
         string='Оплачено', currency_field='currency_id',
@@ -363,7 +369,82 @@ class CoopDeal(models.Model):
                     or _('Черновик')
         records = super().create(vals_list)
         records._coop_fill_responsibles()
+        records._coop_fill_spec()
         return records
+
+    @api.depends('line_ids', 'party_a_id', 'party_b_id', 'state')
+    @api.depends_context('uid')
+    def _compute_coop_agree_blockers(self):
+        for record in self:
+            items = record._coop_agree_blockers() \
+                if record.state in ('lead', 'draft') else []
+            record.coop_agree_blockers = '\n'.join(
+                '— %s' % item for item in items) or False
+
+    def _coop_agree_blockers(self):
+        """Чего не хватает для согласования: список строк «что и как»."""
+        self.ensure_one()
+        items = []
+        if not self.line_ids:
+            items.append(_(
+                'Нет спецификации — не записано, что именно передаётся. '
+                'Нажмите «Заполнить спецификацию» или добавьте строку на '
+                'вкладке «Спецификация» ниже: что, сколько и по какой цене.'))
+        mine = self.env.user.coop_actor_partner_ids
+        for party in (self.party_a_id | self.party_b_id).sudo():
+            if party.coop_level_at_least('identity'):
+                continue
+            if party in mine:
+                items.append(_(
+                    'Не подтверждена личность стороны «%s» (это вы). '
+                    'Подтвердить можно очно в кооперативе, через Госуслуги '
+                    'или Госключ.') % party.display_name)
+            else:
+                items.append(_(
+                    'Не подтверждена личность второй стороны — «%s». '
+                    'Согласовать получится, когда она подтвердит личность; '
+                    'напишите ей об этом в переписке сделки.')
+                    % party.display_name)
+        return items
+
+    def action_coop_fill_spec(self):
+        """«Заполнить спецификацию» — строка из предмета сделки."""
+        for record in self:
+            record._require_party()
+            if not record.line_ids:
+                record._coop_fill_spec(force=True)
+        return True
+
+    def _coop_fill_spec(self, force=False):
+        """Первая строка спецификации — из предмета сделки.
+
+        Сделку из отклика или обращения заводят с суммой объявления, но без
+        строк, а без спецификации её не согласовать (владелец 11.10.2026):
+        стороны упирались в отказ, не зная, что вписывать. Строка «что, 1,
+        единица, цена» из предмета — отправная точка, стороны правят её в
+        переговорах. Сумма 0 (дар, обмен) — тоже строка: что передаётся,
+        записать надо и там. Сделки без предмета-записи (заведённые руками)
+        и сделки, где строки уже есть, не трогаем.
+        """
+        Line = self.env['coop.deal.line'].sudo()
+        for record in self:
+            subject = record.resource_id or record.skill_offer_id \
+                or record.vacancy_id or record.project_id
+            if record.line_ids or not record.name \
+                    or record.state not in ('lead', 'draft'):
+                continue
+            # Без предмета строку ставим только по кнопке: заведённую
+            # руками сделку сторона заполняет сама.
+            if not subject and not force:
+                continue
+            uom = 'шт.'
+            if record.resource_id:
+                uom = record.resource_id.price_unit_label or uom
+            elif record.subject in ('service', 'work'):
+                uom = 'услуга'
+            Line.create({'deal_id': record.id, 'name': record.name,
+                         'quantity': 1.0, 'uom_name': uom,
+                         'price_unit': record.amount})
 
     def write(self, vals):
         # Ответственного стороны назначает сама сторона: человек — себя,
@@ -650,12 +731,12 @@ class CoopDeal(models.Model):
         """
         for record in self:
             record._require_party()
-            if not record.line_ids:
+            blockers = record._coop_agree_blockers()
+            if blockers:
                 raise UserError(_(
-                    'Сделку %s нельзя согласовать без спецификации: сначала '
-                    'запишите, что именно передаётся.') % record._coop_label())
-            for party in (record.party_a_id, record.party_b_id):
-                party.coop_require_level('identity', _('заключить сделку'))
+                    'Сделку %(deal)s пока нельзя согласовать. Что нужно:\n\n%(items)s'
+                ) % {'deal': record._coop_label(),
+                     'items': '\n'.join('— %s' % b for b in blockers)})
             record.write({
                 'state': 'agreed',
                 'signed_on': record.signed_on or fields.Date.context_today(record),
