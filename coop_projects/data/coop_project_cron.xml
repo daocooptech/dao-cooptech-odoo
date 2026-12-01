@@ -29,4 +29,16 @@
     <field name="interval_type">days</field>
     <field name="active" eval="True"/>
   </record>
+
+  <!-- Голосование ДАО о смене веса голоса или порога (решение 711):
+       7 дней, вышел срок — итог подводится. -->
+  <record id="cron_dao_poll_deadlines" model="ir.cron">
+    <field name="name">Проекты: итоги голосований ДАО</field>
+    <field name="model_id" ref="model_coop_project_dao_poll"/>
+    <field name="state">code</field>
+    <field name="code">model._cron_deadlines()</field>
+    <field name="interval_number">1</field>
+    <field name="interval_type">days</field>
+    <field name="active" eval="True"/>
+  </record>
 </odoo>

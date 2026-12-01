@@ -99,6 +99,15 @@
                              'nonprofit': 'Без долей и паёв',
                              'dao': 'Участники получают долю'}}"/>
                   </div>
+                  <!-- ДАО: вес голоса выбирается при создании (решение 711). -->
+                  <div class="coop-add_field" invisible="kind != 'dao'">
+                    <label for="dao_weighting"/>
+                    <field name="dao_weighting" widget="radio"/>
+                  </div>
+                  <div class="coop-add_field" invisible="kind != 'dao'">
+                    <label for="dao_threshold"/>
+                    <field name="dao_threshold"/>
+                  </div>
                 </div>
               </section>
 

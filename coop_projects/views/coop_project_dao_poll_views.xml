@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Вес голоса в ДАО-проекте и голосование о его смене (решение 711,
+       задача № 500). -->
+
+  <record id="view_coop_project_dao_poll_wizard_form" model="ir.ui.view">
+    <field name="name">coop.project.dao.poll.wizard.form</field>
+    <field name="model">coop.project.dao.poll.wizard</field>
+    <field name="arch" type="xml">
+      <form>
+        <div class="alert alert-info" role="status">
+          Голосуют вкладчики проекта, 7 дней. Вес голоса сменится, если «за»
+          больше порога проекта. Сам порог меняется, только если «за» больше
+          75 %. Проголосовать — на странице голосования, как все.
+        </div>
+        <group>
+          <field name="project_id" options="{'no_open': True}"/>
+          <field name="subject" widget="radio"/>
+          <field name="current_weighting" invisible="subject != 'weighting'"/>
+          <field name="new_weighting" invisible="subject != 'weighting'"
+                 required="subject == 'weighting'"/>
+          <field name="current_threshold" invisible="subject != 'threshold'"/>
+          <field name="new_threshold" invisible="subject != 'threshold'"
+                 required="subject == 'threshold'"/>
+          <field name="reason" placeholder="Почему так будет справедливее"/>
+        </group>
+        <footer>
+          <button name="action_confirm" type="object" class="btn-primary"
+                  string="Начать голосование"/>
+          <button special="cancel" string="Отмена"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_coop_project_dao_poll_form" model="ir.ui.view">
+    <field name="name">coop.project.dao.poll.form</field>
+    <field name="model">coop.project.dao.poll</field>
+    <field name="arch" type="xml">
+      <form string="Голосование" create="0" edit="0" delete="0">
+        <field name="me_voter" invisible="1"/>
+        <field name="me_initiator" invisible="1"/>
+        <header>
+          <button name="action_vote_yes" type="object" class="btn-primary"
+                  string="За" invisible="state != 'voting' or not me_voter"/>
+          <button name="action_vote_no" type="object"
+                  string="Против" invisible="state != 'voting' or not me_voter"/>
+          <button name="action_withdraw" type="object" string="Снять голосование"
+                  invisible="state != 'voting' or not me_initiator"
+                  confirm="Голосование закроется, всё останется как было."/>
+          <field name="state" widget="statusbar"
+                 statusbar_visible="voting,accepted,rejected"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="display_name" readonly="1"/></h1>
+          </div>
+          <group>
+            <group>
+              <field name="project_id" readonly="1"/>
+              <field name="initiator_id" readonly="1"/>
+              <field name="subject" readonly="1"/>
+              <field name="old_weighting" invisible="subject != 'weighting'"/>
+              <field name="new_weighting" readonly="1" invisible="subject != 'weighting'"/>
+              <field name="old_threshold" invisible="subject != 'threshold'"/>
+              <field name="new_threshold" readonly="1" invisible="subject != 'threshold'"/>
+            </group>
+            <group>
+              <field name="required_percent"/>
+              <field name="yes_percent"/>
+              <field name="no_percent"/>
+              <field name="vote_count"/>
+              <field name="voter_count"/>
+              <field name="my_choice" invisible="not my_choice"/>
+              <field name="deadline" invisible="state != 'voting'"/>
+              <field name="closed_date" invisible="state == 'voting'"/>
+            </group>
+          </group>
+          <separator string="Зачем" invisible="not reason"/>
+          <field name="reason" readonly="1" invisible="not reason"/>
+          <separator string="Голоса" invisible="not vote_ids"/>
+          <field name="vote_ids" readonly="1" invisible="not vote_ids">
+            <list>
+              <field name="partner_id"/>
+              <field name="choice" widget="badge"
+                     decoration-success="choice == 'yes'"
+                     decoration-danger="choice == 'no'"/>
+              <field name="weight" optional="show"/>
+            </list>
+          </field>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+</odoo>

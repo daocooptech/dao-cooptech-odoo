@@ -12,9 +12,10 @@
 2. 7 дней сторонам договориться: вкладчик соглашается с предложенной
    оценкой — спор закрыт.
 3. Не договорились — голосование вкладчиков, 7 дней. Каждый называет
-   оценку в рублях (0 — снять вклад). Вес голоса: в коммерческом проекте
-   (и в ДАО) — по доле, в кооперативном и некоммерческом — один участник
-   (человек или организация) — один голос. Итог — медиана по весу.
+   оценку в рублях (0 — снять вклад). Вес голоса: в коммерческом проекте —
+   по доле, в кооперативном и некоммерческом — один участник (человек или
+   организация) — один голос, в ДАО — как выбрано у проекта (решение 711).
+   Итог — медиана по весу.
 4. Вкладчик согласен с медианой (или молчит 7 дней) — она становится
    оценкой. Не согласен — заказывает оценку за свой счёт, и принимающая
    сторона её утверждает или отклоняет вклад.
@@ -168,11 +169,16 @@ class CoopContributionDispute(models.Model):
             record.display_name = _('Спор об оценке: %s') % (
                 record.contribution_id.name or '')
 
-    @api.depends('project_id.kind')
+    @api.depends('project_id.kind', 'project_id.dao_weighting')
     def _compute_weighting(self):
         for record in self:
-            record.weighting = 'head' if record.project_id.kind in (
-                'cooperative', 'nonprofit') else 'share'
+            project = record.project_id
+            if project.kind == 'dao':
+                # ДАО — вес выбран у проекта (решение 711).
+                record.weighting = project.dao_weighting
+            else:
+                record.weighting = 'head' if project.kind in (
+                    'cooperative', 'nonprofit') else 'share'
 
     @api.depends('vote_ids')
     def _compute_vote_count(self):

@@ -647,6 +647,15 @@
               <group class="coop-pj_about">
                 <group>
                   <field name="kind" widget="coop_inline" readonly="not coop_can_edit"/>
+                  <!-- ДАО: вес голоса и порог смены (решение 711). После
+                       первого принятого вклада — только голосованием. -->
+                  <field name="dao_locked" invisible="1"/>
+                  <field name="dao_weighting" widget="coop_inline"
+                         invisible="kind != 'dao'"
+                         readonly="not coop_can_edit or dao_locked"/>
+                  <field name="dao_threshold" widget="coop_inline"
+                         invisible="kind != 'dao'"
+                         readonly="not coop_can_edit or dao_locked"/>
                   <field name="category_id" widget="coop_inline" readonly="not coop_can_edit"/>
                   <field name="subcategory_id" widget="coop_inline" readonly="not coop_can_edit"/>
                   <field name="city" widget="coop_inline" readonly="not coop_can_edit"
@@ -808,6 +817,28 @@
                           string="Возместить" icon="payments"
                           invisible="state != 'consumed'
                                      or not parent.coop_can_edit"/>
+                </list>
+              </field>
+            </page>
+            <!-- Голосования ДАО о смене веса голоса и порога (решение 711). -->
+            <page string="Голосования" name="dao_polls"
+                  invisible="kind != 'dao' or not (dao_poll_ids or dao_can_propose)">
+              <field name="dao_can_propose" invisible="1"/>
+              <button name="action_open_dao_poll_wizard" type="object"
+                      class="btn-secondary mb-2" string="Предложить смену"
+                      invisible="not dao_can_propose"/>
+              <field name="dao_poll_ids" readonly="1" nolabel="1">
+                <list>
+                  <field name="display_name" string="Что меняем"/>
+                  <field name="initiator_id"/>
+                  <field name="required_percent" string="Порог, %"/>
+                  <field name="yes_percent"/>
+                  <field name="no_percent"/>
+                  <field name="deadline"/>
+                  <field name="state" widget="badge"
+                         decoration-warning="state == 'voting'"
+                         decoration-success="state == 'accepted'"
+                         decoration-muted="state in ('rejected', 'withdrawn')"/>
                 </list>
               </field>
             </page>
