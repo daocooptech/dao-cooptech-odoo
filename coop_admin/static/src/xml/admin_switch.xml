@@ -17,6 +17,15 @@
     </div>
   </t>
 
+  <t t-name="coop_admin.AdminModeBar">
+    <div class="o_coop_admin_bar" t-if="this.state.granted and this.state.active" role="status">
+      Режим администратора
+      <button type="button" class="o_coop_admin_bar_off"
+              t-att-disabled="this.state.busy"
+              t-on-click="() => this.toggle()">Выключить</button>
+    </div>
+  </t>
+
   <!--
     Административные разделы отдельным блоком с собственным заголовком:
     свалить их в общий список значило бы поставить «Модели и поля» рядом

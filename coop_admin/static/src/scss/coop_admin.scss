@@ -121,6 +121,38 @@
   }
 }
 
+// Полоса «Режим администратора» под шапкой — только на телефоне, где
+// тумблера в шапке нет. Золотая, как включённый тумблер: тот же цвет —
+// тот же смысл. На широком экране не нужна, режим виден по тумблеру.
+.o_coop_admin_bar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .o_coop_admin_bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 16px 0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--coop-gold-tint, #f7ecd9);
+    color: var(--coop-gold-text, #8a5f1c);
+    font: 600 12.5px/1.4 'Manrope', sans-serif;
+
+    .o_coop_admin_bar_off {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+}
+
 // Полоса «Вы вошли как …» под шапкой — жёлтая, как предупреждение: пока
 // она видна, все действия идут от имени другого человека.
 .o_coop_login_as {

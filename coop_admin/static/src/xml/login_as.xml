@@ -19,6 +19,7 @@
   <t t-name="coop_admin.WebClient" t-inherit="web.WebClient" t-inherit-mode="extension">
     <xpath expr="//ActionContainer" position="before">
       <CoopLoginAsBar/>
+      <CoopAdminModeBar/>
     </xpath>
   </t>
 

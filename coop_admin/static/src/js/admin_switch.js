@@ -4,6 +4,8 @@ import { registry } from "@web/core/registry";
 import { CoopSidebar } from "@coop_theme/js/shell";
 import { useService } from "@web/core/utils/hooks";
 import { browser } from "@web/core/browser/browser";
+import { patch } from "@web/core/utils/patch";
+import { WebClient } from "@web/webclient/webclient";
 import { Component, onWillStart, proxy, useProps } from "@odoo/owl";
 
 /**
@@ -68,3 +70,23 @@ registry.category("systray").add(
 // оболочки, поэтому две его копии не спорят между собой: обе показывают
 // одно и то же, а нажатие в любой из них перезагружает страницу.
 CoopSidebar.components = { ...(CoopSidebar.components || {}), CoopAdminSwitch };
+
+/**
+ * Полоса «Режим администратора» под шапкой — только на телефоне.
+ *
+ * На узком экране тумблер из шапки убран (там нет места: от знака
+ * платформы до края всё занято значками, замер 01.12.2026 на 375), а в
+ * меню он спрятан в самом низу. Включённый режим при этом не виден
+ * нигде, и легко забыть, что каждое действие сейчас административное.
+ * Полоса — как «Вы вошли как …»: под шапкой, на всю ширину, не
+ * закреплена и уезжает вместе со страницей. Кнопка в ней выключает режим
+ * сразу, не открывая меню. На широком экране скрыта стилями — там
+ * включённый тумблер в шапке виден и так.
+ */
+export class CoopAdminModeBar extends CoopAdminSwitch {
+    static template = "coop_admin.AdminModeBar";
+}
+
+patch(WebClient, {
+    components: { ...WebClient.components, CoopAdminModeBar },
+});
