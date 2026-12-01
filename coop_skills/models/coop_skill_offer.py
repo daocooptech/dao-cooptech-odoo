@@ -460,6 +460,23 @@ class CoopSkillOffer(models.Model):
         action['target'] = 'main'
         return action
 
+    def action_delete_draft(self):
+        """«Удалить черновик» — только своё и только не опубликованное.
+
+        Меню действий записи с «Удалить» тема прячет на всех страницах
+        платформы (`coopHideActions`), и брошенный черновик было не убрать
+        вовсе (владелец 01.12.2026: «не могу удалить черновик навыка»).
+        Опубликованное не удаляется: на него могли откликнуться, и
+        переписка осталась бы без предмета, — его приостанавливают.
+        """
+        self._coop_require_mine()
+        if self.filtered(lambda r: r.state != 'draft'):
+            raise UserError(_(
+                'Удалить можно только черновик. Опубликованное предложение '
+                'приостановите.'))
+        self.unlink()
+        return self.action_save_draft()
+
     def action_done_editing(self):
         """После публикации — на витрину предложения, путь заново."""
         self.ensure_one()

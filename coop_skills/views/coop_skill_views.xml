@@ -137,6 +137,9 @@
                   class="btn-primary" invisible="not coop_is_mine or state != 'paused'"/>
           <button name="action_pause" type="object" string="Приостановить"
                   invisible="not coop_is_mine or state != 'published'"/>
+          <button name="action_delete_draft" type="object" string="Удалить черновик"
+                  invisible="not coop_is_mine or state != 'draft'"
+                  confirm="Удалить черновик навыка? Вернуть его будет нельзя."/>
           <!-- «Показать контакты» — как в макете (`skill.html`):
                телефон и почта не выставлены сразу, а открываются
                по нажатию. -->
@@ -555,6 +558,9 @@
                         class="btn-primary" invisible="state != 'draft'"/>
                 <button name="action_save_draft" type="object" string="Сохранить черновик"
                         class="btn-secondary" invisible="state != 'draft'"/>
+                <button name="action_delete_draft" type="object" string="Удалить черновик"
+                        class="btn-secondary" invisible="state != 'draft' or not id"
+                        confirm="Удалить черновик навыка? Вернуть его будет нельзя."/>
                 <button name="action_done_editing" type="object" string="Готово"
                         class="btn-primary" invisible="state == 'draft'"/>
                 <p class="coop-add_note" invisible="state != 'draft'">
