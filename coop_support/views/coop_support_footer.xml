@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!--
+    Ссылка «Сообщить об ошибке» в подвале публичного сайта (решение 713).
+    Обращения принимаем только после входа: гостя /odoo отправляет на
+    вход и после него возвращает в «Мои обращения».
+  -->
+  <template id="coop_footer_report_bug" inherit_id="coop_website.coop_footer"
+            name="ДАО КООПТЕХ — подвал: сообщить об ошибке">
+    <xpath expr="//a[@href='/help-project']/.." position="after">
+      <li><a href="/odoo/my-tickets">Сообщить об ошибке</a></li>
+    </xpath>
+  </template>
+</odoo>

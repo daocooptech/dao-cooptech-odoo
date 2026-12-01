@@ -1,0 +1,143 @@
+// Окно «Сообщить об ошибке» (№ 478, кусок 2). Цвета — токены темы.
+
+.o_coop_report {
+    .o_coop_report_shot {
+        margin-bottom: 16px;
+    }
+    .o_coop_report_tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+    }
+    .o_coop_report_canvas {
+        position: relative;
+        margin: 0 auto;
+        // не выше 42 % окна; на телефоне снимок узкий и высокий — 60 %
+        max-width: calc(42vh * var(--coop-shot-ratio, 10));
+        border: 1px solid var(--coop-line);
+        border-radius: 8px;
+        overflow: hidden;
+        line-height: 0;
+        img {
+            width: 100%;
+            height: auto;
+            user-select: none;
+            pointer-events: none;
+        }
+        canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: crosshair;
+        }
+        &.o_coop_tool_eraser canvas {
+            cursor: cell;
+        }
+    }
+    .o_coop_report_label {
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .o_coop_report_text {
+        resize: vertical;
+    }
+    .o_coop_report_tech {
+        margin-top: 12px;
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            padding: 6px 0;
+        }
+    }
+    .o_coop_report_check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 6px 0 10px;
+    }
+    .o_coop_report_facts {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 4px 16px;
+        margin: 0;
+        font-size: 0.9em;
+        dt {
+            font-weight: 400;
+            opacity: 0.7;
+        }
+        dd {
+            margin: 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    }
+    .o_coop_report_notice {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.9em;
+        background: var(--coop-teal-tint);
+    }
+    .o_coop_report_notice_gold {
+        margin: 0 0 16px;
+        background: var(--coop-gold-tint);
+        color: var(--coop-gold-text);
+    }
+    .o_coop_report_notice_error {
+        background: var(--coop-error-tint);
+        color: var(--coop-error-text);
+    }
+    .o_coop_report_buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+    .modal-footer .o_coop_report_buttons {
+        margin-top: 0;
+    }
+    .o_coop_report_sent {
+        text-align: center;
+        padding: 32px 16px;
+        .o_coop_report_buttons {
+            justify-content: center;
+            margin-top: 16px;
+        }
+    }
+    .o_coop_report_sent_icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        background: var(--coop-teal-tint);
+        color: var(--coop-teal-text, var(--coop-teal));
+    }
+    .o_coop_report_sent_title {
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+    .o_coop_report_sent_text {
+        opacity: 0.75;
+        margin-top: 4px;
+    }
+
+    // Телефон: окно на весь экран, кнопки столбцом.
+    @media (max-width: 575.98px) {
+        .o_coop_report_canvas {
+            max-width: calc(60vh * var(--coop-shot-ratio, 10));
+        }
+        .o_coop_report_buttons {
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+        }
+    }
+}

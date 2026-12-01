@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="1">
+    <!-- Номер обращения: ОБР-2026-000101 (разбор ux-ui-designer 01.12). -->
+    <record id="seq_coop_support_ticket" model="ir.sequence">
+      <field name="name">Обращения в поддержку</field>
+      <field name="code">coop.support.ticket</field>
+      <field name="prefix">ОБР-%(year)s-</field>
+      <field name="padding">6</field>
+      <field name="number_next">101</field>
+    </record>
+  </data>
+</odoo>

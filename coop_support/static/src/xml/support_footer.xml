@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- «Сообщить об ошибке» — ссылкой в подвале кабинета (решение 713, доска Entry). -->
+<templates xml:space="preserve">
+  <t t-inherit="coop_theme.Footer" t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('o_coop_footer')]" position="inside">
+      <a href="/odoo/my-tickets" t-on-click.prevent="() => this.coopReportBug()">сообщить об ошибке</a>
+    </xpath>
+  </t>
+</templates>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Кнопка «Внутренняя заметка» в переписке обращения — только поддержке (решение владельца 02.12.2026).
+     Сами заметки не-поддержке не отдаёт сервер: models/mail_message.py. -->
+<templates xml:space="preserve">
+  <t t-inherit="mail.Chatter" t-inherit-mode="extension">
+    <xpath expr="//button[hasclass('o-mail-Chatter-logNote')]" position="attributes">
+      <attribute name="t-if">this.state.thread?.model !== 'coop.support.ticket' or this.env.services.coop_support_counts?.state.is_support</attribute>
+    </xpath>
+  </t>
+</templates>

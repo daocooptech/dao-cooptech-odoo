@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+rule_support_ticket_own,Автор видит и ведёт только свои обращения,coop.support.ticket,base.group_user,cru,"[('author_id', '=', user.id)]"
+rule_support_ticket_support,Поддержка видит и ведёт все обращения,coop.support.ticket,coop_support.group_coop_support,cru,
+rule_support_ticket_system,Администратор узла ведёт все обращения,coop.support.ticket,base.group_system,crud,
