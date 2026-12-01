@@ -3,18 +3,18 @@
   Обращения в поддержку (№ 478, решение 713; набросок — холст
   WPkkw126sm6SEfhH8N2mGi, доски MyTickets, Ticket, Queue).
 
-  Раздела на планке нет: «Мои обращения» и «Обращения» открываются из
+  Раздела на планке нет: «Ошибки» и «Обращения» открываются из
   меню учётной записи, «Сообщить об ошибке» — оттуда же и из подвала.
 -->
 <odoo>
 
-  <!-- «Мои обращения» — у автора -->
+  <!-- «Ошибки» — у автора -->
   <record id="view_coop_support_ticket_list_mine" model="ir.ui.view">
     <field name="name">coop.support.ticket.list.mine</field>
     <field name="model">coop.support.ticket</field>
     <field name="priority">10</field>
     <field name="arch" type="xml">
-      <list string="Мои обращения" create="false">
+      <list string="Ошибки" create="false">
         <field name="name" string="Номер"/>
         <field name="summary"/>
         <field name="section" string="Страница"/>
@@ -123,7 +123,7 @@
             <field name="window_size" invisible="1" force_save="1"/>
             <field name="browser" invisible="1" force_save="1"/>
           </group>
-          <div class="text-muted small">Ответ придёт в «Мои обращения» и письмом.</div>
+          <div class="text-muted small">Ответ придёт в «Ошибки» и письмом.</div>
         </sheet>
         <footer>
           <button string="Отправить" special="save" class="btn-primary"/>
@@ -164,7 +164,7 @@
   </record>
 
   <record id="action_coop_my_tickets" model="ir.actions.act_window">
-    <field name="name">Мои обращения</field>
+    <field name="name">Ошибки</field>
     <field name="res_model">coop.support.ticket</field>
     <field name="path">my-tickets</field>
     <field name="view_mode">list,form</field>
@@ -174,7 +174,7 @@
         (0, 0, {'view_mode': 'form', 'view_id': ref('view_coop_support_ticket_form')})]"/>
     <field name="search_view_id" ref="view_coop_support_ticket_search"/>
     <field name="help" type="html">
-      <p class="o_view_nocontent_smiling_face">Обращений пока нет</p>
+      <p class="o_view_nocontent_smiling_face">Ошибок пока нет</p>
       <p>Заметили ошибку — нажмите «Сообщить об ошибке» в меню учётной записи
          или внизу страницы. Ответ поддержки придёт сюда и письмом.</p>
     </field>

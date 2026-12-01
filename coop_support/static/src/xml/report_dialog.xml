@@ -8,7 +8,7 @@
         <div class="o_coop_report_sent">
           <div class="o_coop_report_sent_icon"><i class="fa fa-check"/></div>
           <div class="o_coop_report_sent_title">Обращение <t t-esc="this.state.ticket.name"/> отправлено</div>
-          <div class="o_coop_report_sent_text">Ответ придёт в «Мои обращения» и письмом.</div>
+          <div class="o_coop_report_sent_text">Ответ придёт в «Ошибки» и письмом.</div>
           <div class="o_coop_report_buttons">
             <button class="btn btn-primary" t-on-click="this.openTicket">К обращению</button>
             <button class="btn btn-secondary" t-on-click="() => this.props.close()">Закрыть</button>
@@ -81,7 +81,7 @@
         <div t-if="this.state.status === 'error'" class="o_coop_report_notice o_coop_report_notice_error">
           Не отправилось: <t t-esc="this.state.error"/> Текст и пометки сохранены — отправьте ещё раз.
         </div>
-        <div t-else="" class="o_coop_report_notice">Ответ придёт в «Мои обращения» и письмом.</div>
+        <div t-else="" class="o_coop_report_notice">Ответ придёт в «Ошибки» и письмом.</div>
       </t>
 
       <t t-set-slot="footer">

@@ -7,7 +7,7 @@ import { CoopFooter } from "@coop_theme/js/shell";
 import { CoopReportDialog, coopCapturePage } from "./report_dialog";
 
 /**
- * «Сообщить об ошибке», «Мои обращения», «Обращения» — пунктами в меню
+ * «Сообщить об ошибке», «Ошибки», «Обращения» — пунктами в меню
  * учётной записи (решение 713, набросок — доска Entry холста № 478).
  * Шапку не трогаем, плавающей кнопки нет (решение 656).
  *
@@ -84,7 +84,7 @@ items.add("coop_support_mine", (env) => {
     return {
         type: "item",
         id: "coop_support_mine",
-        description: withCount("Мои обращения", counts.state.mine),
+        description: withCount("Ошибки", counts.state.mine),
         callback: () => env.services.action.doAction("coop_support.action_coop_my_tickets", {
             clearBreadcrumbs: true,
         }),
