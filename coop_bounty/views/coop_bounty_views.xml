@@ -527,28 +527,9 @@
     <field name="code">action = model.action_open_my_subscription()</field>
   </record>
 
-  <!-- ── Выполненные задачи в профиле человека (№ 464) ─────────────── -->
-
-  <record id="view_coop_profile_form_bounty_done" model="ir.ui.view">
-    <field name="name">res.partner.profile.coop.bounty.done</field>
-    <field name="model">res.partner</field>
-    <field name="inherit_id" ref="coop_profile.view_coop_profile_form"/>
-    <field name="arch" type="xml">
-      <xpath expr="//field[@name='coop_edu_courses']/../../.." position="after">
-        <div class="o_coop_infobox" invisible="not coop_bounty_done_count">
-          <div class="o_coop_infobox_head">Выполненные задачи</div>
-          <div class="o_coop_infobox_body">
-            <field name="coop_bounty_done_html" nolabel="1" readonly="1"/>
-            <div class="o_coop_infobox_add">
-              <button name="action_coop_bounty_done" type="object" class="btn btn-link p-0">
-                все — <field name="coop_bounty_done_count" class="d-inline"/>
-              </button>
-            </div>
-          </div>
-        </div>
-      </xpath>
-    </field>
-  </record>
+  <!-- Блока «Выполненные задачи» в профиле человека (№ 464) больше нет:
+       владелец 01.12.2026 — «убери выполненные со страницы пользователя».
+       Поля `coop_bounty_done_*` и действие остались в модели. -->
 
   <!-- ── Токен проекта (решение 690) ─────────────────────────────────── -->
 

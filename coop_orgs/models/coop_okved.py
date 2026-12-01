@@ -43,17 +43,35 @@ class CoopOkved(models.Model):
 
     display_name = fields.Char(compute='_compute_display_name', store=True)
 
+    # Место раздела на витрине каталога (`coop_shelf_rank` в действии
+    # каталога организаций): полки идут по месту, при равном — по числу
+    # организаций. «Прочие виды услуг» (S) — сборный раздел, куда попадают
+    # общественные организации, и он всегда самый большой; владелец
+    # 01.12.2026: «надо сделать, чтобы он был в конце».
+    shelf_rank = fields.Integer(
+        string='Место на витрине', compute='_compute_shelf_rank', store=True)
+
     _code_uniq = models.Constraint(
         'unique(code)',
         'Такой код ОКВЭД уже заведён: классификатор один на всех.',
     )
 
-    @api.depends('code', 'name')
+    @api.depends('code')
+    def _compute_shelf_rank(self):
+        for record in self:
+            record.shelf_rank = 1 if record.code == 'S' else 0
+
+    @api.depends('code', 'name', 'parent_id')
     def _compute_display_name(self):
         for record in self:
-            # Код первым: по нему сверяют с выпиской, и искать удобнее
-            # по нему же.
-            record.display_name = '%s %s' % (record.code or '', record.name or '')
+            # У класса код первым: по нему сверяют с выпиской, и искать
+            # удобнее по нему же. У раздела буквы нет (владелец 01.12.2026:
+            # «удалить английские буквы» в каталоге организаций) — латинская
+            # буква A–U в русском заголовке полки читается как опечатка.
+            if record.parent_id:
+                record.display_name = '%s %s' % (record.code or '', record.name or '')
+            else:
+                record.display_name = record.name or ''
 
     @api.constrains('parent_id')
     def _check_depth(self):
