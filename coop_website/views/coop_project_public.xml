@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!--
+    Публичная страница проекта (№ 498) — по холсту «Публичная страница
+    проекта» (артефакт XqT9n3xycwqvHJSkUxSRhv, согласован 01.12.2026):
+    первый экран — фото и сбор с кнопками, ниже участие по видам
+    ресурсов, о проекте, задачи, новости; сбоку инициатор и «как устроен
+    проект». Данные готовит `controllers/coop_project_public.py` —
+    словарями, без записи проекта в руках шаблона.
+  -->
+  <template id="coop_project_public" name="ДАО КООПТЕХ — публичная страница проекта">
+    <t t-set="title" t-value="'%s — ДАО КООПТЕХ' % project.name"/>
+    <t t-call="website.layout">
+      <div id="wrap" class="coop-pp">
+        <main class="coop-pp_main">
+
+          <section class="coop-pp_hero coop-pp_card">
+            <div class="coop-pp_gallery">
+              <t t-if="photos">
+                <img class="coop-pp_photo" t-att-src="photos[0]"
+                     t-att-alt="project.name" data-coop-pp-photo=""/>
+                <div t-if="len(photos) &gt; 1" class="coop-pp_thumbs"
+                     t-att-style="'--coop-pp-thumbs: ' + str(min(max(len(photos), 5), 8))">
+                  <t t-foreach="photos" t-as="key">
+                    <button type="button" t-att-class="'coop-pp_thumb' + (' is-active' if key_first else '')"
+                            t-att-data-src="key"
+                            t-att-aria-label="'Фото %s из %s' % (key_index + 1, len(photos))">
+                      <img t-att-src="key + '?w=256'" alt=""/>
+                    </button>
+                  </t>
+                </div>
+              </t>
+              <div t-else="" class="coop-pp_photo coop-pp_photo-empty" role="img"
+                   aria-label="Фото проекта пока нет">
+                <span t-out="project.name"/>
+              </div>
+            </div>
+
+            <div class="coop-pp_lead">
+              <div class="coop-pp_eyebrow">
+                <span class="coop-pp_state" t-out="state_label"/>
+                <span t-out="category"/>
+              </div>
+              <h1 t-out="project.name"/>
+              <p t-if="project.summary" class="coop-pp_summary" t-out="project.summary"/>
+              <div class="coop-pp_facts">
+                <span t-if="project.city"><i class="fa fa-map-marker" aria-hidden="true"/> <t t-out="project.city"/></span>
+                <span><i class="fa fa-users" aria-hidden="true"/> Участников: <t t-out="project.contributor_count"/></span>
+                <span t-if="deadline"><i class="fa fa-calendar" aria-hidden="true"/> Собираем до <t t-out="deadline"/></span>
+              </div>
+              <hr/>
+              <div>
+                <div class="coop-pp_label">Собрано</div>
+                <div class="coop-pp_sum"><b t-out="collected"/><span>из <t t-out="required"/></span></div>
+              </div>
+              <div class="coop-pp_bar" aria-hidden="true">
+                <i t-att-style="'width: ' + str(bar) + '%'"/>
+                <s t-if="threshold" t-att-style="'left: ' + str(threshold) + '%'"/>
+              </div>
+              <div class="coop-pp_scale">
+                <span>готовность <t t-out="readiness"/> %</span>
+                <span t-if="threshold">порог запуска <t t-out="threshold"/> %</span>
+                <span t-if="days_left">осталось <t t-out="days_left"/> дн.</span>
+              </div>
+              <div class="coop-pp_actions">
+                <a t-if="can_join" t-att-href="join_url" class="coop-pp_btn coop-pp_btn-primary">
+                  <i class="fa fa-handshake-o" aria-hidden="true"/> Вложиться ресурсами
+                </a>
+                <button type="button" class="coop-pp_btn coop-pp_btn-second"
+                        t-att-data-coop-share="public_url" t-att-data-coop-share-title="project.name">
+                  <i class="fa fa-share-alt" aria-hidden="true"/> <span>Поделиться</span>
+                </button>
+              </div>
+              <p t-if="can_join" class="coop-pp_hint">Вложиться можно деньгами, вещами, оборудованием или работой.<t t-if="guest"> Нужен вход — после него вернём сюда же.</t></p>
+              <p t-else="" class="coop-pp_hint">Проект — «<t t-out="state_label"/>», вклады сейчас не принимаются.</p>
+            </div>
+          </section>
+
+          <div class="coop-pp_cols">
+            <div class="coop-pp_body">
+
+              <section t-if="needs" class="coop-pp_card">
+                <h2 class="coop-pp_h2-accent">Участие в проекте</h2>
+                <p class="coop-pp_sub">Вносите долю не только деньгами</p>
+                <div class="coop-pp_table-wrap">
+                  <table class="coop-pp_table">
+                    <thead><tr>
+                      <th>Что нужно</th><th class="num">Стоимость</th>
+                      <th t-if="share_label" class="num" t-out="share_label"/><th/>
+                    </tr></thead>
+                    <tbody>
+                      <t t-foreach="needs" t-as="group">
+                        <tr class="coop-pp_group"><td t-att-colspan="4 if share_label else 3" t-out="group['title']"/></tr>
+                        <tr t-foreach="group['rows']" t-as="row" t-att-class="'is-closed' if row['closed'] else ''">
+                          <td class="name" t-out="row['name']"/>
+                          <td class="num" t-out="row['price']"/>
+                          <td t-if="share_label" class="num" t-out="row['share']"/>
+                          <td class="act">
+                            <span t-if="row['closed']">закрыто</span>
+                            <a t-elif="can_join" t-att-href="join_url" class="coop-pp_btn coop-pp_btn-second coop-pp_btn-sm">Участвовать</a>
+                          </td>
+                        </tr>
+                      </t>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="coop-pp_card">
+                <h2>О проекте</h2>
+                <div t-if="about" class="coop-pp_text" t-out="about"/>
+                <p class="coop-pp_text" t-out="rule"/>
+                <p t-if="project.fallback_plan and project.funding_rule != 'all_or_nothing'" class="coop-pp_text">
+                  Если соберём не всё: <t t-out="project.fallback_plan"/>
+                </p>
+              </section>
+
+              <section t-if="tasks" class="coop-pp_card">
+                <h2>Открытые задачи</h2>
+                <div class="coop-pp_list">
+                  <div t-foreach="tasks" t-as="task" class="coop-pp_row">
+                    <span t-out="task['name']"/><span class="coop-pp_muted" t-out="task['note']"/>
+                  </div>
+                </div>
+              </section>
+
+              <section t-if="news" class="coop-pp_card">
+                <h2>Новости проекта</h2>
+                <div t-foreach="news" t-as="post" class="coop-pp_post">
+                  <span class="coop-pp_avatar" aria-hidden="true" t-out="post['initials']"/>
+                  <div>
+                    <b t-out="post['author']"/> <span class="coop-pp_muted" t-out="post['date']"/>
+                    <div class="coop-pp_text" t-out="post['body']"/>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside class="coop-pp_side">
+              <section class="coop-pp_card">
+                <div class="coop-pp_label">Инициатор</div>
+                <div class="coop-pp_who">
+                  <span class="coop-pp_avatar coop-pp_avatar-lg" aria-hidden="true" t-out="initiator['initials']"/>
+                  <div>
+                    <b t-out="initiator['name']"/>
+                    <span class="coop-pp_muted"><t t-out="initiator['city']"/><t t-if="initiator['city'] and initiator['verified']"> · </t><t t-if="initiator['verified']">личность проверена</t></span>
+                  </div>
+                </div>
+                <div class="coop-pp_muted coop-pp_trust-label">Доверие <t t-out="initiator['trust']"/> %</div>
+                <div class="coop-pp_trust" aria-hidden="true"><i t-att-style="'width: ' + str(initiator['trust']) + '%'"/></div>
+                <div class="coop-pp_stats">
+                  <div><b t-out="initiator['deals']"/><span>сделок</span></div>
+                  <div><b t-out="initiator['projects']"/><span>проектов</span></div>
+                </div>
+              </section>
+              <section class="coop-pp_card coop-pp_how">
+                <div class="coop-pp_label">Как устроен проект</div>
+                <p t-out="kind_text"/>
+                <p>Вклад принимают деньгами, вещами, оборудованием или работой — каждый оценивается в рублях.</p>
+                <p>Кто сколько вложил, видят только участники проекта.</p>
+              </section>
+              <section t-if="guest" class="coop-pp_card coop-pp_how">
+                <p>Чтобы вложиться, войдите или зарегистрируйтесь — после этого вернём в проект.</p>
+                <div class="coop-pp_actions">
+                  <a t-att-href="login_url" class="coop-pp_btn coop-pp_btn-second">Войти</a>
+                  <a t-att-href="signup_url" class="coop-pp_btn coop-pp_btn-primary">Зарегистрироваться</a>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </t>
+  </template>
+</odoo>

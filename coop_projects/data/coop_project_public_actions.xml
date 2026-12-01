@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!--
+    Вход с публичной страницы проекта (№ 498): гость нажал «Вложиться
+    ресурсами», вошёл — и попадает в проект сразу с окном участия, а не на
+    страницу, где кнопку ещё надо найти. Сайт ведёт на
+    `/odoo/projects/<id>/action-coop_projects.action_coop_project_public_join`;
+    действие берёт проект из адреса и открывает то же окно, что кнопка
+    «Участвовать».
+  -->
+  <record id="action_coop_project_public_join" model="ir.actions.server">
+    <field name="name">Участвовать в проекте</field>
+    <field name="model_id" ref="coop_projects.model_coop_project"/>
+    <field name="state">code</field>
+    <!-- Из адреса движок передаёт номер проекта (`active_id`), но не
+         модель, поэтому `record` пуст — проект берём по номеру. -->
+    <!-- Окно поверх страницы проекта открывает клиентское действие
+         `coop_project_public_join` (static/src/js/public_join.js): окно,
+         открытое прямо по адресу, ложится на пустую страницу. -->
+    <field name="code">project = model.browse(env.context.get('active_id')).exists() if env.context.get('active_id') else model.browse()
+action = {'type': 'ir.actions.client', 'tag': 'coop_project_public_join', 'params': {'project_id': project.id}} if project else False</field>
+  </record>
+</odoo>

@@ -667,6 +667,13 @@
                   <field name="need_count" invisible="1"/>
                   <field name="required_total" widget="coop_inline"
                          invisible="not coop_can_edit or need_count"/>
+                  <!-- Публичная страница (№ 498, холст «Публичная страница
+                       проекта»): переключатель и ссылка — только тому, кто
+                       правит проект; гостю и участникам незачем. -->
+                  <field name="coop_public" widget="boolean_toggle"
+                         invisible="not coop_can_edit"/>
+                  <field name="coop_public_url" widget="CopyClipboardChar"
+                         invisible="not coop_can_edit or not coop_public_url"/>
                 </group>
               </group>
               <field name="description" widget="coop_block" nolabel="1"

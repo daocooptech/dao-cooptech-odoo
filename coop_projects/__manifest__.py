@@ -19,7 +19,7 @@
 """,
     'author': 'ДАО КООПТЕХ',
     'category': 'Cooperative',
-    'version': '20.0.1.3.48',
+    'version': '20.0.1.3.49',
     'license': 'LGPL-3',
     'depends': ['coop_base', 'coop_resources', 'coop_skills', 'project', 'project_todo', 'hr_timesheet', 'mail'],
     'data': [
@@ -39,6 +39,7 @@
         'data/coop_project_readiness.xml',
         'data/coop_project_cron.xml',
         'data/project_stage_data.xml',
+        'data/coop_project_public_actions.xml',
         'security/ir.access.csv',
     ],
     'assets': {
@@ -63,6 +64,7 @@
             'coop_projects/static/src/xml/task_control_panel.xml',
             'coop_projects/static/src/js/pm_settings_toggle.js',
             'coop_projects/static/src/js/pm_chatter.js',
+            'coop_projects/static/src/js/public_join.js',
             'coop_projects/static/src/xml/pm_chatter.xml',
         ],
     },

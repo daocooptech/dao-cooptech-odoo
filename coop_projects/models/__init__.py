@@ -10,3 +10,4 @@ from . import catalog_filters
 from . import project_catalog
 from . import coop_contribution_dispute
 from . import coop_project_dao_poll
+from . import coop_project_public

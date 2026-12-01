@@ -14,13 +14,13 @@
 """,
     'author': 'ДАО КООПТЕХ',
     'category': 'Cooperative',
-    'version': '20.0.3.0.7',
+    'version': '20.0.3.0.8',
     'license': 'LGPL-3',
     # Лендинг считает живые цифры по участникам, специализациям и
     # правовым формам и ведёт в каталоги людей и организаций.
     # Без этих зависимостей главная падает при отдельной установке.
     'depends': ['website', 'auth_signup', 'mail', 'coop_theme', 'coop_base',
-                'coop_people', 'coop_orgs'],
+                'coop_people', 'coop_orgs', 'coop_projects'],
     'data': [
         'views/coop_landing.xml',
         'views/coop_footer.xml',
@@ -28,6 +28,7 @@
         'views/coop_legal.xml',
         'views/coop_signup.xml',
         'views/coop_page_titles.xml',
+        'views/coop_project_public.xml',
         'data/coop_website_lang.xml',
         'data/coop_website_setup.xml',
         'security/ir.access.csv',
@@ -37,6 +38,8 @@
             'coop_website/static/src/scss/landing.scss',
             'coop_website/static/src/scss/signup.scss',
             'coop_website/static/src/signup/signup.js',
+            'coop_website/static/src/scss/project_public.scss',
+            'coop_website/static/src/project_public/share.js',
         ],
         # Лендинг — своя страница без пакета сайта: стили и логика макета
         # (tools/build_landing.py) и отрисовщик к ним.
