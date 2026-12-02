@@ -83,6 +83,9 @@
                   string="Отклонить вклад"
                   invisible="state != 'appraisal' or not me_decider or not appraisal_value"
                   confirm="Вклад будет отклонён и выйдет из расчёта долей."/>
+          <field name="has_settlement" invisible="1"/>
+          <button name="action_open_settlement" type="object" class="btn-primary"
+                  string="Возврат ресурса" invisible="not has_settlement"/>
           <button name="action_withdraw" type="object" string="Снять спор"
                   invisible="state not in ('talks', 'voting') or not me_challenger"
                   confirm="Оценка вклада останется прежней."/>

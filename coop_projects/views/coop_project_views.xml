@@ -786,6 +786,12 @@
                   <button name="action_open_dispute" type="object"
                           string="Оспаривается" icon="balance"
                           class="btn-link text-warning" invisible="not in_dispute"/>
+                  <!-- Снят по итогу спора, ресурс у проекта — возврат с
+                       расчётом (решение 712). -->
+                  <field name="has_settlement" column_invisible="1"/>
+                  <button name="action_open_settlement" type="object"
+                          string="Возврат" icon="assignment_return"
+                          class="btn-link" invisible="not has_settlement"/>
                   <button name="action_open_dispute_wizard" type="object"
                           string="Оспорить" icon="gavel"
                           invisible="not coop_can_dispute"/>

@@ -30,3 +30,10 @@ access_coop_project_dao_poll_admin,Голосования ДАО — админ�
 access_coop_project_dao_poll_vote_user,Голоса ДАО — чтение,coop.project.dao.poll.vote,base.group_user,r,
 access_coop_project_dao_poll_vote_admin,Голоса ДАО — администратор,coop.project.dao.poll.vote,base.group_system,crud,
 access_coop_project_dao_poll_wizard_user,Голосование ДАО — окно ввода,coop.project.dao.poll.wizard,base.group_user,crud,
+access_coop_contribution_settlement_user,Возврат снятых вкладов — чтение,coop.project.contribution.settlement,base.group_user,r,
+access_coop_contribution_settlement_admin,Возврат снятых вкладов — администратор,coop.project.contribution.settlement,base.group_system,crud,
+access_coop_contribution_settlement_wizard_user,Возврат снятого вклада — окно ввода,coop.project.contribution.settlement.wizard,base.group_user,crud,
+rule_contribution_settlement_parties,Возврат снятого вклада — стороны правят акты и суммы,coop.project.contribution.settlement,base.group_user,u,"
+        ['|', ('contributor_id', 'in', user.coop_actor_partner_ids.ids),
+         ('initiator_id', 'in', user.coop_actor_partner_ids.ids)]
+      "

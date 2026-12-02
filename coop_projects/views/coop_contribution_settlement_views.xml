@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Расчёт по снятому вкладу (решение 712, задача № 501). -->
+
+  <record id="view_coop_contribution_settlement_wizard_form" model="ir.ui.view">
+    <field name="name">coop.project.contribution.settlement.wizard.form</field>
+    <field name="model">coop.project.contribution.settlement.wizard</field>
+    <field name="arch" type="xml">
+      <form>
+        <field name="mode" invisible="1"/>
+        <field name="currency_id" invisible="1"/>
+        <div class="alert alert-info" role="status" invisible="mode != 'object'">
+          Назовите сумму, которую считаете верной. Спор о сумме решает
+          независимая оценка, а платит за неё проигравшая сторона — та, чья
+          сумма окажется дальше от оценки.
+        </div>
+        <div class="alert alert-info" role="status" invisible="mode != 'appraisal'">
+          Сумма из отчёта независимого оценщика станет суммой к оплате.
+          Оплата оценки ляжет на сторону, чья сумма дальше от неё.
+        </div>
+        <group>
+          <field name="settlement_id" readonly="1" options="{'no_open': True}"/>
+          <field name="amount_due"/>
+          <field name="amount" string="Верная сумма, ₽" invisible="mode != 'object'"/>
+          <field name="amount" string="Сумма из отчёта, ₽" invisible="mode != 'appraisal'"/>
+          <field name="cost" invisible="mode != 'appraisal'"/>
+          <field name="reason" invisible="mode != 'object'" required="mode == 'object'"
+                 placeholder="Например: такой станок сдают за 9 000 ₽ в месяц, а не за 14 000 ₽"/>
+        </group>
+        <footer>
+          <button name="action_confirm" type="object" class="btn-primary"
+                  string="Возразить" invisible="mode != 'object'"/>
+          <button name="action_confirm" type="object" class="btn-primary"
+                  string="Записать оценку" invisible="mode != 'appraisal'"/>
+          <button special="cancel" string="Отмена"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_coop_contribution_settlement_form" model="ir.ui.view">
+    <field name="name">coop.project.contribution.settlement.form</field>
+    <field name="model">coop.project.contribution.settlement</field>
+    <field name="arch" type="xml">
+      <form string="Возврат снятого вклада" create="0" delete="0">
+        <field name="me_contributor" invisible="1"/>
+        <field name="me_project" invisible="1"/>
+        <field name="currency_id" invisible="1"/>
+        <field name="kind" invisible="1"/>
+        <header>
+          <button name="action_approve" type="object" class="btn-primary"
+                  string="Согласиться с расчётом"
+                  invisible="state != 'objection' or not (me_contributor or me_project)"
+                  confirm="Расчёт утвердится, проект оплатит его в течение 30 дней."/>
+          <button name="action_open_objection" type="object" string="Возразить"
+                  invisible="state != 'objection' or not (me_contributor or me_project)"/>
+          <button name="action_open_appraisal" type="object" class="btn-primary"
+                  string="Внести независимую оценку"
+                  invisible="state != 'contested' or not (me_contributor or me_project)"/>
+          <button name="action_mark_paid" type="object" class="btn-primary"
+                  string="Оплачено"
+                  invisible="state != 'approved' or not me_project"
+                  confirm="Отметить возврат оплаченным?"/>
+          <field name="state" widget="statusbar"
+                 statusbar_visible="objection,contested,approved,paid"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="contribution_id" readonly="1"/></h1>
+          </div>
+          <div class="alert alert-warning" role="alert" invisible="not is_overdue">
+            Срок оплаты прошёл. Обязательство проекта гасится раньше любых
+            выплат по долям.
+          </div>
+          <group>
+            <group string="Стороны">
+              <field name="project_id" readonly="1"/>
+              <field name="contributor_id" readonly="1"/>
+              <field name="initiator_id" readonly="1"/>
+              <field name="dispute_id" readonly="1"/>
+              <field name="deadline" readonly="1" invisible="state != 'objection'"/>
+              <field name="due_date" invisible="not due_date"/>
+              <field name="paid_on" invisible="not paid_on"/>
+              <field name="is_overdue" invisible="1"/>
+            </group>
+            <group string="Итог">
+              <field name="amount_due" readonly="1" decoration-bf="1"
+                     invisible="appraisal_amount"/>
+              <field name="final_amount" string="Проект платит вкладчику — по оценке"
+                     decoration-bf="1" invisible="not appraisal_amount"/>
+              <field name="amount_due" string="По расчёту платформы" readonly="1"
+                     invisible="not appraisal_amount"/>
+              <field name="debt_amount" readonly="1" invisible="not debt_amount"/>
+              <field name="paid_tokens" readonly="state in ('approved', 'paid')"
+                     string="Вкладчик возвращает токенов"
+                     invisible="not paid_tokens and state != 'objection'"/>
+              <field name="appraisal_cost" readonly="1" invisible="not appraisal_cost"/>
+              <field name="appraisal_payer" readonly="1" invisible="not appraisal_payer"/>
+              <field name="pay_method" readonly="state == 'paid'"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Расчёт" name="calc">
+              <group>
+                <group string="Ресурс">
+                  <field name="outcome" readonly="state in ('approved', 'paid')"/>
+                  <field name="received_on" readonly="state in ('approved', 'paid')"/>
+                  <field name="received_note" readonly="state in ('approved', 'paid')"/>
+                  <field name="returned_on" readonly="state in ('approved', 'paid')"
+                         invisible="outcome in ('money', 'labour', 'consumed', 'embedded')"/>
+                  <field name="returned_note" readonly="state in ('approved', 'paid')"
+                         invisible="outcome in ('money', 'labour', 'consumed', 'embedded')"/>
+                  <field name="months"/>
+                  <field name="useful_life" readonly="state in ('approved', 'paid')"
+                         invisible="outcome in ('money', 'labour')"/>
+                </group>
+                <group string="Стоимость и ставка">
+                  <field name="base_value" readonly="state in ('approved', 'paid')"/>
+                  <field name="base_source" readonly="state in ('approved', 'paid')"/>
+                  <field name="rent_source" readonly="state in ('approved', 'paid')"
+                         invisible="outcome not in ('returned', 'damaged', 'lost')"/>
+                  <field name="rent_rate_set" readonly="state in ('approved', 'paid')"
+                         invisible="rent_source == 'formula' or outcome not in ('returned', 'damaged', 'lost')"/>
+                  <field name="rent_rate"
+                         invisible="outcome not in ('returned', 'damaged', 'lost')"/>
+                </group>
+              </group>
+              <group>
+                <group string="К оплате вкладчику">
+                  <field name="use_amount" invisible="not use_amount"/>
+                  <field name="damage_amount" readonly="state in ('approved', 'paid')"
+                         invisible="outcome != 'damaged'"/>
+                  <field name="accepted_work" readonly="state in ('approved', 'paid')"
+                         invisible="outcome != 'labour'"/>
+                  <field name="loss_amount" invisible="not loss_amount"/>
+                </group>
+                <group string="В зачёт проекту">
+                  <field name="paid_rub" readonly="state in ('approved', 'paid')"/>
+                  <field name="improvements_amount" readonly="state in ('approved', 'paid')"/>
+                  <field name="improvements_separable" readonly="state in ('approved', 'paid')"
+                         invisible="not improvements_amount"/>
+                  <field name="improvements_consent" readonly="state in ('approved', 'paid')"
+                         invisible="not improvements_amount or improvements_separable"/>
+                  <field name="improvements_charge" invisible="not improvements_charge"/>
+                  <field name="saldo"/>
+                  <field name="both_commercial" invisible="saldo &gt;= 0"/>
+                </group>
+              </group>
+              <p class="text-muted">
+                Плата за пользование — ставка × срок, но не больше стоимости
+                вещи; нормальный износ в неё входит. Утраченная вещь —
+                стоимость за вычетом износа, не меньше 10 %. Отрицательное
+                сальдо — долг вкладчика только между коммерческими
+                организациями, в остальных случаях обнуляется. Полученное по
+                доле токенами возвращается токенами, без зачёта с рублями.
+              </p>
+            </page>
+            <page string="Документы" name="docs">
+              <group>
+                <field name="photo_ids" widget="many2many_binary"
+                       readonly="state == 'paid'"/>
+                <field name="damage_doc_ids" widget="many2many_binary"
+                       readonly="state == 'paid'" invisible="outcome != 'damaged'"/>
+                <field name="analogs_note" readonly="state in ('approved', 'paid')"
+                       placeholder="Ссылки на объявления аналогов продажи и аренды"/>
+              </group>
+            </page>
+            <page string="Возражение" name="objection" invisible="not objector">
+              <group>
+                <field name="objector" readonly="1"/>
+                <field name="claimed_amount" readonly="1"/>
+                <field name="objection_reason" readonly="1"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_coop_contribution_settlement_list" model="ir.ui.view">
+    <field name="name">coop.project.contribution.settlement.list</field>
+    <field name="model">coop.project.contribution.settlement</field>
+    <field name="arch" type="xml">
+      <list create="0">
+        <field name="project_id"/>
+        <field name="contribution_id"/>
+        <field name="contributor_id"/>
+        <field name="outcome" optional="show"/>
+        <field name="months" optional="hide"/>
+        <field name="base_value" optional="hide"/>
+        <field name="final_amount" sum="К оплате"/>
+        <field name="debt_amount" optional="hide" sum="Долг вкладчиков"/>
+        <field name="due_date" optional="show"/>
+        <field name="currency_id" column_invisible="1"/>
+        <field name="is_overdue" column_invisible="1"/>
+        <field name="state" widget="badge"
+               decoration-warning="state in ('objection', 'contested')"
+               decoration-danger="is_overdue"
+               decoration-info="state == 'approved' and not is_overdue"
+               decoration-success="state == 'paid'"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_coop_contribution_settlement_search" model="ir.ui.view">
+    <field name="name">coop.project.contribution.settlement.search</field>
+    <field name="model">coop.project.contribution.settlement</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="project_id"/>
+        <field name="contributor_id"/>
+        <field name="contribution_id"/>
+        <filter name="open" string="Не оплачены" domain="[('state', '!=', 'paid')]"/>
+        <filter name="overdue" string="Просрочены" domain="[('is_overdue', '=', True)]"/>
+        <separator/>
+        <filter name="by_state" string="Состояние" context="{'group_by': 'state'}"/>
+        <filter name="by_outcome" string="Что с ресурсом" context="{'group_by': 'outcome'}"/>
+      </search>
+    </field>
+  </record>
+</odoo>

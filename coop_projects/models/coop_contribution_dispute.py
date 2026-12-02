@@ -368,6 +368,10 @@ class CoopContributionDispute(models.Model):
                      what=contribution.name, value=money(value))
         self._next('closed', outcome=outcome, result_value=value)
         self._notify(self._parties() | self._voters(), text)
+        if outcome == 'removed':
+            # Ресурс уже у проекта — вернуть с расчётом (решение 712).
+            self.env['coop.project.contribution.settlement']._coop_open_for(
+                self, self.old_value or contribution.value)
 
     # ── Сроки (ежедневная проверка) ─────────────────────────────────────
 
