@@ -20,7 +20,7 @@
 from datetime import timedelta
 from statistics import median
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from .coop_bounty import DISPUTE_AFTER_DAYS
@@ -323,12 +323,28 @@ class CoopBountyTaskP2(models.Model):
         self.ensure_one()
         return self.reward_tokens
 
+    def _coop_check_acceptor(self):
+        """Выпуск при приёмке задачи нашего проекта — решение члена рабочей
+        группы платформы (решение 714 п. 8). Под `sudo()` смотрим на того,
+        кто действует: системные задания (итог конкурса) идут от системы,
+        спор разбирает администратор платформы (решение 194)."""
+        user = self.env.user
+        if self.env.uid == SUPERUSER_ID or (
+                self.env.context.get('coop_bounty_arbiter') and self._coop_is_arbiter()):
+            return
+        if user.partner_id not in self.env['coop.bounty.emission']._coop_members():
+            raise UserError(_('Задачу нашего проекта принимает член рабочей группы платформы: '
+                              'его приёмка и есть выпуск токенов.'))
+
     def _coop_pay(self, partial=False, submission=None, amount=None):
         """Провести выплаты: одному, команде по долям или сдавшему результат
-        постоянной задачи. Задача платформы — токенами услуг платформы из
-        фонда задач, задача проекта — начислением токенов проекта.
+        постоянной задачи. Задача платформы — токенами услуг платформы,
+        выпускаемыми в этот момент (решение 714 пп. 7–8): принимает член
+        рабочей группы; задача проекта — начислением токенов проекта.
         `amount` — сумма явно (приз конкурса), иначе — `_coop_pay_base`."""
         self.ensure_one()
+        if self.payer_kind == 'platform':
+            self._coop_check_acceptor()
         factor = (self.partial_percent / 100.0) if partial else 1.0
         base = self._coop_pay_base() if amount is None else amount
         total = int(round(base * factor))

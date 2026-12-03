@@ -63,7 +63,7 @@
         Ответ автора — до <field name="answer_due" class="d-inline"/>.
       </xpath>
 
-      <xpath expr="//field[@name='fund_free']" position="after">
+      <xpath expr="//group[@name='coop_payer']" position="inside">
         <field name="payer_answer_label" invisible="not payer_answer_label"/>
       </xpath>
       <xpath expr="//field[@name='reward_tokens'][@widget='coop_inline']" position="after">

@@ -15,10 +15,11 @@
 краудсорсинга, с реестром дохода и актом; остальные — своими токенами, в
 пределах «Токенов на задачи».
 
-Допэмиссия токена происходит в момент создания задачи (владелец
-25.11.2026): на сумму оценки растёт фонд задач нашего проекта или
-«Токены на задачи» остальных. Оценку сменили — эмиссия меняется на
-разницу, так выпущено ровно под задачи. Задачу отменили, убрали в архив
+Токены услуг платформы нашего проекта выпускаются в момент приёмки
+работы, без предела (решение 714, уточнение 03.12.2026): выпуск и есть
+выплата. У остальных проектов допэмиссия — в момент создания задачи
+(владелец 25.11.2026): на сумму оценки растут «Токены на задачи». Оценку
+сменили — эмиссия меняется на разницу. Задачу отменили, убрали в архив
 или удалили — выпущенное под неё изымается; вернули — выпускается снова.
 """
 import re
@@ -57,7 +58,9 @@ class CoopBountyTaskWork(models.Model):
         # Система (загрузчики, список платформы) не выпускает, приёмка с
         # доски — тоже: под задачу доски выпущено при её создании.
         if self.env.uid != SUPERUSER_ID and not self.env.context.get('coop_no_emission'):
-            fresh = tasks.filtered(lambda t: not t.coop_source_ref and not t.work_task_id)
+            # Задачи платформы выпускают при приёмке (решение 714).
+            fresh = tasks.filtered(lambda t: not t.coop_source_ref and not t.work_task_id
+                                   and t.payer_kind != 'platform')
             fresh.sudo().coop_emission = True
             fresh._coop_crowd_emit()
         return tasks
@@ -88,12 +91,7 @@ class CoopBountyTaskWork(models.Model):
             delta = target - task.coop_tokens_emitted
             if not delta:
                 continue
-            if task.payer_kind == 'platform':
-                fund = task.fund_id or self.env['coop.bounty.fund'].sudo()._coop_current()
-                if not fund:
-                    continue
-                fund.amount += delta
-            elif task.project_id.coop_has_token:
+            if task.payer_kind != 'platform' and task.project_id.coop_has_token:
                 task.project_id.coop_bounty_token_limit += delta
             else:
                 continue
@@ -140,8 +138,14 @@ class ProjectTaskTokens(models.Model):
         return card if card.coop_has_token else card.browse()
 
     def _coop_token_is_manager(self):
+        """Кто принимает задачу: в нашем проекте — член рабочей группы
+        платформы (решение 714 п. 8), в остальных — менеджер проекта."""
         self.ensure_one()
-        return bool(self.project_id) and self.project_id.sudo().user_id == self.env.user
+        if not self.project_id:
+            return False
+        if self._coop_token_card() == self.env['coop.bounty.task'].sudo()._coop_our_project():
+            return self.env.user.partner_id in self.env['coop.bounty.emission']._coop_members()
+        return self.project_id.sudo().user_id == self.env.user
 
     @api.depends('project_id', 'create_uid', 'coop_tokens_paid', 'coop_contribution_id')
     @api.depends_context('uid')
@@ -259,7 +263,7 @@ class ProjectTaskTokens(models.Model):
         for task in self.sudo():
             card = task._coop_token_card()
             delta = task.coop_tokens - before.get(task.id, 0)
-            if not card or not delta or task.coop_contribution_id:
+            if not card or card == ours or not delta or task.coop_contribution_id:
                 continue
             if not task.active or task.state == '1_canceled':
                 # Отменённой не выпускаем; вернут — выпустят новую оценку.
@@ -270,28 +274,17 @@ class ProjectTaskTokens(models.Model):
             delta = max(delta, -task.coop_tokens_emitted)
             if not delta:
                 continue
-            if not task._coop_tokens_supply(card, ours, delta):
-                continue
+            card.coop_bounty_token_limit += delta
             task.coop_tokens_emitted += delta
             task.message_post(body=_('Допэмиссия под задачу: %(amount)s %(unit)s.',
                                      amount=_tokens(delta), unit=card._coop_token_unit()))
-
-    def _coop_tokens_supply(self, card, ours, delta):
-        """Изменить выпущенное у проекта; False — фонда на сегодня нет."""
-        if card != ours:
-            card.coop_bounty_token_limit += delta
-            return True
-        fund = self.env['coop.bounty.fund'].sudo()._coop_current()
-        if fund:
-            fund.amount += delta
-        return bool(fund)
 
     def _coop_tokens_withdraw(self, gone=False):
         """Отменённая задача возвращает выпущенное, ожившая — выпускает снова."""
         ours = self.env['coop.bounty.task']._coop_our_project()
         for task in self.sudo():
             card = task.project_id.coop_project_id[:1]
-            if not card or task.coop_tokens_paid:
+            if not card or card == ours or task.coop_tokens_paid:
                 continue
             dead = gone or not task.active or task.state == '1_canceled'
             if dead and task.coop_tokens_emitted:
@@ -302,8 +295,7 @@ class ProjectTaskTokens(models.Model):
                 text = _('Задача возвращена, допэмиссия %(amount)s %(unit)s.')
             else:
                 continue
-            if not task._coop_tokens_supply(card, ours, delta):
-                continue
+            card.coop_bounty_token_limit += delta
             if gone:
                 continue
             task.write({'coop_tokens_emitted': max(delta, 0), 'coop_tokens_withdrawn': max(-delta, 0)})
@@ -319,7 +311,7 @@ class ProjectTaskTokens(models.Model):
     def action_coop_tokens_accept(self):
         for task in self:
             if not task._coop_token_is_manager():
-                raise UserError(_('Задачу принимает менеджер проекта.'))
+                raise UserError(_('Задачу принимает менеджер проекта, в нашем проекте — член рабочей группы платформы.'))
             if task.state != '1_done':
                 raise UserError(_('Принять можно сделанную задачу.'))
             reason = task._coop_tokens_accrue()
@@ -419,7 +411,6 @@ class ProjectTaskTokens(models.Model):
             })
         bounty.allowed_method_ids = [(6, 0, method.ids)]
         self.env.invalidate_all()
-        bounty._coop_reserve_fund()
         bounty.application_ids.filtered(lambda a: a.state == 'applied').write({'state': 'rejected'})
         bounty.write({'work_task_id': self.id, 'payment_mode': 'tokens', 'state': 'assigned',
                       'assignee_id': plan[0][0].id, 'assigned_on': today})
@@ -472,6 +463,7 @@ class ProjectProjectTokens(models.Model):
         """Кому и сколько начислено за задачи проекта; что ещё предстоит."""
         from odoo.addons.coop_projects.models.coop_project import analytics_html
         Task = self.env['project.task'].sudo()
+        ours = self.env['coop.bounty.task']._coop_our_project()
         for project in self:
             card = project.sudo().coop_project_id[:1]
             if not card.coop_has_token:
@@ -498,10 +490,12 @@ class ProjectProjectTokens(models.Model):
                         row[2] += share
             table = [(name, str(row[0]), _tokens(row[1]), _tokens(row[2]))
                      for name, row in sorted(rows.items(), key=lambda item: -item[1][1])]
+            # Наш проект выпускает при приёмке: выпущено = начислено.
+            issued = 'coop_tokens_paid' if card == ours else 'coop_tokens_emitted'
             project.coop_an_tokens = analytics_html(
                 stats=[(_('Начислено, %s') % unit, _tokens(sum(paid.mapped('coop_tokens_paid')))),
                        (_('Выпущено под задачи, %s') % unit,
-                        _tokens(sum(tasks.mapped('coop_tokens_emitted')))),
+                        _tokens(sum(tasks.mapped(issued)))),
                        (_('Задач оплачено'), str(len(paid))),
                        (_('Ждут приёмки'), str(len(waits))),
                        (_('Оценка открытых задач, %s') % unit,

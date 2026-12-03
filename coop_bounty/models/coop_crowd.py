@@ -387,8 +387,7 @@ class CoopBountyTaskCrowd(models.Model):
         в списке больше нет, снимается — резерв возвращается в фонд.
         """
         project = self._coop_our_project()
-        fund = self.env['coop.bounty.fund'].sudo()._coop_current()
-        if not project or not fund:
+        if not project:
             return 0
         with open(file_path('coop_bounty/data/cooptech_tasks.json'), encoding='utf-8') as handle:
             rows = json.load(handle)
@@ -429,7 +428,6 @@ class CoopBountyTaskCrowd(models.Model):
             try:
                 with self.env.cr.savepoint():
                     task._coop_check_publishable()
-                    task._coop_reserve_fund()
                     task.state = 'published'
             except UserError as error:
                 # Фонда не хватило — задача ждёт черновиком, остальные идут.

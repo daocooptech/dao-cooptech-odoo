@@ -83,15 +83,13 @@
             <h1><field name="name" placeholder="Что нужно сделать" widget="coop_inline" options="{'wrap': True}" readonly="not coop_can_edit"/></h1>
           </div>
           <group>
-            <group string="Кто платит">
+            <group string="Кто платит" name="coop_payer">
               <field name="payer_id" options="{'no_create': True}" widget="coop_inline"
                      readonly="not coop_can_edit or state != 'draft'"/>
               <field name="project_id" options="{'no_create': True}" widget="coop_inline"
                      invisible="payer_kind == 'platform' and not project_id"
                      readonly="not coop_can_edit or state != 'draft'"/>
               <field name="city" invisible="payer_kind == 'platform'"/>
-              <field name="fund_id" invisible="payer_kind != 'platform' or not fund_id"/>
-              <field name="fund_free" invisible="payer_kind != 'platform' or not fund_id"/>
             </group>
             <group string="Условия оплаты">
               <!-- Решение 671 п. 7: у автора — набор галочек, у
@@ -601,62 +599,115 @@
 
   <!-- ── Фонд задач платформы ───────────────────────────────────────── -->
 
-  <record id="view_coop_bounty_fund_list" model="ir.ui.view">
-    <field name="name">coop.bounty.fund.list</field>
-    <field name="model">coop.bounty.fund</field>
+  <record id="view_coop_bounty_emission_list" model="ir.ui.view">
+    <field name="name">coop.bounty.emission.list</field>
+    <field name="model">coop.bounty.emission</field>
     <field name="arch" type="xml">
-      <list string="Фонд задач платформы">
-        <field name="name"/>
-        <field name="date_start"/>
-        <field name="date_end"/>
-        <field name="amount"/>
-        <field name="reserved"/>
-        <field name="paid"/>
-        <field name="free"/>
-        <field name="task_count"/>
+      <list string="Дополнительный выпуск" create="0">
+        <field name="create_date" string="Внесено" widget="date" width="100px"/>
+        <field name="amount" string="Сумма" sum="Всего" width="100px"/>
+        <field name="purpose"/>
+        <field name="proposer_id" width="170px" optional="show"/>
+        <field name="yes_count" width="60px"/>
+        <field name="required_count" string="Нужно" width="70px"/>
+        <field name="state" widget="badge" width="140px" decoration-success="state == 'accepted'"
+               decoration-info="state == 'voting'" decoration-muted="state in ('rejected', 'withdrawn')"/>
       </list>
     </field>
   </record>
 
-  <record id="view_coop_bounty_fund_form" model="ir.ui.view">
-    <field name="name">coop.bounty.fund.form</field>
-    <field name="model">coop.bounty.fund</field>
+  <record id="view_coop_bounty_emission_kanban" model="ir.ui.view">
+    <field name="name">coop.bounty.emission.kanban</field>
+    <field name="model">coop.bounty.emission</field>
     <field name="arch" type="xml">
-      <form string="Фонд задач платформы">
-        <sheet>
-          <div class="oe_title"><h1><field name="name"/></h1></div>
-          <p class="text-muted">Задачу платформы можно опубликовать, только
-             когда вся её сумма отложена в резерв. Отменили задачу — резерв
-             возвращается в фонд.</p>
-          <group>
-            <group string="Срок">
-              <field name="date_start"/>
-              <field name="date_end"/>
-            </group>
-            <group string="Токены">
-              <field name="amount"/>
-              <field name="reserved"/>
-              <field name="paid"/>
-              <field name="free"/>
-            </group>
-          </group>
-          <field name="task_ids" readonly="1">
-            <list>
-              <field name="name"/>
-              <field name="reward_tokens" sum="Всего"/>
-              <field name="assignee_id"/>
-              <field name="state" widget="badge"/>
-            </list>
-          </field>
-        </sheet>
+      <kanban create="0">
+        <templates>
+          <t t-name="card" class="flex-row gap-2">
+            <div class="flex-grow-1 text-wrap">
+              <span class="fw-bold"><field name="amount"/> COOP</span>
+              <field name="purpose" class="d-block"/>
+              <div class="text-muted small">«За» <field name="yes_count"/> из нужных <field name="required_count"/></div>
+            </div>
+            <field name="state" widget="badge" class="flex-shrink-0"/>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <record id="view_coop_bounty_emission_propose" model="ir.ui.view">
+    <field name="name">coop.bounty.emission.propose</field>
+    <field name="model">coop.bounty.emission</field>
+    <field name="priority">20</field>
+    <field name="arch" type="xml">
+      <form string="Предложить дополнительный выпуск">
+        <p class="text-muted">Выпуск и сумму утверждают не менее 75 % членов рабочей группы
+           платформы. Голосование — 7 дней; итог подводится раньше, когда «за» набрано
+           или его уже не набрать.</p>
+        <group>
+          <field name="amount"/>
+          <field name="purpose" placeholder="Зачем нужен выпуск сверх выпущенного под задачи"/>
+        </group>
+        <footer>
+          <button name="action_submit" type="object" string="Вынести на голосование"
+                  class="btn-primary"/>
+          <button special="cancel" string="Отмена" class="btn-secondary"/>
+        </footer>
       </form>
     </field>
   </record>
 
-  <record id="action_coop_bounty_fund" model="ir.actions.act_window">
-    <field name="name">Фонд задач платформы</field>
-    <field name="res_model">coop.bounty.fund</field>
-    <field name="view_mode">list,form</field>
+  <record id="view_coop_bounty_emission_form" model="ir.ui.view">
+    <field name="name">coop.bounty.emission.form</field>
+    <field name="model">coop.bounty.emission</field>
+    <field name="arch" type="xml">
+      <form string="Дополнительный выпуск" create="0" edit="0">
+        <header>
+          <button name="action_vote_yes" type="object" string="За" class="btn-primary"
+                  invisible="state != 'voting' or not me_voter"/>
+          <button name="action_vote_no" type="object" string="Против" class="btn-secondary"
+                  invisible="state != 'voting' or not me_voter"/>
+          <button name="action_withdraw" type="object" string="Снять предложение"
+                  class="btn-secondary" invisible="state != 'voting'"/>
+          <field name="state" widget="statusbar" statusbar_visible="voting,accepted"/>
+        </header>
+        <sheet>
+          <div class="oe_title"><h1><field name="display_name"/></h1></div>
+          <group>
+            <group>
+              <field name="amount"/>
+              <field name="purpose"/>
+              <field name="proposer_id"/>
+            </group>
+            <group>
+              <field name="deadline"/>
+              <field name="closed_date" invisible="not closed_date"/>
+              <field name="yes_count"/>
+              <field name="no_count"/>
+              <field name="required_count"/>
+              <field name="member_count"/>
+              <field name="my_choice" invisible="not me_voter"/>
+            </group>
+          </group>
+          <field name="vote_ids" readonly="1">
+            <list>
+              <field name="partner_id"/>
+              <field name="choice"/>
+            </list>
+          </field>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_coop_bounty_emission" model="ir.actions.act_window">
+    <field name="name">Дополнительный выпуск токенов</field>
+    <field name="res_model">coop.bounty.emission</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field name="help" type="html"><p>Предложений дополнительного выпуска пока не было.</p>
+      <p>Токены выпускаются при приёмке задач нашего проекта; выпуск сверх этого — решением
+         рабочей группы платформы, не менее 75 % её членов.</p></field>
   </record>
 
   <record id="action_coop_bounty_application" model="ir.actions.act_window">
@@ -784,12 +835,14 @@
                 <button name="action_coop_open_project_page" type="object"
                         string="Страница проекта" class="btn-secondary"
                         invisible="coop_is_cooptech"/>
-                <!-- Фонд задач платформы — из карточки нашего проекта,
-                     только менеджерам (решение 691, уточнение 18.11). -->
-                <button name="%(action_coop_bounty_fund)d" type="action"
-                        string="Фонд задач" class="btn-secondary"
-                        invisible="not coop_is_cooptech"
-                        groups="coop_bounty.group_coop_community_manager,coop_base.group_coop_platform"/>
+                <!-- Фонда нет (решение 714 п. 7): токены выпускаются при приёмке,
+                     сверх этого — дополнительный выпуск голосованием рабочей группы. -->
+                <button name="action_coop_emissions" type="object"
+                        string="Дополнительный выпуск" class="btn-secondary"
+                        invisible="not coop_is_cooptech"/>
+                <button name="action_coop_propose_emission" type="object"
+                        string="Предложить выпуск" class="btn-secondary"
+                        invisible="not coop_is_cooptech or not coop_wg_member"/>
               </div>
             </div>
           </section>
@@ -810,6 +863,15 @@
                 <field name="partner_id" widget="many2one_avatar"/>
                 <field name="amount"/>
               </list>
+              <!-- На телефоне — карточки: столбец «кто» движок не сжимает уже 80 % экрана. -->
+              <kanban create="0">
+                <templates>
+                  <t t-name="card" class="flex-row align-items-center gap-2">
+                    <field name="partner_id" widget="many2one_avatar" class="flex-grow-1 text-truncate"/>
+                    <field name="amount" class="flex-shrink-0 fw-bold"/>
+                  </t>
+                </templates>
+              </kanban>
             </field>
           </div>
 

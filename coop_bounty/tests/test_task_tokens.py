@@ -86,7 +86,26 @@ class TestTaskTokens(BountyCase):
         ours = self.Task._coop_our_project()
         work = self.env['project.project'].create({'name': 'Доска', 'user_id': self.boss.id})
         ours.project_id = work
+        # Принимает член рабочей группы платформы (решение 714 п. 8).
+        Membership = self.env['coop.membership'].sudo()
+        group = Membership.search([('role', '=', 'platform'), ('state', '=', 'active')], limit=1)
+        Membership.create({'partner_id': self.boss.partner_id.id, 'role': 'platform',
+                           'organization_id': group.organization_id.id or self.env.company.partner_id.id,
+                           'state': 'active', 'has_vote': False,
+                           'admission_basis': 'Решение рабочей группы'})
         return ours, work
+
+    def test_our_project_accepted_by_working_group(self):
+        """Менеджер доски не из рабочей группы выпуск не делает (714 п. 8)."""
+        _ours, work = self._ours()
+        work.user_id = self.mate
+        task = self._task(project=work)
+        task.with_user(self.mate).write({'state': '1_done'})
+        self.assertFalse(task.coop_tokens_paid)
+        with self.assertRaises(UserError):
+            task.with_user(self.mate).action_coop_tokens_accept()
+        task.with_user(self.boss).action_coop_tokens_accept()
+        self.assertEqual(task.coop_tokens_paid, 300)
 
     def test_our_project_from_fund(self):
         _ours, work = self._ours()
@@ -98,11 +117,12 @@ class TestTaskTokens(BountyCase):
         self.fund.invalidate_recordset()
         self.assertEqual(self.fund.paid, 300)
         self.assertEqual(self.person.coop_token_balance, 300)
-        poor = self._task(project=work, tokens=900)
-        poor.write({'state': '1_done'})
-        self.assertFalse(poor.coop_tokens_paid)
+        # Предела нет (решение 714): сумма больше прежнего фонда — выпускается.
+        big = self._task(project=work, tokens=900000)
+        big.write({'state': '1_done'})
+        self.assertEqual(big.coop_tokens_paid, 900000)
         self.fund.invalidate_recordset()
-        self.assertEqual(self.fund.paid, 300)
+        self.assertEqual(self.fund.paid, 900300)
 
     def test_our_project_published_task(self):
         ours, work = self._ours()
@@ -125,12 +145,13 @@ class TestTaskTokens(BountyCase):
         task.coop_tokens = 400
         self.assertEqual((self.project.coop_bounty_token_limit, task.coop_tokens_emitted), (50400, 400))
         _ours, work = self._ours()
+        # Наш проект выпускает при приёмке, а не при создании (решение 714).
         ours_task = self._task(tokens=5000, project=work, emission=True)
-        self.assertEqual(self.fund.amount, 6000)
+        self.assertEqual(ours_task.coop_tokens_emitted, 0)
         ours_task.write({'state': '1_done'})
         self.assertEqual(ours_task.coop_tokens_paid, 5000)
         self.fund.invalidate_recordset()
-        self.assertEqual(self.fund.free, 1000)
+        self.assertEqual(self.fund.issued, 5000)
         # Оценка прежней задачи, под которую не выпускали, фонд не уменьшает.
         old = self._task(tokens=300)
         old.with_context(coop_no_emission=False).coop_tokens = 100
@@ -159,7 +180,7 @@ class TestTaskTokens(BountyCase):
         _ours, work = self._ours()
         own = self._task(tokens=5000, project=work, emission=True)
         own.write({'state': '1_canceled'})
-        self.assertEqual(self.fund.amount, 1000)
+        self.assertEqual((own.coop_tokens_emitted, own.coop_tokens_withdrawn), (0, 0))
 
     def test_crowd_emission(self):
         self.boss.group_ids = [(4, self.env.ref('coop_bounty.group_coop_community_manager').id)]
@@ -169,22 +190,21 @@ class TestTaskTokens(BountyCase):
                   'criterion_ids': [(0, 0, {'name': 'Готово'})]}
         Crowd = self.Task.with_user(self.boss)
         task = Crowd.create(values)
-        self.assertEqual((self.fund.amount, task.coop_tokens_emitted), (6000, 5000))
+        # Задача платформы выпускает при приёмке (решение 714).
+        self.assertEqual((task.coop_emission, task.coop_tokens_emitted), (False, 0))
         task.reward_tokens = 4000
-        self.assertEqual(self.fund.amount, 5000)
         task.action_publish()
         self.fund.invalidate_recordset()
-        self.assertEqual((self.fund.reserved, self.fund.free), (4000, 1000))
+        self.assertEqual((self.fund.reserved, self.fund.issued), (4000, 0))
         task.action_cancel()
-        self.assertEqual(self.fund.amount, 1000)
+        self.assertEqual(self.fund.reserved, 0)
         own = Crowd.create(dict(values, payer_id=self.org.id, project_id=self.project.id,
                                 allowed_method_ids=[(6, 0, [self.m['project_tokens'].id])]))
         self.assertEqual(self.project.coop_bounty_token_limit, 55000)
         own.unlink()
         self.assertEqual(self.project.coop_bounty_token_limit, 50000)
         # Система и список платформы не выпускают.
-        self._platform_task()
-        self.assertEqual(self.fund.amount, 1000)
+        self.assertFalse(self._platform_task().coop_emission)
 
     def test_token_kind_has_note(self):
         """У каждого из семи видов токена — пояснение (решение 702)."""

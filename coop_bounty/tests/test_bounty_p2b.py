@@ -79,8 +79,8 @@ class TestBountyP2b(BountyCase):
         self.assertEqual(task.payout_ids.mapped('prize_place'), [1])
         self.assertEqual(task.prize_ids.filtered(lambda p: p.place == 1).winner_id, self.person)
         self.assertEqual(task.submission_ids.filtered(lambda s: s.partner_id == self.mate).state, 'not_won')
-        self.assertEqual((self.fund.paid, self.fund.reserved, self.fund.free), (300, 0, 700),
-                         'не присуждённое второе место не выплачено и вернулось в фонд')
+        self.assertEqual((self.fund.paid, self.fund.reserved), (300, 0),
+                         'не присуждённое второе место не выпущено')
 
     def test_contest_without_entries_closes(self):
         task = self._contest()
@@ -88,7 +88,7 @@ class TestBountyP2b(BountyCase):
         task.deadline = self.today - timedelta(days=1)
         self.Task._cron_contest_deadline()
         self.assertEqual(task.state, 'cancelled')
-        self.assertEqual(self.fund.free, 1000)
+        self.assertEqual((self.fund.reserved, self.fund.issued), (0, 0))
 
     def test_contest_rules(self):
         with self.assertRaises(ValidationError):

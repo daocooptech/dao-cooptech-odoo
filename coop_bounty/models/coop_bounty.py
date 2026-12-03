@@ -93,10 +93,6 @@ class CoopBountyTask(models.Model):
         help='Способ, который исполнитель выбрал в заявке; закрепляется, '
              'когда автор утверждает исполнителя.')
 
-    fund_id = fields.Many2one(
-        'coop.bounty.fund', string='Фонд', readonly=True, index=True,
-        help='Фонд платформы, в котором отложена сумма задачи.')
-    fund_free = fields.Integer(related='fund_id.free', string='Свободно в фонде')
 
     coop_specialization_id = fields.Many2one(
         'coop.specialization', string='Специализация',
@@ -265,16 +261,16 @@ class CoopBountyTask(models.Model):
             lambda m: m.scope in ('both', self.payer_kind))
 
     def write(self, vals):
-        # Сумма опубликованной задачи платформы отложена в фонде: поменять
-        # её значит разойтись с резервом. Сначала — в черновик.
+        # На опубликованную задачу платформы уже подают заявки по этой
+        # сумме: поменять её — значит поменять условия. Сначала — в черновик.
         if 'reward_tokens' in vals:
             locked = self.filtered(lambda t: t.payer_kind == 'platform'
                                    and t.state in RESERVED_STATES
                                    and t.reward_tokens != vals['reward_tokens'])
             if locked:
                 raise UserError(_(
-                    'Сумму опубликованной задачи платформы не меняют: она уже '
-                    'отложена в фонде. Верните задачу в черновик.'))
+                    'Сумму опубликованной задачи платформы не меняют: на неё уже '
+                    'подают заявки. Верните задачу в черновик.'))
         return super().write(vals)
 
     # ── Действия автора ─────────────────────────────────────────────────
@@ -306,30 +302,11 @@ class CoopBountyTask(models.Model):
                     'Доля больше потолка организации (%(cap)s %%). Уменьшите '
                     'долю, чтобы опубликовать.', cap=cap))
 
-    def _coop_reserve_fund(self):
-        """Отложить сумму задачи платформы в фонде (решение 671 п. 3)."""
-        self.ensure_one()
-        Fund = self.env['coop.bounty.fund'].sudo()
-        fund = self.fund_id or Fund._coop_current()
-        if not fund:
-            raise UserError(_(
-                'Фонда задач платформы на сегодня нет: задачу платформы '
-                'опубликовать не из чего.'))
-        # У постоянной задачи — за все результаты сразу (№ 465).
-        need = self._coop_planned_total() - self.paid_amount
-        if fund.free < need:
-            raise UserError(_(
-                'Не хватает фонда: нужно %(need)s токенов, свободно %(free)s. '
-                'Уменьшите сумму.', need=need, free=fund.free))
-        self.fund_id = fund
-
     def action_publish(self):
         for record in self:
             if record.state != 'draft':
                 raise UserError(_('Опубликовать можно только черновик.'))
             record._coop_check_publishable()
-            if record.payer_kind == 'platform':
-                record._coop_reserve_fund()
             record.state = 'published'
             self.env['coop.bounty.subscription']._coop_notify_new_task(record)
         return True
@@ -422,8 +399,6 @@ class CoopBountyTask(models.Model):
             record.write({'state': 'cancelled',
                           'cancelled_on': fields.Date.context_today(record),
                           'cancel_by_arbiter': bool(self.env.context.get('coop_bounty_arbiter'))})
-            if record.payer_kind == 'platform' and record.fund_id:
-                record.message_post(body=_('Задача отменена, резерв возвращён в фонд.'))
         return True
 
     def action_reset_to_draft(self):

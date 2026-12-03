@@ -95,6 +95,16 @@
         overflow-x: auto;
     }
 
+    // Движок выносит первый список вкладки на 24 px за края карточки «на
+    // всю ширину», а прокрутка выше этот вынос обрезает — и любая вкладка,
+    // что начинается со списка, ехала вбок на 24 px (фонд задач, 03.12).
+    // Список — по краю содержимого карточки.
+    .o_notebook > .tab-content > .tab-pane .o_field_x2many.o_field_x2many_list.o_list_view
+        > .o_list_renderer.o_renderer.table-responsive {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
     // Пояснения под полями и списками.
     //
     // Главное здесь — `white-space: normal`, и вот почему. Движок ставит

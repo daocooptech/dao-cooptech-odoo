@@ -11,6 +11,40 @@ CRITERIA = [(0, 0, {'name': 'Результат приложен к сдаче'}
             (0, 0, {'name': 'Исходники переданы автору'})]
 
 
+class _Issued:
+    """Сколько выпущено токенов услуг платформы за проверку: при приёмке
+    (выплачено), в резерве — суммы открытых задач, сверх — доп. выпуск."""
+
+    def __init__(self, env, since):
+        self.env, self.since = env, since
+
+    def _tasks(self):
+        return self.env['coop.bounty.task'].sudo().search(
+            [('id', '>', self.since), ('payer_kind', '=', 'platform')])
+
+    @property
+    def paid(self):
+        return sum(self._tasks().mapped('paid_amount'))
+
+    @property
+    def reserved(self):
+        from odoo.addons.coop_bounty.models.coop_bounty import RESERVED_STATES
+        return sum(max(t._coop_planned_total() - t.paid_amount, 0)
+                   for t in self._tasks() if t.state in RESERVED_STATES)
+
+    @property
+    def extra(self):
+        return sum(self.env['coop.bounty.emission'].sudo().search(
+            [('state', '=', 'accepted')]).mapped('amount'))
+
+    @property
+    def issued(self):
+        return self.paid + self.extra
+
+    def invalidate_recordset(self):
+        pass
+
+
 class BountyCase(TransactionCase):
 
     @classmethod
@@ -19,14 +53,10 @@ class BountyCase(TransactionCase):
         cls.Task = cls.env['coop.bounty.task']
         cls.m = {m.code: m for m in cls.env['coop.bounty.method'].with_context(
             active_test=False).search([])}
-        cls.fund = cls.env['coop.bounty.fund'].create({
-            'name': 'Фонд для проверки', 'amount': 1000,
-            'date_start': fields.Date.today() - timedelta(days=1),
-            'date_end': fields.Date.today() + timedelta(days=90),
-        })
-        # Своему фонду — приоритет над фондом из данных модуля.
-        cls.env['coop.bounty.fund'].search([('id', '!=', cls.fund.id)]).write(
-            {'date_end': fields.Date.today() - timedelta(days=2)})
+        # Фонда нет (решение 714 п. 7): выпуск считаем по задачам платформы,
+        # заведённым в проверке.
+        cls.fund = _Issued(cls.env, cls.env['coop.bounty.task'].sudo().search(
+            [], order='id desc', limit=1).id)
         cls.org = cls.env['res.partner'].create({
             'name': 'Пекарня проверочная', 'is_company': True,
             'coop_labor_share_cap': 10, 'city': 'Тула',
@@ -70,19 +100,48 @@ class TestBountyPayment(BountyCase):
         task = self._platform_task(reward=300)
         self.assertEqual(task.payer_kind, 'platform')
         task.action_publish()
-        self.assertEqual(task.fund_id, self.fund)
         self.assertEqual(self.fund.reserved, 300)
-        self.assertEqual(self.fund.free, 700)
         with self.assertRaises(UserError):
             task.write({'reward_tokens': 400})
         task.action_cancel()
-        self.assertEqual(self.fund.free, 1000, 'отмена возвращает резерв в фонд')
+        self.assertEqual(self.fund.reserved, 0, 'отмена снимает резерв')
 
-    def test_platform_publish_without_enough_fund(self):
-        task = self._platform_task(reward=1500)
+    def test_platform_publish_without_limit(self):
+        """Предела нет (решение 714, уточнение 03.12.2026)."""
+        task = self._platform_task(reward=150000)
+        task.action_publish()
+        self.assertEqual((task.state, self.fund.reserved, self.fund.issued), ('published', 150000, 0))
+
+    def test_extra_emission_vote(self):
+        """Доп. выпуск — не менее 75 % рабочей группы (решение 714 п. 6)."""
+        Membership = self.env['coop.membership'].sudo()
+        Membership.search([('role', '=', 'platform')]).write({'state': 'ended'})
+        users = [self.env['res.users'].create({
+            'name': 'Член группы %s' % n, 'login': 'wg_member_%s' % n,
+            'group_ids': [(4, self.env.ref('coop_base.group_coop_platform').id)]})
+            for n in range(4)]
+        for user in users:
+            Membership.create({'partner_id': user.partner_id.id, 'role': 'platform',
+                               'organization_id': self.env.company.partner_id.id,
+                               'state': 'active', 'has_vote': False,
+                               'admission_basis': 'Решение правления'})
+        Emission = self.env['coop.bounty.emission']
         with self.assertRaises(UserError):
-            task.action_publish()
-        self.assertEqual(task.state, 'draft')
+            Emission.with_user(self.person).create({'amount': 5000, 'purpose': 'Проверка'})
+        emission = Emission.with_user(users[0]).create({'amount': 5000, 'purpose': 'Призы'})
+        self.assertEqual((emission.member_count, emission.required_count), (4, 3))
+        emission.with_user(users[0]).action_vote_yes()
+        emission.with_user(users[1]).action_vote_yes()
+        self.assertEqual((emission.state, self.fund.extra), ('voting', 0))
+        emission.with_user(users[2]).action_vote_yes()
+        self.fund.invalidate_recordset()
+        self.assertEqual((emission.state, self.fund.extra, self.fund.issued), ('accepted', 5000, 5000))
+        second = Emission.with_user(users[1]).create({'amount': 100, 'purpose': 'Ещё'})
+        second.with_user(users[0]).action_vote_no()
+        second.with_user(users[2]).action_vote_no()
+        self.assertEqual(second.state, 'rejected', '«за» уже не набрать')
+        with self.assertRaises(UserError):
+            second.with_user(users[3]).action_vote_yes()
 
     def test_platform_task_paid_in_platform_tokens(self):
         task = self._platform_task(codes=())
@@ -105,7 +164,6 @@ class TestBountyPayment(BountyCase):
         task.action_publish()
         self.assertEqual(task.allowed_method_ids.mapped('code'), ['project_tokens'],
                          'задачи проекта — только его токенами (решение 690)')
-        self.assertFalse(task.fund_id, 'задача проекта фонд платформы не трогает')
 
     def test_project_tokens_credited_on_accept(self):
         task = self.Task.create({
@@ -203,7 +261,6 @@ class TestBountyFlow(BountyCase):
         self.assertEqual(task.state, 'published', 'через неделю — снова открыта')
         self.assertFalse(task.assignee_id)
         self.assertEqual(task.application_ids.state, 'dropped')
-        self.assertEqual(task.fund_id, self.fund, 'резерв остаётся за задачей')
 
     def test_review_feeds_trust(self):
         task = self._platform_task()
@@ -343,7 +400,7 @@ class TestCrowdCard(BountyCase):
         """Своей вкладки у краудсорсинга нет (решение 691): подписка —
         кнопкой над каталогом, фонд — в карточке нашего проекта."""
         for xmlid in ('menu_coop_bounty_root', 'menu_coop_bounty_task',
-                      'menu_coop_bounty_subscription', 'menu_coop_bounty_fund',
+                      'menu_coop_bounty_subscription',
                       'menu_coop_bounty_application'):
             self.assertFalse(self.env.ref('coop_bounty.%s' % xmlid, raise_if_not_found=False), xmlid)
         self.assertTrue(self.env.ref('coop_bounty.menu_coop_crowd_projects'))
@@ -352,12 +409,11 @@ class TestCrowdCard(BountyCase):
         subscription = self.env.ref('coop_bounty.action_coop_bounty_my_subscription')
         kanban = self.env.ref('coop_bounty.view_coop_project_crowd_kanban').arch_db
         self.assertIn('name="%s"' % subscription.id, kanban)
-        fund = self.env.ref('coop_bounty.action_coop_bounty_fund')
         form = self.env.ref('coop_bounty.view_coop_project_crowd_form').arch_db
-        self.assertIn('name="%s"' % fund.id, form)
+        self.assertIn('action_coop_emissions', form, 'фонда нет — доп. выпуск с карточки')
+        self.assertFalse(self.env.ref('coop_bounty.action_coop_bounty_fund', raise_if_not_found=False))
 
     def test_sync_cooptech_tasks(self):
-        self.fund.amount = 200000
         ours = self.env.ref('coop_bounty.project_cooptech')
         Task = self.Task.sudo()
         stale = Task.create({
@@ -378,7 +434,6 @@ class TestCrowdCard(BountyCase):
             self.assertEqual(task.payer_kind, 'platform')
             self.assertEqual(task.allowed_method_ids.mapped('code'), ['tokens'])
             self.assertTrue(task.criterion_ids)
-            self.assertTrue(task.fund_id)
             self.assertEqual(task.token_unit, 'COOP', 'сумма — число и тикер токена')
         self.assertEqual(ours.coop_token_unit, 'COOP')
         count = len(synced)

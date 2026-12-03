@@ -49,6 +49,15 @@
                 <field name="partner_id" widget="many2one_avatar"/>
                 <field name="amount"/>
               </list>
+              <!-- На телефоне — карточки: столбец «кто» движок не сжимает уже 80 % экрана. -->
+              <kanban create="0">
+                <templates>
+                  <t t-name="card" class="flex-row align-items-center gap-2">
+                    <field name="partner_id" widget="many2one_avatar" class="flex-grow-1 text-truncate"/>
+                    <field name="amount" class="flex-shrink-0 fw-bold"/>
+                  </t>
+                </templates>
+              </kanban>
           </field>
         </div>
         <div invisible="not coop_ticket_ids">

@@ -813,7 +813,7 @@ def _demo_tasks_to_projects(env, Task, methods):
     for index, task in enumerate(Task.search([('payer_kind', '=', 'platform'),
                                               ('name', 'in', list(names))], order='id')):
         project = projects[index % len(projects)]
-        values = {'payer_id': project.partner_id.id, 'project_id': project.id, 'fund_id': False,
+        values = {'payer_id': project.partner_id.id, 'project_id': project.id,
                   'allowed_method_ids': [(6, 0, method.ids)]}
         if task.payment_mode:
             values['payment_mode'] = 'project_tokens'

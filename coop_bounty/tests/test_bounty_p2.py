@@ -49,8 +49,8 @@ class TestBountyP2(BountyCase):
         self.assertEqual(task.payout_ids.amount, 120)
         self.assertTrue(task.payout_ids.partial)
         self.assertEqual(task.reward_transaction_id.amount, 120)
-        self.assertEqual((self.fund.paid, self.fund.reserved, self.fund.free), (120, 0, 880),
-                         'фонд платит частичную сумму, остальное свободно')
+        self.assertEqual((self.fund.paid, self.fund.reserved, self.fund.issued), (120, 0, 120),
+                         'выпущена частичная сумма — при приёмке')
         self.assertIn(task, self.Task.search(self.person._coop_bounty_done_domain()))
 
     def test_partial_needs_scale(self):
@@ -139,7 +139,7 @@ class TestBountyP2(BountyCase):
         theirs.action_accept_result()
         self.assertEqual((task.state, task.paid_amount), ('accepted', 200))
         self.assertEqual(mine.state, 'returned', 'лимит исчерпан — непроверенная сдача возвращена')
-        self.assertEqual((self.fund.reserved, self.fund.free), (0, 800))
+        self.assertEqual((self.fund.reserved, self.fund.issued), (0, 200))
         self.assertEqual(task.payout_ids.mapped('partner_id'), self.person | self.mate)
 
     def test_recurring_return_one_result(self):

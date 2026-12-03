@@ -552,13 +552,49 @@ class ProjectTask(models.Model):
     def create(self, vals_list):
         tasks = super().create(vals_list)
         tasks._coop_assignees_to_team()
+        tasks._coop_assignees_own_timesheets()
         return tasks
 
     def write(self, vals):
         result = super().write(vals)
         if 'user_ids' in vals or 'project_id' in vals:
             self._coop_assignees_to_team()
+            self._coop_assignees_own_timesheets()
         return result
+
+    def _coop_assignees_own_timesheets(self):
+        """Исполнитель записывает свои часы по задаче (решение 716).
+
+        Движку нужны две вещи: право «Табели: только свои» и карточка
+        сотрудника в компании табеля — без неё запись часов падает
+        («Timesheets must be created with an active employee»). Карточка
+        служебная, заводится молча при назначении.
+        """
+        group = self.env.ref('hr_timesheet.group_hr_timesheet_user', raise_if_not_found=False)
+        if not group:
+            return
+        Employee = self.env['hr.employee'].sudo()
+        pairs = set()
+        for task in self.sudo():
+            for user in task.user_ids.filtered(lambda u: u.active and not u.share):
+                company = task.company_id or task.project_id.company_id or user.company_id
+                pairs.add((user.id, company.id))
+        if not pairs:
+            return
+        users = self.env['res.users'].sudo().browse({uid for uid, _cid in pairs})
+        lacking = users.filtered(lambda u: group not in u.all_group_ids)
+        if lacking:
+            lacking.write({'group_ids': [fields.Command.link(group.id)]})
+        have = {
+            (e.user_id.id, e.company_id.id)
+            for e in Employee.with_context(active_test=False).search(
+                [('user_id', 'in', users.ids)])
+        }
+        for uid, cid in sorted(pairs - have):
+            user = users.browse(uid)
+            Employee.with_company(cid).create({
+                'name': user.name, 'user_id': uid, 'company_id': cid,
+            })
 
     def _coop_assignees_to_team(self):
         """Исполнитель задачи входит в команду её проекта.

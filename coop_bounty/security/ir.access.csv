@@ -7,9 +7,6 @@ coop_bounty_application_author,Заявки на свои задачи,coop.boun
 coop_bounty_application_admin,Заявки на задачи — администратор,coop.bounty.application,base.group_system,cr,
 coop_bounty_application_manager,Заявки на задачи — менеджер сообщества,coop.bounty.application,coop_bounty.group_coop_community_manager,crud,
 coop_bounty_method_user,Способы оплаты задач,coop.bounty.method,base.group_user,r,
-coop_bounty_fund_user,Фонд задач — остаток видит каждый,coop.bounty.fund,base.group_user,r,
-coop_bounty_fund_manager,Фонд задач ведёт менеджер сообщества,coop.bounty.fund,coop_bounty.group_coop_community_manager,crud,
-coop_bounty_fund_platform,Фонд задач ведёт рабочая группа платформы,coop.bounty.fund,coop_base.group_coop_platform,crud,
 coop_bounty_apply_user,Окно заявки на задачу,coop.bounty.apply,base.group_user,crud,
 coop_bounty_dispute_user,Окно решения по спору,coop.bounty.dispute,base.group_user,crud,
 coop_bounty_criterion_user,Критерии приёмки видит каждый,coop.bounty.criterion,base.group_user,r,
@@ -59,3 +56,6 @@ coop_token_ticket_admin,Талоны — администратор узла,coo
 coop_token_holder_peer,Держателей видят держатели,coop.project.token.holder,base.group_user,r,"[('project_id.coop_holder_ids.partner_id', 'in', user.coop_actor_partner_ids.ids)]"
 coop_token_holder_owner,Держателей своего проекта видит инициатор,coop.project.token.holder,base.group_user,r,"[('project_id.partner_id', 'in', user.coop_publisher_partner_ids.ids)]"
 coop_token_holder_admin,Держатели — администратор узла,coop.project.token.holder,base.group_system,r,
+coop_bounty_emission_user,Дополнительный выпуск видит каждый,coop.bounty.emission,base.group_user,r,
+coop_bounty_emission_member,Дополнительный выпуск предлагает член рабочей группы — проверка в модели,coop.bounty.emission,base.group_user,cr,
+coop_bounty_emission_vote_user,Голоса о дополнительном выпуске видит каждый,coop.bounty.emission.vote,base.group_user,r,

@@ -2,7 +2,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .coop_bounty import PAYMENT_METHODS, RESERVED_STATES
+from .coop_bounty import PAYMENT_METHODS
 
 
 class CoopBountyMethod(models.Model):
@@ -28,52 +28,6 @@ class CoopBountyMethod(models.Model):
     active = fields.Boolean(default=True)
 
     _code_unique = models.Constraint('unique(code)', 'Способ с таким кодом уже есть.')
-
-
-class CoopBountyFund(models.Model):
-    """Фонд задач платформы (решение 671 п. 3): 100 тыс. токенов на 3 месяца.
-
-    Резерв не отдельная запись, а сумма открытых задач фонда: задача
-    публикуется, только если свободного хватает на всю её сумму, а отмена
-    возвращает резерв сама собой — задача просто выпадает из суммы.
-    """
-    _name = 'coop.bounty.fund'
-    _description = 'Фонд задач платформы'
-    _order = 'date_start desc, id desc'
-
-    name = fields.Char(string='Фонд', required=True)
-    amount = fields.Integer(string='Всего, токенов', required=True, default=100000)
-    date_start = fields.Date(string='С', required=True)
-    date_end = fields.Date(string='По', required=True)
-    task_ids = fields.One2many('coop.bounty.task', 'fund_id', string='Задачи')
-    reserved = fields.Integer(string='В резерве', compute='_compute_totals')
-    paid = fields.Integer(string='Выплачено', compute='_compute_totals')
-    free = fields.Integer(string='Свободно', compute='_compute_totals')
-    task_count = fields.Integer(string='Задач', compute='_compute_totals')
-
-    @api.depends('amount', 'task_ids.state', 'task_ids.reward_tokens', 'task_ids.paid_amount',
-                 'task_ids.is_recurring', 'task_ids.repeat_limit')
-    def _compute_totals(self):
-        # Под sudo: свободный остаток фонда видит каждый автор задачи
-        # платформы, а задачи фонда в черновиках и отменённые — не каждый.
-        # Выплачено — по выплатам (№ 465): частичная приёмка платит меньше
-        # суммы, постоянная задача платит по каждому результату, а
-        # отменённая постоянная — за то, что успели принять.
-        Task = self.env['coop.bounty.task'].sudo()
-        for fund in self:
-            tasks = Task.search([('fund_id', '=', fund.id)]) if fund.id else Task
-            reserved = sum(max(t._coop_planned_total() - t.paid_amount, 0)
-                           for t in tasks if t.state in RESERVED_STATES)
-            paid = sum(tasks.mapped('paid_amount'))
-            fund.reserved = reserved
-            fund.paid = paid
-            fund.free = fund.amount - reserved - paid
-            fund.task_count = len(tasks)
-
-    @api.model
-    def _coop_current(self):
-        today = fields.Date.context_today(self)
-        return self.search([('date_start', '<=', today), ('date_end', '>=', today)], limit=1)
 
 
 class CoopBountyApply(models.TransientModel):
