@@ -103,6 +103,7 @@
             <page string="Расчёт" name="calc">
               <group>
                 <group string="Ресурс">
+                  <field name="resource_id" readonly="1" invisible="not resource_id"/>
                   <field name="outcome" readonly="state in ('approved', 'paid')"/>
                   <field name="received_on" readonly="state in ('approved', 'paid')"/>
                   <field name="received_note" readonly="state in ('approved', 'paid')"/>

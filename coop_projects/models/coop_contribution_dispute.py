@@ -82,6 +82,8 @@ class CoopContributionDispute(models.Model):
     contributor_id = fields.Many2one(
         related='contribution_id.partner_id', store=True, string='Вкладчик')
     currency_id = fields.Many2one(related='contribution_id.currency_id')
+    resource_id = fields.Many2one(
+        related='contribution_id.resource_id', string='Ресурс')
     challenger_id = fields.Many2one(
         'res.partner', string='Оспорил', required=True, index=True)
     reason = fields.Text(string='Обоснование', required=True)

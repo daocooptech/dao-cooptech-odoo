@@ -6,3 +6,4 @@ from . import res_users
 from . import coop_favorite_page
 from . import ir_http
 from . import res_partner
+from . import mail_track

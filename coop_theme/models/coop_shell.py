@@ -2,6 +2,7 @@
 import json
 
 from odoo import api, models
+from odoo.tools.misc import hmac
 
 
 class CoopShell(models.AbstractModel):
@@ -98,6 +99,18 @@ class CoopShell(models.AbstractModel):
                 for partner in user.coop_actor_partner_ids
             ],
         }
+
+    @api.model
+    def registry_hash(self):
+        """Метка версии модулей — та же, что `session.registry_hash` клиента.
+
+        Меняется при каждом обновлении модулей (выкатке). Клиент сверяет
+        её со своей и, если разошлись, перезагружает страницу: иначе
+        открытая вкладка держит старые описания форм и меню, пока
+        пользователь не обновит страницу сам (владелец 02.12.2026).
+        """
+        return hmac(self.env(su=True), 'webclient-cache',
+                    self.env.registry.registry_sequence)
 
     @api.model
     def set_acting(self, partner_id):

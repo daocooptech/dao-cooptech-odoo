@@ -100,6 +100,7 @@
             <group>
               <field name="project_id" readonly="1"/>
               <field name="contributor_id" readonly="1"/>
+              <field name="resource_id" readonly="1" invisible="not resource_id"/>
               <field name="challenger_id" readonly="1"/>
               <field name="deadline" readonly="1" invisible="not deadline"/>
               <field name="weighting"/>

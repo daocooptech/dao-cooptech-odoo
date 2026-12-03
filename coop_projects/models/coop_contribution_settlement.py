@@ -100,6 +100,8 @@ class CoopContributionSettlement(models.Model):
     initiator_id = fields.Many2one(
         related='project_id.partner_id', store=True, string='Инициатор проекта')
     kind = fields.Selection(related='contribution_id.kind', store=True)
+    resource_id = fields.Many2one(
+        related='contribution_id.resource_id', string='Ресурс')
     currency_id = fields.Many2one(related='contribution_id.currency_id')
 
     outcome = fields.Selection(
