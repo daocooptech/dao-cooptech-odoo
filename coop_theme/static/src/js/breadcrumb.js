@@ -513,6 +513,13 @@ patch(Breadcrumbs.prototype, {
                 this.coopActionService?.currentController?.action?.context?.coop_settings) {
             return null;
         }
+        // «Моя страница» — тоже без пути: «Люди › специальность» над своей
+        // страницей лишний (владелец 05.12.2026: «на моей странице убрать
+        // путь»). Признак — тем же двойным способом, что у настроек.
+        if (root.context?.coop_my_page ||
+                this.coopActionService?.currentController?.action?.context?.coop_my_page) {
+            return null;
+        }
         return { model, resId };
     },
 

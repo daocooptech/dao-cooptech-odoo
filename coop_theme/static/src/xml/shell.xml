@@ -12,10 +12,19 @@
       <div class="o_coop_layout">
         <CoopSidebar t-if="!this.state.fullscreen"/>
         <CoopSubnav t-if="!this.state.fullscreen"/>
-        <div class="o_coop_main">
-          <CoopLoader t-if="this.coopBoot.loading"/>
-          <ActionContainer/>
-          <CoopFooter t-if="!this.state.fullscreen"/>
+        <!-- Колонка: лист рабочей области в рамке и подвал под ней. На
+             большом экране подвал стоит строчкой ниже рамки и не уезжает:
+             прокручивается только лист (владелец 05.12.2026: «каталоги в
+             рамке, а подвал ниже просто строчкой, кнопка наверх справа»).
+             На телефоне рамки нет, и подвал остаётся внутри листа, как был:
+             под ним — место для нижней панели разделов. -->
+        <div class="o_coop_main_col">
+          <div class="o_coop_main">
+            <CoopLoader t-if="this.coopBoot.loading"/>
+            <ActionContainer/>
+            <CoopFooter t-if="!this.state.fullscreen" place="'inside'"/>
+          </div>
+          <CoopFooter t-if="!this.state.fullscreen" place="'below'"/>
         </div>
       </div>
     </xpath>
@@ -388,12 +397,23 @@
   </t>
 
   <t t-name="coop_theme.Footer">
-    <div class="o_coop_footer">
-      <!-- Карточка нашего проекта в краудсорсинге, внутри кабинета (№ 466). -->
-      <a href="/odoo/help-project">помощь проекту</a>
-      <a href="/">о платформе</a>
-      <a href="#">правила</a>
-      <a href="https://github.com/daocooptech/dao-cooptech-odoo" target="_blank" rel="noopener">разработчикам</a>
+    <div class="o_coop_footer" t-att-class="'o_coop_footer_' + this.props.place">
+      <div class="o_coop_footer_links">
+        <!-- Карточка нашего проекта в краудсорсинге, внутри кабинета (№ 466). -->
+        <a href="/odoo/help-project">помощь проекту</a>
+        <a href="/">о платформе</a>
+        <a href="#">правила</a>
+        <a href="https://github.com/daocooptech/dao-cooptech-odoo" target="_blank" rel="noopener">разработчикам</a>
+      </div>
+      <!-- «Наверх» — справа в строке подвала, только под рамкой: лист
+           прокручивается внутри неё, и кнопка возвращает его к началу. -->
+      <button t-if="this.props.place === 'below'" type="button"
+              class="o_coop_footer_top" aria-label="Наверх" title="Наверх"
+              t-att-class="{ 'o_coop_footer_top_on': this.state.scrolled }"
+              t-att-tabindex="this.state.scrolled ? undefined : '-1'"
+              t-on-click="() => this.toTop()">
+        <CoopIcon name="'chevron-up'" size="14"/>
+      </button>
     </div>
   </t>
 

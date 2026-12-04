@@ -1413,7 +1413,34 @@ export class CoopSidebar extends Component {
 
 export class CoopFooter extends Component {
     static template = "coop_theme.Footer";
+    static components = { CoopIcon };
     props = useProps();
+    state = proxy({ scrolled: false });
+
+    setup() {
+        // Кнопка «Наверх» видна, когда лист ушёл вниз больше чем на экран
+        // наполовину. Слушаем сам лист: прокручивается он, а не окно.
+        if (this.props.place !== "below") {
+            return;
+        }
+        const onScroll = (ev) => {
+            const box = ev.target;
+            if (!(box instanceof Element) || !box.classList.contains("o_coop_main")) {
+                return;
+            }
+            const on = box.scrollTop > box.clientHeight / 2;
+            if (this.state.scrolled !== on) {
+                this.state.scrolled = on;
+            }
+        };
+        onMounted(() => document.addEventListener("scroll", onScroll, true));
+        onWillUnmount(() => document.removeEventListener("scroll", onScroll, true));
+    }
+
+    /** К началу листа: прокручивается он, а не окно. */
+    toTop() {
+        document.querySelector(".o_coop_main")?.scrollTo({ top: 0, behavior: "smooth" });
+    }
 }
 
 /**

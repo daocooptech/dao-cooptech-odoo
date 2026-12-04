@@ -311,14 +311,17 @@
 // Всегда, а не через раз. В прототипе он есть на каждой странице, и его
 // отсутствие на части экранов читается как недоделанная вёрстка.
 .o_coop_footer {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 18px;
+  flex: none;
   margin-top: 32px;
   padding: 16px 0 12px;
   border-top: 1px solid var(--coop-line, #e6e6e1);
-  flex: none;
+}
+
+.o_coop_footer_links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
 
   a {
     color: var(--coop-slate-light, #8f8f88);
@@ -330,6 +333,98 @@
       text-decoration: none;
     }
   }
+}
+
+// Колонка рабочей области: лист и подвал под ним. Ширину и рост в ряду
+// раскладки берёт она, лист внутри растёт вниз.
+.o_coop_main_col {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 1214px;
+  display: flex;
+  flex-direction: column;
+}
+
+// Подвал под рамкой — только на большом экране; на телефоне он внутри
+// листа, как был.
+.o_coop_footer_below {
+  display: none;
+}
+
+// На большом экране лист в рамке прокручивается сам, а подвал стоит под
+// рамкой простой строкой — без черты и фона, на фоне оболочки — и потому
+// не уезжает (владелец 05.12.2026: «каталоги в рамке, а подвал ниже просто
+// строчкой, кнопка наверх справа»). Ссылки — по центру рамки, «Наверх» —
+// у её правого края. Закрепление внутри рамки (`sticky`) владелец
+// отклонил в тот же день.
+@media (min-width: 901px) {
+  .o_coop_main_col {
+    max-width: none;
+    min-height: 0;
+  }
+
+  .o_coop_footer_inside {
+    display: none;
+  }
+
+  .o_coop_footer_below {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    // Строка ровно под кнопку: 8 до рамки и 24 на саму кнопку. Ссылки и
+    // кнопка — на одной средней линии; правый край кнопки — по правому
+    // краю рамки над ней.
+    height: 32px;
+    margin: 0;
+    padding: 8px 40px 0;
+    border: 0;
+  }
+
+  // Появляется, только когда лист прокручен вниз (`o_coop_footer_top_on`):
+  // на первом экране возвращаться некуда. Появление плавное, место под
+  // кнопку держится всегда — ссылки не прыгают.
+  .o_coop_footer_top {
+    position: absolute;
+    right: 0;
+    top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--coop-line, #e6e6e1);
+    border-radius: 50%;
+    background: var(--coop-paper, #fafaf7);
+    color: var(--coop-slate, #4a4a44);
+    box-shadow: var(--coop-shadow-card, none);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+
+    &.o_coop_footer_top_on {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--coop-teal, #146b64);
+      color: var(--coop-teal, #146b64);
+    }
+  }
+}
+
+// Кнопка движка «Перейти к последним» (`o-mail-Thread-jumpPresent`) у
+// стены висит `position: fixed` у нижнего края окна и ложилась кружком
+// на подвал. Стена — часть страницы, страница прокручивается целиком, и
+// к свежим записям ведёт обычная прокрутка вверх: кнопка тут лишняя.
+.o_coop_main .o_coop_profile .o-mail-Thread-jumpPresent {
+  display: none !important;
 }
 
 // ── Раздел, которого ещё нет ─────────────────────────────────────────────
