@@ -9,7 +9,7 @@ from odoo.exceptions import UserError
 # значение менять нельзя.
 PAYMENT_METHODS = [
     ('rub_offset', '₽ с зачётом токенами'),
-    ('tokens', 'Токены платформы'),
+    ('tokens', 'Токены услуг платформы'),
     ('rub', '₽'),
     ('project_tokens', 'Токены проекта'),
     ('share', 'Доля в проекте'),

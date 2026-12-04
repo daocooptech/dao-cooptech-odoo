@@ -48,7 +48,7 @@
     </field>
   </record>
 
-  <menuitem id="menu_coop_tokens" name="Токены платформы"
+  <menuitem id="menu_coop_tokens" name="Токены услуг платформы"
             parent="coop_base.menu_coop_root" action="action_coop_token" sequence="60"/>
 
 </odoo>

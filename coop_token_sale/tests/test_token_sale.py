@@ -117,6 +117,31 @@ class TestTokenSale(TransactionCase):
         with self.assertRaises(UserError):
             sale.with_user(self.buyer_user).action_buy(10)
 
+    def test_belarus_resident_closed(self):
+        """Решение 668 п. 3: резиденту РБ прямая продажа закрыта — и
+        выставить, и купить."""
+        sale = self._sale(qty=100)
+        by = self.env.ref('base.by')
+        self.buyer.country_id = by
+        with self.assertRaises(UserError):
+            sale.with_user(self.buyer_user).action_buy(10)
+        self.buyer.country_id = False
+        self.seller.country_id = by
+        with self.assertRaises(UserError):
+            self._sale(qty=10)
+
+    def test_belarus_resident_sees_region_page(self):
+        """Резиденту РБ раздел открывается пустым с объяснением, без
+        «Создать»; остальным — как был."""
+        action = self.env.ref('coop_token_sale.action_coop_p2p_sale')
+        plain = action.with_user(self.buyer_user)._get_action_dict()
+        self.assertNotIn("'create': False", plain['context'])
+        self.buyer.country_id = self.env.ref('base.by')
+        closed = action.with_user(self.buyer_user)._get_action_dict()
+        self.assertEqual(closed['domain'], [('id', '=', 0)])
+        self.assertIn("'create': False", closed['context'])
+        self.assertIn('недоступны в вашем регионе', str(closed['help']))
+
     def test_deal_visible_to_parties_only(self):
         sale = self._sale()
         deal = sale.with_user(self.buyer_user).action_buy(10)

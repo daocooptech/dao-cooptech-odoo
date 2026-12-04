@@ -367,6 +367,19 @@
     display: none;
   }
 
+  // Планка разделов и меню подразделов кончаются вровень с нижним краем
+  // рамки, а не у низа окна: под рамкой — строка подвала той же высоты
+  // (32), что отступ снизу у меню (владелец 05.12.2026: «меню левое и
+  // подменю должны быть вровень с рабочим полем с нижнего края»).
+  .o_coop_layout:has(.o_coop_footer_below) {
+    > .o_coop_rail,
+    > .o_coop_subnav,
+    > .o_coop_sidebar_wrap > .o_coop_rail,
+    > .o_coop_sidebar_wrap > .o_coop_subnav {
+      margin-bottom: 32px;
+    }
+  }
+
   .o_coop_footer_below {
     display: flex;
     align-items: center;

@@ -33,7 +33,7 @@
               <div class="o_coop_fact_head">
                 <div class="o_coop_listing_title o_coop_fact_title">
                   <t t-if="record.token_kind.raw_value == 'project'"><field name="project_id"/></t>
-                  <t t-else="">Токены платформы</t>
+                  <t t-else="">Токены услуг платформы</t>
                 </div>
                 <div>
                   <div class="o_coop_fact_value"><field name="price_per_token"/> ₽</div>
@@ -160,7 +160,7 @@
         <filter name="open" string="Продаются" domain="[('state', '=', 'open')]"/>
         <filter name="mine" string="Мои объявления" domain="[('is_mine', '=', True)]"/>
         <separator/>
-        <filter name="platform" string="Токены платформы" domain="[('token_kind', '=', 'platform')]"/>
+        <filter name="platform" string="Токены услуг платформы" domain="[('token_kind', '=', 'platform')]"/>
         <filter name="project" string="Токены проектов" domain="[('token_kind', '=', 'project')]"/>
         <group>
           <filter name="by_kind" string="По токенам" context="{'group_by': 'token_kind'}"/>
@@ -256,7 +256,7 @@
         <filter name="paid" string="Оплачены" domain="[('state', '=', 'paid')]"/>
         <filter name="closed" string="Не состоялись" domain="[('state', 'in', ('expired', 'cancelled'))]"/>
         <separator/>
-        <filter name="platform" string="Токены платформы" domain="[('token_kind', '=', 'platform')]"/>
+        <filter name="platform" string="Токены услуг платформы" domain="[('token_kind', '=', 'platform')]"/>
         <filter name="project" string="Токены проектов" domain="[('token_kind', '=', 'project')]"/>
         <group>
           <filter name="by_state" string="По состоянию" context="{'group_by': 'state'}"/>
@@ -389,7 +389,7 @@
     <field name="search_view_id" ref="view_coop_token_sale_search"/>
     <field name="context">{'search_default_open': 1, 'default_token_kind': 'platform', 'coop_section': 1, 'coop_catalog': 1}</field>
     <field name="help" type="html">
-      <p class="o_view_nocontent_smiling_face">Токены платформы пока никто не продаёт</p>
+      <p class="o_view_nocontent_smiling_face">Токены услуг платформы пока никто не продаёт</p>
       <p>Купите токены платформы у другого участника за рубли или выставьте
          свои: оплата идёт продавцу через платёжный сервис.</p>
     </field>

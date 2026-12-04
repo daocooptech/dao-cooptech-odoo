@@ -23,11 +23,28 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_round
 
 TOKEN_KINDS = [
-    ('platform', 'Токены платформы'),
+    ('platform', 'Токены услуг платформы'),
     ('project', 'Токены проекта'),
 ]
 
 OPEN_DEAL = 'awaiting'
+
+# Решение 668 п. 3: продажа токенов за деньги резидентами Беларуси — только
+# через оператора Парка высоких технологий (Указ № 367). Пока оператор не
+# подключён, прямая продажа между участниками для них закрыта — и продавцу,
+# и покупателю. Резидент — по стране проживания (регистрации) в профиле.
+BELARUS_CODE = 'BY'
+
+
+def coop_is_by_resident(partner):
+    return bool(partner) and (partner.country_id.code or '').upper() == BELARUS_CODE
+
+
+def coop_by_closed():
+    return UserError(_(
+        'Резидентам Беларуси продажа токенов за деньги доступна только через '
+        'оператора Парка высоких технологий (Указ № 367). Он пока не подключён — '
+        'прямая продажа между участниками для вас закрыта.'))
 
 
 class CoopTokenSale(models.Model):
@@ -141,12 +158,14 @@ class CoopTokenSale(models.Model):
                 raise ValidationError(_('Укажите проект, чьи токены продаются.'))
             if record.token_kind == 'platform' and record.project_id:
                 raise ValidationError(_(
-                    'У токенов платформы проекта нет — уберите его.'))
+                    'У токенов услуг платформы проекта нет — уберите его.'))
 
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
         for record in records:
+            if coop_is_by_resident(record.seller_id):
+                raise coop_by_closed()
             record._check_seller_can_sell(record.quantity)
         return records
 
@@ -215,6 +234,8 @@ class CoopTokenSale(models.Model):
             raise UserError(_('Объявление уже не продаётся.'))
         if buyer == self.seller_id:
             raise UserError(_('Это ваше собственное объявление.'))
+        if coop_is_by_resident(buyer):
+            raise coop_by_closed()
         if quantity <= 0 or quantity > self.quantity_left:
             raise UserError(_(
                 'Можно купить от %(min)s до %(left)s токенов.',

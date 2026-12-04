@@ -81,6 +81,13 @@ def load_token_sale(env):
         stock.append(('project', project, partner, partner._coop_tokens_free('project', project)))
     stock = [s for s in stock if s[3] >= 20]
     # dashkevich — первым среди продавцов токенов платформы.
+    # Резидентам Беларуси прямая продажа закрыта (решение 668 п. 3): ни
+    # продавцами, ни покупателями их в демо нет.
+    def _by(partner):
+        return (partner.country_id.code or '').upper() == 'BY'
+
+    stock = [s for s in stock if not _by(s[2])]
+    people = people.filtered(lambda p: not _by(p))
     stock.sort(key=lambda s: (s[2] != dashkevich, -s[3]))
 
     offers = []

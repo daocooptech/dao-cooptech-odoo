@@ -10,10 +10,10 @@
     <field name="code">rub_offset</field>
     <field name="scope">platform</field>
     <field name="sequence">10</field>
-    <field name="note">Цена в рублях, расчёт — токенами платформы в зачёт цены. Токены — предоплата услуг платформы, в деньги не выводятся.</field>
+    <field name="note">Цена в рублях, расчёт — токенами услуг платформы в зачёт цены. Токены — предоплата услуг платформы, в деньги не выводятся.</field>
   </record>
   <record id="method_tokens" model="coop.bounty.method">
-    <field name="name">Токены платформы</field>
+    <field name="name">Токены услуг платформы</field>
     <field name="code">tokens</field>
     <field name="scope">platform</field>
     <field name="sequence">20</field>
