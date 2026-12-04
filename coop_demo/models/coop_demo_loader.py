@@ -11,6 +11,7 @@ from ..data import load_work_cards
 from ..data import load_market_mix
 from ..data import load_deal_specs
 from ..data import load_task_tokens
+from ..data import load_token_sale
 from ..data import load_token_history
 from ..data import load_project_follows
 from ..data import load_wall_posts
@@ -278,6 +279,9 @@ class CoopDemoLoader(models.AbstractModel):
             load_task_tokens.load_task_tokens(self.env)
             load_token_history.load_token_history(self.env)
             load_market_mix.load_market_mix(self.env)
+            # Продажа токенов за рубли (решение 715) — после начислений:
+            # продают то, что уже на руках.
+            load_token_sale.load_token_sale(self.env)
         # Склады и биржа мощностей — после сделок: сданное другим место
         # склад считает по действующим договорённостям, а не по
         # введённому числу, и договорённости для этого должны уже быть.

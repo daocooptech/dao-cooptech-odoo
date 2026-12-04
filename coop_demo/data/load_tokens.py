@@ -52,6 +52,56 @@ UNIT_BY_TYPE = {
     'financial': ['руб.'],
 }
 
+# Единица выпуска — по виду ресурса (владелец 04.12.2026): жребий из
+# общего списка давал утеплитель «в сутках» и станок «в тоннах». Один
+# токен — одна единица того, что обещано: товар меряют товарной мерой,
+# аренду техники — сутками, работу — часами, деньги — рублями.
+RENT_UNITS = ('сутки', 'моточас', 'смена', 'месяц', 'мес', 'нед.', 'час')
+# Где мера аренды уместна: технику, оборудование и помещения сдают.
+RENT_ROOTS = ('Техника и транспорт', 'Оборудование и станки', 'Инструмент',
+              'Электроника и оргтехника', 'Недвижимость')
+GOODS_UNIT_BY_CATEGORY = (
+    ('Пиломатериалы', 'м³'), ('Дрова', 'м³'), ('Изоляция', 'м²'),
+    ('Кровля', 'м²'), ('Строительные смеси', 'т'), ('Металлопрокат', 'м'),
+    ('Крупы, мука', 'кг'), ('Мясо, молоко', 'кг'), ('Мёд', 'кг'),
+    ('Овощи и фрукты', 'кг'), ('Сырьё для ремёсел', 'кг'),
+    ('Земельные участки', 'сотка'), ('Офисы', 'м²'), ('Склады', 'м²'),
+    ('Работа и подряд', 'час'), ('Перевозка', 'час'),
+    ('Финансирование', 'руб.'),
+)
+UNIT_ALIASES = {'тонна': 'т', 'м.': 'м'}
+
+
+def claim_unit(resource):
+    """Единица выпуска по ресурсу: его «за единицу», иначе по разделу."""
+    path = resource.category_id.complete_name or ''
+    own = UNIT_ALIASES.get(resource.price_unit_label or '', resource.price_unit_label or '')
+    rentable = any(path.startswith(root) for root in RENT_ROOTS)
+    if own and (rentable or own not in RENT_UNITS):
+        return own
+    for word, unit in GOODS_UNIT_BY_CATEGORY:
+        if word in path:
+            return unit
+    if resource.resource_type == 'labour':
+        return 'час'
+    if resource.resource_type == 'financial':
+        return 'руб.'
+    return 'шт.'
+
+
+def fix_claim_units(env):
+    """Переписать единицы у демо-выпусков по правилу выше. Идемпотентно."""
+    fixed = 0
+    claims = env['coop.token.claim'].sudo().with_context(active_test=False).search(
+        [('import_key', '=like', 'tokens#%')])
+    for claim in claims:
+        unit = claim_unit(claim.resource_id)
+        if claim.unit_label != unit:
+            claim.unit_label = unit
+            fixed += 1
+    return fixed
+
+
 PLACES = [
     'склад на Русской, 2', 'логистический центр на Объездной',
     'производственная площадка, ул. Заводская, 14',
@@ -116,7 +166,7 @@ def load_tokens(env, target=TARGET_CLAIMS):
             continue
 
         rtype = resource.resource_type or 'material'
-        unit = rnd.choice(UNIT_BY_TYPE.get(rtype, ['шт.']))
+        unit = claim_unit(resource)
         quality = rnd.choice(QUALITY_BY_TYPE.get(rtype, ['По договорённости сторон']))
         quantity = float(rnd.choice([
             50, 100, 200, 500, 1000, 2000, 5000, 10, 20, 8, 12, 40]))

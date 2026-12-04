@@ -381,7 +381,7 @@
               </div>
 
               <div class="o_coop_dex_field" t-if="this.state.orderType === 'limit'">
-                <label>Цена за <t t-out="this.current.unit"/></label>
+                <label>Цена за 1 <t t-out="this.current.unit"/></label>
                 <input type="number" min="0" step="0.01"
                        t-att-value="this.state.price" t-on-input="this.onPrice"/>
               </div>
@@ -394,7 +394,7 @@
               </div>
 
               <div class="o_coop_dex_field">
-                <label>Сколько (<t t-out="this.current.unit"/>)</label>
+                <label>Количество, <t t-out="this.current.unit"/></label>
                 <input type="number" min="0" step="0.001"
                        t-att-value="this.state.amount" t-on-input="this.onAmount"/>
                 <div class="o_coop_dex_hint" t-if="this.state.side === 'sell'">

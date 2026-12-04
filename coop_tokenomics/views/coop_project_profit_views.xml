@@ -4,28 +4,84 @@
   <!-- Прибыль проектов по долям (решение 633, задача № 387, кусок 1).
        Объявление и расчёт; выплата в кошельки — следующий кусок. -->
 
+  <!-- Таблица — по образцу `Table` дизайн-системы (владелец 04.12.2026):
+       состояние словом в метке, а не цветом строки; числа вправо и
+       моноширинным (`o_coop_num`). -->
   <record id="view_coop_project_profit_list" model="ir.ui.view">
     <field name="name">coop.project.profit.list</field>
     <field name="model">coop.project.profit</field>
     <field name="arch" type="xml">
-      <list string="Прибыль проектов"
-            decoration-success="state == 'paid'"
-            decoration-warning="state == 'disputed'"
-            decoration-muted="state == 'cancelled'">
-        <field name="project_id" string="Проект"/>
-        <field name="period_from" string="С"/>
-        <field name="period_to" string="По"/>
-        <field name="amount" string="Прибыль" sum="Всего"/>
-        <field name="line_count" string="Вкладчиков"/>
-        <field name="net_total" string="К выплате" optional="hide"/>
-        <field name="declared_on" string="Объявлена" optional="show"/>
+      <list string="Прибыль проектов">
+        <field name="project_id" string="Проект" class="o_coop_wrap"/>
+        <field name="period_from" string="Период с" optional="hide" width="130px"/>
+        <field name="period_to" string="Период по" width="130px"/>
+        <field name="amount" string="Прибыль" sum="Всего" class="o_coop_num" width="130px"/>
+        <field name="line_count" string="Вкладчиков" class="o_coop_num" width="100px"/>
+        <field name="net_total" string="К выплате" optional="hide" class="o_coop_num" width="140px"/>
+        <field name="declared_on" string="Объявлена" optional="hide" width="150px"/>
         <field name="currency_id" column_invisible="1"/>
-        <field name="state" string="Состояние" widget="badge"
+        <field name="state" string="Состояние" widget="badge" width="110px"
                decoration-info="state == 'declared'"
                decoration-success="state == 'paid'"
                decoration-warning="state == 'disputed'"
                decoration-muted="state in ('draft', 'cancelled')"/>
       </list>
+    </field>
+  </record>
+
+  <!-- Каталог с выбором вида, как биржа заявок (владелец 04.12.2026):
+       в таблице название проекта не помещалось. На карточке — снимок
+       проекта и название целиком. -->
+  <record id="view_coop_project_profit_kanban" model="ir.ui.view">
+    <field name="name">coop.project.profit.kanban</field>
+    <field name="model">coop.project.profit</field>
+    <field name="arch" type="xml">
+      <kanban class="o_coop_orders o_coop_profits" quick_create="false"
+              js_class="coop_catalog_kanban">
+        <field name="project_id"/>
+        <field name="state"/>
+        <field name="currency_id"/>
+        <templates>
+          <t t-name="card">
+            <div class="o_coop_listing o_coop_fact">
+              <div class="o_coop_media">
+                <img t-if="record.project_id.raw_value" loading="lazy"
+                     t-attf-src="/web/image/coop.project/#{record.project_id.raw_value}/image_512"
+                     t-att-alt="record.project_id.value"/>
+                <span t-else="" class="o_coop_media_sign"><field name="id" widget="coop_sign" options="{'icon': 'chart-pie'}"/></span>
+              </div>
+              <div class="o_coop_listing_body">
+              <div class="o_coop_fact_head">
+                <div class="o_coop_listing_title o_coop_fact_title"><field name="project_id"/></div>
+                <div>
+                  <div class="o_coop_fact_value"><field name="amount" widget="monetary"/></div>
+                  <div class="o_coop_fact_unit">прибыль</div>
+                </div>
+              </div>
+              <div class="o_coop_fact_rows">
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Период</span>
+                  <span class="o_coop_fact_val"><field name="period_from"/> — <field name="period_to"/></span>
+                </div>
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Вкладчиков</span>
+                  <span class="o_coop_fact_val"><field name="line_count"/></span>
+                </div>
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">К выплате</span>
+                  <span class="o_coop_fact_val"><field name="net_total" widget="monetary"/></span>
+                </div>
+              </div>
+              <div class="o_coop_fact_foot">
+                <span t-attf-class="o_coop_fact_state #{record.state.raw_value == 'paid' ? 'o_coop_ok' : ['disputed', 'cancelled'].indexOf(record.state.raw_value) >= 0 ? 'o_coop_bad' : 'o_coop_wait'}">
+                  <field name="state"/>
+                </span>
+              </div>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
     </field>
   </record>
 
@@ -118,7 +174,8 @@
   <record id="action_coop_project_profit" model="ir.actions.act_window">
     <field name="name">Прибыль проектов</field>
     <field name="res_model">coop.project.profit</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="context">{'coop_section': 1, 'coop_catalog': 1, 'coop_shelf_field': 'state'}</field>
     <field name="help" type="html">
       <p class="o_view_nocontent_smiling_face">Прибыли пока не объявляли</p>
       <p>Инициатор коммерческого проекта или ДАО объявляет прибыль за
@@ -133,18 +190,16 @@
     <field name="name">coop.project.profit.line.list</field>
     <field name="model">coop.project.profit.line</field>
     <field name="arch" type="xml">
-      <list string="Выплаты по долям" create="false" edit="false"
-            decoration-success="state == 'paid'"
-            decoration-muted="state in ('cancelled', 'draft')">
-        <field name="project_id" string="Проект"/>
-        <field name="profit_id" string="Объявление"/>
-        <field name="partner_id" string="Вкладчик"/>
-        <field name="share_percent" string="Доля, %" options="{'hide_trailing_zeros': true}"/>
-        <field name="amount" string="Начислено" sum="Всего"/>
-        <field name="net" string="К выплате" sum="Всего"/>
-        <field name="paid_on" string="Выплачена"/>
+      <list string="Выплаты по долям" create="false" edit="false">
+        <field name="project_id" string="Проект" class="o_coop_wrap"/>
+        <field name="profit_id" string="Объявление" optional="hide"/>
+        <field name="partner_id" string="Вкладчик" class="o_coop_wrap"/>
+        <field name="share_percent" string="Доля, %" options="{'hide_trailing_zeros': true}" class="o_coop_num" width="80px"/>
+        <field name="amount" string="Начислено" sum="Всего" class="o_coop_num" width="120px" optional="hide"/>
+        <field name="net" string="К выплате" sum="Всего" class="o_coop_num" width="120px"/>
+        <field name="paid_on" string="Выплачена" widget="date" width="110px"/>
         <field name="currency_id" column_invisible="1"/>
-        <field name="state" string="Состояние" widget="badge"
+        <field name="state" string="Состояние" widget="badge" width="110px"
                decoration-success="state == 'paid'"
                decoration-info="state == 'declared'"
                decoration-warning="state == 'disputed'"
@@ -175,6 +230,7 @@
     <field name="res_model">coop.project.profit.line</field>
     <field name="view_mode">list</field>
     <field name="domain">[('state', 'in', ['declared', 'paid', 'disputed'])]</field>
+    <field name="context">{'coop_section': 1}</field>
     <field name="help" type="html">
       <p class="o_view_nocontent_smiling_face">Выплат по долям пока нет</p>
       <p>Когда проект, в котором у вас есть доля, объявит и выплатит

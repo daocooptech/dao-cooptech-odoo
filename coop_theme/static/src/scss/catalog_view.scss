@@ -183,6 +183,22 @@
   background: var(--coop-surface, #f2f2ee);
 }
 
+// Логотип платформы в квадрате (токены платформы, владелец 04.12.2026).
+// Файл тот же, что в шапке: белые буквы на чёрном. Как и в шапке
+// (`.o_coop_logo`, shell.scss), в светлой теме он инвертируется — подложка
+// белая, буквы чёрные, в тёмной остаётся как есть.
+.o_coop_media img.o_coop_media_platform {
+  object-fit: contain;
+  padding: 0 22%;
+  background: #000;
+  filter: invert(1);
+}
+
+html[data-bs-theme="dark"] .o_coop_media img.o_coop_media_platform,
+body.o_dark_mode .o_coop_media img.o_coop_media_platform {
+  filter: none;
+}
+
 // Лицо второй стороны поверх снимка: аватар человека или знак
 // организации. Так устроена карточка навыка, и остальные каталоги
 // повторяют её, а не заводят своё.

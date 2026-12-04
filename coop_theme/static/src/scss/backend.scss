@@ -758,6 +758,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+// Текстовая ячейка с классом `o_coop_wrap` переносится, а не обрывается
+// многоточием: обрывок «Мастерская по ремонту…» ничего не говорит. Было
+// только в `coop_bounty` (backend_bounty.scss) — общим правилом здесь, чтобы
+// не зависеть от того, стоит ли модуль. `!important` — как у движка: его
+// правило для ячеек с восемью `:not()` весомее любого нашего класса.
+.o_list_renderer .o_list_table td.o_data_cell.o_coop_wrap {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+
+  * {
+    white-space: normal !important;
+  }
+}
+
 // ── Выбор меры у графика и сводной ───────────────────────────────────
 //
 // Движок ставит кнопке мер `btn-primary` — у нас это чёрная залитая плашка

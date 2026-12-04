@@ -1,0 +1,27 @@
+// Карточка объявления о продаже токенов на узкой полке телефона (166 точек).
+//
+// Цена справа зажимала заголовок до 11 точек, а имя продавца резалось
+// многоточием («Семёнов Никол…»). Здесь: заголовок не уже 8em — когда
+// тесно, цена уходит под него; имена и названия переносятся, а не режутся.
+.o_coop_token_sale {
+    .o_coop_fact_head {
+        flex-wrap: wrap;
+        row-gap: 4px;
+    }
+    .o_coop_listing_title {
+        flex: 1 1 8em;
+        min-width: 8em;
+        display: block;
+        -webkit-line-clamp: unset;
+    }
+    .o_coop_fact_val,
+    .o_coop_listing_title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-overflow: clip;
+        overflow: visible;
+    }
+    .o_coop_fact_val {
+        text-align: right;
+    }
+}

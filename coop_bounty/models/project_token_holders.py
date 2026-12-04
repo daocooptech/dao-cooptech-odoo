@@ -28,7 +28,8 @@ class CoopProjectTokenHolder(models.Model):
     @property
     def _table_sql(self):
         # Наш проект платит токенами услуг платформы: держатели — те, кому
-        # они начислены за задачи; пополнения и траты кошелька не входят.
+        # они начислены за задачи, с учётом перепродажи между участниками;
+        # пополнения и траты кошелька не входят.
         self.env['coop.project.token.move'].flush_model()
         self.env['coop.token.transaction'].flush_model()
         return SQL("""(
@@ -40,12 +41,15 @@ class CoopProjectTokenHolder(models.Model):
              UNION ALL
             SELECT 2 * min(t.id) + 1, d.res_id, t.partner_id, sum(t.amount)::int
               FROM coop_token_transaction t
-              JOIN coop_bounty_task b
-                ON b.id = t.res_id AND t.res_model = 'coop.bounty.task'
               JOIN ir_model_data d
                 ON d.module = 'coop_bounty' AND d.name = 'project_cooptech'
                AND d.model = 'coop.project'
-             WHERE t.kind = 'grant' AND b.project_id = d.res_id
+              LEFT JOIN coop_bounty_task b
+                ON b.id = t.res_id AND t.res_model = 'coop.bounty.task'
+             -- Перепродажа за рубли (coop_token_sale, решение 715): продавец
+             -- выходит из держателей на проданное, покупатель входит.
+             WHERE (t.kind = 'grant' AND b.project_id = d.res_id)
+                OR t.kind IN ('sale', 'purchase')
              GROUP BY d.res_id, t.partner_id
             HAVING sum(t.amount) > 0
         )""")

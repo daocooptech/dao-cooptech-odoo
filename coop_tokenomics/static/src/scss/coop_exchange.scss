@@ -883,9 +883,27 @@ $tx-down: #c0392b;
 
 .o_coop_fact_head {
   display: flex;
+  // Тесно — число уходит под название, а название не сжимается до
+  // обрывка (владелец 04.12.2026: «название проекта не видно целиком»).
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 4px 10px;
+}
+
+// Название — целиком: общий обрыв каталога на второй строке здесь не
+// годится, по названию проекта долю и прибыль и узнают.
+.o_coop_fact .o_coop_listing_title.o_coop_fact_title {
+  flex: 1 1 120px;
+  min-width: 0;
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.o_coop_fact_head > :not(.o_coop_fact_title) {
+  margin-left: auto;
 }
 
 // Число справа от названия — то, ради чего в эту карточку смотрят:
@@ -913,23 +931,33 @@ $tx-down: #c0392b;
 
 .o_coop_fact_row {
   display: flex;
+  // Тесно (карточка в две колонки на телефоне, 167 точек) — значение
+  // уходит под ключ и прижимается вправо, а не вылезает за край.
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  column-gap: 8px;
   font-size: 12.5px;
   line-height: 1.4;
 }
 
-.o_coop_fact_key { color: var(--coop-slate-light, #8f8f88); }
+// Ключ не сжимается: в «Моих токенах» длинное значение отжимало его до
+// «Каче/ство» и «Г/д/е» по букве в строке (владелец 04.12.2026).
+.o_coop_fact_key {
+  flex: none;
+  color: var(--coop-slate-light, #8f8f88);
+  white-space: nowrap;
+}
 
+// Значение переносится, а не обрывается многоточием: обрывок адреса или
+// ФИО ничего не говорит (правило вёрстки — ни обрезанного слова).
 .o_coop_fact_val {
   color: var(--coop-ink, #14171a);
   font-weight: 600;
   text-align: right;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-left: auto;
+  overflow-wrap: anywhere;
 }
 
 .o_coop_fact_foot {

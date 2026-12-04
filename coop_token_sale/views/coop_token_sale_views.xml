@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ═══════════════ Объявления ═══════════════ -->
+
+  <!-- Карточка по образцу заявок биржи: главное число — цена токена, с
+       ней сравнивают; в квадрате — продавец, с кем предстоит иметь дело. -->
+  <record id="view_coop_token_sale_kanban" model="ir.ui.view">
+    <field name="name">coop.token.sale.kanban</field>
+    <field name="model">coop.token.sale</field>
+    <field name="arch" type="xml">
+      <kanban class="o_coop_orders o_coop_token_sale" quick_create="false" js_class="coop_catalog_kanban">
+        <field name="state"/>
+        <field name="token_unit"/>
+        <field name="seller_id"/>
+        <field name="token_kind"/>
+        <field name="project_id"/>
+        <templates>
+          <t t-name="card">
+            <div class="o_coop_listing o_coop_fact">
+              <!-- В квадрате — то, чьи это токены (владелец 04.12.2026):
+                   у токенов платформы — её логотип, у токенов проекта —
+                   снимок проекта; продавец назван строкой ниже. -->
+              <div class="o_coop_media">
+                <img class="o_coop_media_platform" t-if="record.token_kind.raw_value == 'platform'"
+                     src="/coop_theme/static/src/img/cooptech-logo.png" alt="cooptech"/>
+                <img t-elif="record.project_id.raw_value" loading="lazy"
+                     t-attf-src="/web/image/coop.project/#{record.project_id.raw_value}/image_512"
+                     t-att-alt="record.project_id.value"/>
+                <span t-else="" class="o_coop_media_sign"><field name="id" widget="coop_sign" options="{'icon': 'coin'}"/></span>
+              </div>
+              <div class="o_coop_listing_body">
+              <div class="o_coop_fact_head">
+                <div class="o_coop_listing_title o_coop_fact_title">
+                  <t t-if="record.token_kind.raw_value == 'project'"><field name="project_id"/></t>
+                  <t t-else="">Токены платформы</t>
+                </div>
+                <div>
+                  <div class="o_coop_fact_value"><field name="price_per_token"/> ₽</div>
+                  <div class="o_coop_fact_unit">за 1 <field name="token_unit"/></div>
+                </div>
+              </div>
+              <div class="o_coop_fact_rows">
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Осталось</span>
+                  <span class="o_coop_fact_val"><field name="quantity_left"/> <field name="token_unit"/></span>
+                </div>
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Не меньше</span>
+                  <span class="o_coop_fact_val"><field name="min_quantity"/> <field name="token_unit"/></span>
+                </div>
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Продавец</span>
+                  <span class="o_coop_fact_val"><field name="seller_id"/></span>
+                </div>
+              </div>
+              <div class="o_coop_fact_foot">
+                <span t-attf-class="o_coop_fact_state #{record.state.raw_value == 'open' ? 'o_coop_ok' : record.state.raw_value == 'sold' ? 'o_coop_wait' : 'o_coop_bad'}">
+                  <field name="state"/>
+                </span>
+                <span class="o_coop_fact_note">оплата через платёжный сервис</span>
+              </div>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <record id="view_coop_token_sale_list" model="ir.ui.view">
+    <field name="name">coop.token.sale.list</field>
+    <field name="model">coop.token.sale</field>
+    <field name="arch" type="xml">
+      <list string="Продажа токенов" default_order="price_per_token">
+        <field name="token_kind" string="Токены"/>
+        <field name="project_id" optional="show"/>
+        <field name="quantity_left" string="Осталось"/>
+        <field name="token_unit" string="Ед."/>
+        <field name="price_per_token" string="Цена, ₽"/>
+        <field name="min_quantity" string="Не меньше" optional="hide"/>
+        <field name="seller_id"/>
+        <field name="state" widget="badge"
+               decoration-success="state == 'open'"
+               decoration-info="state == 'sold'"
+               decoration-muted="state == 'cancelled'"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_coop_token_sale_form" model="ir.ui.view">
+    <field name="name">coop.token.sale.form</field>
+    <field name="model">coop.token.sale</field>
+    <field name="arch" type="xml">
+      <form string="Продажа токенов">
+        <header>
+          <button name="action_open_buy" type="object" string="Купить"
+                  class="btn-primary" invisible="not id or is_mine or state != 'open'"/>
+          <button name="action_cancel" type="object" string="Снять с продажи"
+                  invisible="not id or not is_mine or state != 'open'"/>
+          <field name="state" widget="statusbar" statusbar_visible="open,sold"/>
+        </header>
+        <sheet>
+          <field name="is_mine" invisible="1"/>
+          <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+          <group>
+            <group string="Что продаётся">
+              <field name="token_kind" widget="radio" readonly="id"/>
+              <field name="project_id" options="{'no_create': True}"
+                     domain="[('coop_has_token', '=', True)]"
+                     invisible="token_kind != 'project'"
+                     required="token_kind == 'project'" readonly="id"/>
+              <field name="seller_id" readonly="1"/>
+              <field name="my_free" invisible="id and not is_mine"/>
+            </group>
+            <group string="Условия">
+              <field name="quantity" readonly="id"/>
+              <field name="quantity_left" invisible="not id"/>
+              <field name="min_quantity" readonly="id"/>
+              <field name="price_per_token" readonly="id"/>
+            </group>
+          </group>
+          <div class="text-muted">
+            Покупатель платит продавцу через платёжный сервис: деньги идут
+            через оператора, платформа их не держит. На время оплаты
+            токены продавца блокируются; после подтверждения оплаты они
+            переходят покупателю, нет оплаты в срок — блокировка снимается.
+            Комиссия платформы 0,5 % удерживается из выплаты продавцу.
+          </div>
+          <notebook invisible="not id or not is_mine">
+            <page string="Сделки" name="deals">
+              <field name="deal_ids" readonly="1">
+                <list>
+                  <field name="create_date" string="Когда"/>
+                  <field name="buyer_id"/>
+                  <field name="quantity"/>
+                  <field name="amount"/>
+                  <field name="seller_amount"/>
+                  <field name="state" widget="badge"
+                         decoration-success="state == 'paid'"
+                         decoration-warning="state == 'awaiting'"
+                         decoration-muted="state in ('expired', 'cancelled')"/>
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_coop_token_sale_search" model="ir.ui.view">
+    <field name="name">coop.token.sale.search</field>
+    <field name="model">coop.token.sale</field>
+    <field name="arch" type="xml">
+      <search string="Продажа токенов">
+        <field name="project_id"/>
+        <field name="seller_id"/>
+        <filter name="open" string="Продаются" domain="[('state', '=', 'open')]"/>
+        <filter name="mine" string="Мои объявления" domain="[('is_mine', '=', True)]"/>
+        <separator/>
+        <filter name="platform" string="Токены платформы" domain="[('token_kind', '=', 'platform')]"/>
+        <filter name="project" string="Токены проектов" domain="[('token_kind', '=', 'project')]"/>
+        <group>
+          <filter name="by_kind" string="По токенам" context="{'group_by': 'token_kind'}"/>
+          <filter name="by_project" string="По проекту" context="{'group_by': 'project_id'}"/>
+          <filter name="by_state" string="По состоянию" context="{'group_by': 'state'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <!-- ═══════════════ Сделки ═══════════════ -->
+
+  <record id="view_coop_token_sale_deal_list" model="ir.ui.view">
+    <field name="name">coop.token.sale.deal.list</field>
+    <field name="model">coop.token.sale.deal</field>
+    <field name="arch" type="xml">
+      <list string="Сделки с токенами" create="false">
+        <field name="create_date" string="Когда"/>
+        <field name="my_role" widget="badge"
+               decoration-success="my_role == 'buy'" decoration-info="my_role == 'sell'"/>
+        <field name="token_kind" string="Токены" optional="show"/>
+        <field name="project_id" optional="hide"/>
+        <field name="quantity" string="Токенов"/>
+        <field name="token_unit" string="Ед."/>
+        <field name="amount" sum="Всего"/>
+        <field name="fee_amount" optional="hide"/>
+        <field name="seller_id" optional="show"/>
+        <field name="buyer_id" optional="show"/>
+        <field name="payment_due" optional="hide"/>
+        <field name="state" widget="badge"
+               decoration-success="state == 'paid'"
+               decoration-warning="state == 'awaiting'"
+               decoration-muted="state in ('expired', 'cancelled')"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_coop_token_sale_deal_form" model="ir.ui.view">
+    <field name="name">coop.token.sale.deal.form</field>
+    <field name="model">coop.token.sale.deal</field>
+    <field name="arch" type="xml">
+      <form string="Сделка с токенами" create="false" edit="false">
+        <header>
+          <button name="action_pay" type="object" string="Оплатить"
+                  class="btn-primary" invisible="state != 'awaiting' or my_role != 'buy'"/>
+          <button name="action_check_payment" type="object" string="Проверить оплату"
+                  invisible="state != 'awaiting'"/>
+          <button name="action_cancel" type="object" string="Отменить"
+                  invisible="state != 'awaiting' or my_role != 'buy'"/>
+          <field name="state" widget="statusbar" statusbar_visible="awaiting,paid"/>
+        </header>
+        <sheet>
+          <field name="my_role" invisible="1"/>
+          <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+          <group>
+            <group string="Стороны">
+              <field name="sale_id"/>
+              <field name="seller_id"/>
+              <field name="buyer_id"/>
+              <field name="token_kind"/>
+              <field name="project_id" invisible="token_kind != 'project'"/>
+            </group>
+            <group string="Расчёт">
+              <field name="quantity"/>
+              <field name="price_per_token"/>
+              <field name="amount"/>
+              <field name="fee_amount"/>
+              <field name="seller_amount"/>
+            </group>
+            <group string="Оплата">
+              <field name="service_id"/>
+              <field name="payment_ref"/>
+              <field name="payment_due" invisible="state != 'awaiting'"/>
+              <field name="paid_on" invisible="not paid_on"/>
+              <field name="closed_on" invisible="not closed_on or state == 'paid'"/>
+            </group>
+          </group>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_coop_token_sale_deal_search" model="ir.ui.view">
+    <field name="name">coop.token.sale.deal.search</field>
+    <field name="model">coop.token.sale.deal</field>
+    <field name="arch" type="xml">
+      <search string="Сделки с токенами">
+        <field name="seller_id"/>
+        <field name="buyer_id"/>
+        <field name="project_id"/>
+        <filter name="awaiting" string="Ждут оплаты" domain="[('state', '=', 'awaiting')]"/>
+        <filter name="paid" string="Оплачены" domain="[('state', '=', 'paid')]"/>
+        <filter name="closed" string="Не состоялись" domain="[('state', 'in', ('expired', 'cancelled'))]"/>
+        <separator/>
+        <filter name="platform" string="Токены платформы" domain="[('token_kind', '=', 'platform')]"/>
+        <filter name="project" string="Токены проектов" domain="[('token_kind', '=', 'project')]"/>
+        <group>
+          <filter name="by_state" string="По состоянию" context="{'group_by': 'state'}"/>
+          <filter name="by_month" string="По месяцам" context="{'group_by': 'create_date:month'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <!-- ═══════════════ Окно покупки ═══════════════ -->
+
+  <record id="view_coop_token_sale_buy_form" model="ir.ui.view">
+    <field name="name">coop.token.sale.buy.form</field>
+    <field name="model">coop.token.sale.buy</field>
+    <field name="arch" type="xml">
+      <form string="Купить токены">
+        <group>
+          <field name="sale_id" readonly="1"/>
+          <field name="price_per_token" readonly="1"/>
+          <field name="quantity_left" readonly="1"/>
+          <field name="min_quantity" readonly="1"/>
+          <field name="quantity"/>
+          <field name="amount"/>
+          <field name="payment_minutes"/>
+        </group>
+        <div class="text-muted">
+          Токены продавца будут заблокированы на срок оплаты. Оплата идёт
+          продавцу через платёжный сервис; после её подтверждения токены
+          перейдут к вам.
+        </div>
+        <footer>
+          <button name="action_confirm" type="object" string="Оформить сделку" class="btn-primary"/>
+          <button string="Отмена" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <!-- ═══════════════ Платёжный сервис ═══════════════ -->
+
+  <record id="view_coop_payment_service_list" model="ir.ui.view">
+    <field name="name">coop.payment.service.list</field>
+    <field name="model">coop.payment.service</field>
+    <field name="arch" type="xml">
+      <list string="Платёжный сервис">
+        <field name="name"/>
+        <field name="adapter"/>
+        <field name="fee_percent"/>
+        <field name="payment_minutes"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_coop_payment_service_form" model="ir.ui.view">
+    <field name="name">coop.payment.service.form</field>
+    <field name="model">coop.payment.service</field>
+    <field name="arch" type="xml">
+      <form string="Платёжный сервис">
+        <sheet>
+          <div class="oe_title"><h1><field name="name"/></h1></div>
+          <group>
+            <group string="Подключение">
+              <field name="adapter"/>
+              <field name="shop_id"/>
+              <field name="secret_key" password="True"/>
+            </group>
+            <group string="Условия">
+              <field name="fee_percent"/>
+              <field name="payment_minutes"/>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- ═══════════════ Действия ═══════════════ -->
+
+  <record id="action_coop_p2p_sale" model="ir.actions.act_window">
+    <field name="name">Объявления</field>
+    <field name="res_model">coop.token.sale</field>
+    <field name="path">p2p-exchange</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="search_view_id" ref="view_coop_token_sale_search"/>
+    <field name="context">{'search_default_open': 1, 'coop_section': 1, 'coop_catalog': 1, 'coop_shelf_field': 'token_kind'}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Объявлений пока нет</p>
+      <p>Участники продают друг другу токены платформы и токены проектов
+         за рубли. Деньги идут продавцу через платёжный сервис, токены
+         продавца на время оплаты заблокированы.</p>
+    </field>
+  </record>
+
+  <record id="action_coop_p2p_sale_mine" model="ir.actions.act_window">
+    <field name="name">Мои объявления</field>
+    <field name="res_model">coop.token.sale</field>
+    <field name="path">p2p-exchange-mine</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="domain">[('is_mine', '=', True)]</field>
+    <field name="search_view_id" ref="view_coop_token_sale_search"/>
+    <field name="context">{'coop_section': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Вы пока ничего не продаёте</p>
+      <p>Выставьте токены, которые у вас на руках: укажите количество и
+         цену за токен.</p>
+    </field>
+  </record>
+
+  <record id="action_coop_p2p_deal_mine" model="ir.actions.act_window">
+    <field name="name">Мои сделки</field>
+    <field name="res_model">coop.token.sale.deal</field>
+    <field name="path">p2p-exchange-deals</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('is_mine', '=', True)]</field>
+    <field name="search_view_id" ref="view_coop_token_sale_deal_search"/>
+    <field name="context">{'coop_section': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Сделок пока нет</p>
+      <p>Здесь — ваши покупки и продажи токенов за рубли: что ждёт
+         оплаты, что оплачено, что не состоялось.</p>
+    </field>
+  </record>
+
+  <record id="action_coop_platform_token_sale" model="ir.actions.act_window">
+    <field name="name">Объявления</field>
+    <field name="res_model">coop.token.sale</field>
+    <field name="path">platform-tokens</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="domain">[('token_kind', '=', 'platform')]</field>
+    <field name="search_view_id" ref="view_coop_token_sale_search"/>
+    <field name="context">{'search_default_open': 1, 'default_token_kind': 'platform', 'coop_section': 1, 'coop_catalog': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Токены платформы пока никто не продаёт</p>
+      <p>Купите токены платформы у другого участника за рубли или выставьте
+         свои: оплата идёт продавцу через платёжный сервис.</p>
+    </field>
+  </record>
+
+  <record id="action_coop_platform_token_sale_mine" model="ir.actions.act_window">
+    <field name="name">Мои объявления</field>
+    <field name="res_model">coop.token.sale</field>
+    <field name="path">platform-tokens-mine</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="domain">[('token_kind', '=', 'platform'), ('is_mine', '=', True)]</field>
+    <field name="search_view_id" ref="view_coop_token_sale_search"/>
+    <field name="context">{'default_token_kind': 'platform', 'coop_section': 1}</field>
+  </record>
+
+  <record id="action_coop_platform_token_deal_mine" model="ir.actions.act_window">
+    <field name="name">Мои сделки</field>
+    <field name="res_model">coop.token.sale.deal</field>
+    <field name="path">platform-tokens-deals</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('token_kind', '=', 'platform'), ('is_mine', '=', True)]</field>
+    <field name="search_view_id" ref="view_coop_token_sale_deal_search"/>
+    <field name="context">{'coop_section': 1}</field>
+  </record>
+
+  <record id="action_coop_payment_service" model="ir.actions.act_window">
+    <field name="name">Платёжный сервис</field>
+    <field name="res_model">coop.payment.service</field>
+    <field name="path">payment-service</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- ═══════════════ Меню (владелец 03.12.2026) ═══════════════
+       Кошелёк → «Токены платформы»; Токеномика → «P2P-обмен» (токены
+       платформы и проектов); Реестр оператора → «Платёжный сервис».
+       Подписи подвкладок короткие: в каталоге они стоят сегментом в
+       панели «Фильтр», кнопка — 59 точек, «Объявления» в неё не влезало. -->
+
+  <!-- У пунктов-родителей своё действие — первой подвкладки: на пункте
+       без действия движок молчит (`menus.selectMenu`), и «Кошелёк →
+       Токены платформы» не открывался (владелец 04.12.2026). -->
+  <menuitem id="menu_coop_platform_tokens" name="Токены платформы"
+            parent="coop_wallet.menu_coop_wallet_root" sequence="12"
+            action="action_coop_platform_token_sale"/>
+  <menuitem id="menu_coop_platform_tokens_sale" name="Все"
+            parent="menu_coop_platform_tokens" action="action_coop_platform_token_sale" sequence="10"/>
+  <menuitem id="menu_coop_platform_tokens_mine" name="Мои"
+            parent="menu_coop_platform_tokens" action="action_coop_platform_token_sale_mine" sequence="20"/>
+  <menuitem id="menu_coop_platform_tokens_deals" name="Сделки"
+            parent="menu_coop_platform_tokens" action="action_coop_platform_token_deal_mine" sequence="30"/>
+
+  <menuitem id="menu_coop_p2p" name="P2P-обмен"
+            parent="coop_tokenomics.menu_coop_tokenomics_root" sequence="17"
+            action="action_coop_p2p_sale"/>
+  <menuitem id="menu_coop_p2p_sale" name="Все"
+            parent="menu_coop_p2p" action="action_coop_p2p_sale" sequence="10"/>
+  <menuitem id="menu_coop_p2p_mine" name="Мои"
+            parent="menu_coop_p2p" action="action_coop_p2p_sale_mine" sequence="20"/>
+  <menuitem id="menu_coop_p2p_deals" name="Сделки"
+            parent="menu_coop_p2p" action="action_coop_p2p_deal_mine" sequence="30"/>
+
+  <menuitem id="menu_coop_payment_service" name="Платёжный сервис"
+            parent="coop_nominal.menu_coop_nominal_root" action="action_coop_payment_service"
+            sequence="90" groups="base.group_system"/>
+
+</odoo>

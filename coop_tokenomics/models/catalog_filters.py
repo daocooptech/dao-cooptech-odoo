@@ -107,3 +107,89 @@ class CoopTokenOrder(models.Model):
              'hint': 'Когда ресурс по токену можно получить.',
              'widget': 'daterange', 'field': 'delivery_date'},
         ]
+
+
+class CoopTokenClaim(models.Model):
+    """Панель фильтров «Моих токенов» (владелец 04.12.2026).
+
+    Вместо строки «пока отбирают порядком и поиском» — отбор по полям
+    выпуска: раздел ресурса, состояние, поставщик, цена, срок поставки;
+    быстрый отбор — «товара ещё нет» и «залог не внесён».
+    """
+    _inherit = 'coop.token.claim'
+
+    def _coop_catalog_filters(self, domain):
+        base, without, counts, select = _helpers(self, domain)
+        got = counts('resource_category_id', without('resource_category_id'))
+        return [
+            {'code': 'category', 'label': 'Раздел',
+             'hint': 'Какой ресурс обеспечивает токен.',
+             'widget': 'select', 'field': 'resource_category_id',
+             'operator': '=', 'placeholder': 'Любой', 'counted': True,
+             'options': [{'value': c.id, 'label': c.display_name, 'count': n}
+                         for c, n in sorted(((c, n) for c, n in got.items() if c),
+                                            key=lambda i: i[0].display_name)]},
+            select('state', 'Состояние', 'state', 'Любое',
+                   'Торгуется — токены выпущены и продаются на бирже.'),
+            {'code': 'issuer', 'label': 'Поставщик',
+             'widget': 'text', 'field': 'issuer_id.name', 'operator': 'ilike',
+             'placeholder': 'Начните вводить название или имя'},
+            {'code': 'price', 'label': 'Цена за единицу, ₽',
+             'widget': 'range', 'field': 'price_per_unit'},
+            {'code': 'delivery', 'label': 'Срок поставки',
+             'hint': 'Когда ресурс по токену можно получить.',
+             'widget': 'daterange', 'field': 'delivery_date'},
+            {'code': 'quick', 'label': 'Быстрый отбор', 'widget': 'quick',
+             'options': [
+                 {'value': 'future', 'label': 'Товара ещё нет',
+                  'domain': [('is_future', '=', True)]},
+                 {'value': 'no_deposit', 'label': 'Залог не внесён',
+                  'domain': [('deposit_paid', '=', False)]},
+             ]},
+        ]
+
+
+class CoopProjectContribution(models.Model):
+    """Панель фильтров «Долей в проектах» (владелец 04.12.2026)."""
+    _inherit = 'coop.project.contribution'
+
+    def _coop_catalog_filters(self, domain):
+        base, without, counts, select = _helpers(self, domain)
+        return [
+            {'code': 'project', 'label': 'Проект',
+             'widget': 'text', 'field': 'project_id.name', 'operator': 'ilike',
+             'placeholder': 'Начните вводить название'},
+            select('kind', 'Вид вклада', 'kind', 'Любой',
+                   'Коэффициент у труда выше, чем у денег.'),
+            select('state', 'Состояние', 'state', 'Любое'),
+            {'code': 'partner', 'label': 'Вкладчик',
+             'widget': 'text', 'field': 'partner_id.name', 'operator': 'ilike',
+             'placeholder': 'Начните вводить имя'},
+            {'code': 'value', 'label': 'Оценка вклада, ₽',
+             'widget': 'range', 'field': 'value'},
+            {'code': 'quick', 'label': 'Быстрый отбор', 'widget': 'quick',
+             'options': [
+                 {'value': 'minted', 'label': 'В сети',
+                  'domain': [('share_minted', '=', True)]},
+             ]},
+        ]
+
+
+class CoopProjectProfit(models.Model):
+    """Панель фильтров «Прибыли проектов» (владелец 04.12.2026)."""
+    _inherit = 'coop.project.profit'
+
+    def _coop_catalog_filters(self, domain):
+        base, without, counts, select = _helpers(self, domain)
+        return [
+            {'code': 'project', 'label': 'Проект',
+             'widget': 'text', 'field': 'project_id.name', 'operator': 'ilike',
+             'placeholder': 'Начните вводить название'},
+            select('project_kind', 'Вид проекта', 'project_kind', 'Любой'),
+            select('state', 'Состояние', 'state', 'Любое',
+                   'Объявлена — расчёт готов, выплаты ещё не зачислены.'),
+            {'code': 'amount', 'label': 'Прибыль, ₽',
+             'widget': 'range', 'field': 'amount'},
+            {'code': 'period', 'label': 'Период по',
+             'widget': 'daterange', 'field': 'period_to'},
+        ]

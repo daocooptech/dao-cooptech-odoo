@@ -125,7 +125,7 @@
               <div class="o_coop_fact_head">
                 <div class="o_coop_listing_title o_coop_fact_title"><field name="resource_id"/></div>
                 <div>
-                  <div class="o_coop_fact_value"><field name="quantity"/></div>
+                  <div class="o_coop_fact_value"><field name="quantity" options="{'hide_trailing_zeros': true}"/></div>
                   <div class="o_coop_fact_unit"><field name="unit_label"/></div>
                 </div>
               </div>
@@ -144,11 +144,11 @@
                 </div>
                 <div class="o_coop_fact_row">
                   <span class="o_coop_fact_key">Цена</span>
-                  <span class="o_coop_fact_val"><field name="price_per_unit"/> за <field name="unit_label"/></span>
+                  <span class="o_coop_fact_val"><field name="price_per_unit" options="{'hide_trailing_zeros': true}"/> за <field name="unit_label"/></span>
                 </div>
                 <div class="o_coop_fact_row">
                   <span class="o_coop_fact_key">Залог</span>
-                  <span class="o_coop_fact_val"><field name="deposit_amount"/></span>
+                  <span class="o_coop_fact_val"><field name="deposit_amount" options="{'hide_trailing_zeros': true}"/></span>
                 </div>
               </div>
               <div class="o_coop_fact_foot">
@@ -510,12 +510,77 @@
     </field>
   </record>
 
+  <!-- Доли карточками каталога, со снимком проекта (владелец 04.12.2026):
+       долю узнают по проекту, как токен на P2P-обмене. -->
+  <record id="view_coop_share_kanban" model="ir.ui.view">
+    <field name="name">coop.project.contribution.share.kanban</field>
+    <field name="model">coop.project.contribution</field>
+    <field name="priority">40</field>
+    <field name="arch" type="xml">
+      <kanban class="o_coop_orders o_coop_shares" quick_create="false" create="false"
+              js_class="coop_catalog_kanban">
+        <field name="project_id"/>
+        <field name="state"/>
+        <field name="currency_id"/>
+        <field name="share_minted"/>
+        <templates>
+          <t t-name="card">
+            <div class="o_coop_listing o_coop_fact">
+              <div class="o_coop_media">
+                <img t-if="record.project_id.raw_value" loading="lazy"
+                     t-attf-src="/web/image/coop.project/#{record.project_id.raw_value}/image_512"
+                     t-att-alt="record.project_id.value"/>
+                <span t-else="" class="o_coop_media_sign"><field name="id" widget="coop_sign" options="{'icon': 'chart-pie'}"/></span>
+              </div>
+              <div class="o_coop_listing_body">
+              <div class="o_coop_fact_head">
+                <div class="o_coop_listing_title o_coop_fact_title"><field name="project_id"/></div>
+                <div>
+                  <div class="o_coop_fact_value"><field name="share_percent" options="{'hide_trailing_zeros': true}"/> %</div>
+                  <div class="o_coop_fact_unit">доля в проекте</div>
+                </div>
+              </div>
+              <div class="o_coop_fact_rows">
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Вкладчик</span>
+                  <span class="o_coop_fact_val"><field name="partner_id"/></span>
+                </div>
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Вклад</span>
+                  <span class="o_coop_fact_val"><field name="kind"/></span>
+                </div>
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Оценка</span>
+                  <span class="o_coop_fact_val"><field name="value" widget="monetary"/></span>
+                </div>
+                <div class="o_coop_fact_row">
+                  <span class="o_coop_fact_key">Долей</span>
+                  <span class="o_coop_fact_val"><field name="share_tokens"/></span>
+                </div>
+              </div>
+              <div class="o_coop_fact_foot">
+                <span t-attf-class="o_coop_fact_state #{record.state.raw_value == 'accepted' ? 'o_coop_ok' : ['declined', 'returned'].indexOf(record.state.raw_value) >= 0 ? 'o_coop_bad' : 'o_coop_wait'}">
+                  <field name="state"/>
+                </span>
+                <span class="o_coop_fact_note" t-if="record.share_minted.raw_value">в сети</span>
+              </div>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
   <record id="action_coop_project_share" model="ir.actions.act_window">
     <field name="name">Доли в проектах</field>
     <field name="res_model">coop.project.contribution</field>
-    <field name="view_mode">list,form</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_coop_share_kanban')}),
+        (0, 0, {'view_mode': 'list', 'view_id': ref('view_coop_share_list')})]"/>
     <field name="search_view_id" ref="view_coop_share_search"/>
-    <field name="context">{'search_default_with_shares': 1, 'coop_section': 1}</field>
+    <field name="context">{'search_default_with_shares': 1, 'coop_section': 1, 'coop_catalog': 1}</field>
     <field name="help" type="html">
       <p class="o_view_nocontent_smiling_face">Долей пока нет</p>
       <p>Доли выпускаются в момент, когда проект принимает вклад: труд,
