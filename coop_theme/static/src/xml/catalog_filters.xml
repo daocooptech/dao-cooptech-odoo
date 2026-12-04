@@ -40,8 +40,10 @@
 
         <t t-foreach="this.state.blocks" t-as="block" t-key="block.code">
 
-          <!-- Быстрые фильтры — чипами, как в макете. -->
-          <div class="o_coop_field" t-if="block.widget === 'quick'">
+          <!-- Быстрые фильтры — чипами, как в макете. Пока скрыты во всех
+               каталогах (владелец 05.12.2026: «быстрый отбор убери пока
+               везде»); блоки в моделях оставлены — вернуть, сняв «false and». -->
+          <div class="o_coop_field" t-if="false and block.widget === 'quick'">
             <label t-out="block.label"/>
             <div class="o_coop_chips">
               <button t-foreach="block.options" t-as="option" t-key="option.value"
@@ -183,13 +185,27 @@
               <span class="o_coop_hint" t-if="block.hint" role="img"
                     t-att-title="block.hint" t-att-aria-label="block.hint">?</span>
             </label>
-            <div class="o_coop_range">
-              <input type="date" class="o_coop_input" aria-label="с"
-                     t-att-value="this.state.values[block.code + '_from'] or ''"
-                     t-on-change="(ev) => this.onChange(block.code + '_from', ev.target.value)"/>
-              <input type="date" class="o_coop_input" aria-label="по"
-                     t-att-value="this.state.values[block.code + '_to'] or ''"
-                     t-on-change="(ev) => this.onChange(block.code + '_to', ev.target.value)"/>
+            <!-- Одной строкой, как «от — до» у цены: два поля цифрами и
+                 справа один календарь (владелец 04.12.2026). Свой значок у
+                 каждого поля спрятан в стилях; кнопка открывает календарь
+                 «от», а когда «от» уже выбрано — «до». -->
+            <div class="o_coop_range o_coop_daterange">
+              <span class="o_coop_date" data-ph="от"
+                    t-att-class="{ o_coop_date_empty: !this.state.values[block.code + '_from'] }">
+                <input type="date" class="o_coop_input" aria-label="от"
+                       t-att-value="this.state.values[block.code + '_from'] or ''"
+                       t-on-change="(ev) => this.onChange(block.code + '_from', ev.target.value)"/>
+              </span>
+              <span class="o_coop_date" data-ph="до"
+                    t-att-class="{ o_coop_date_empty: !this.state.values[block.code + '_to'] }">
+                <input type="date" class="o_coop_input" aria-label="до"
+                       t-att-value="this.state.values[block.code + '_to'] or ''"
+                       t-on-change="(ev) => this.onChange(block.code + '_to', ev.target.value)"/>
+              </span>
+              <button type="button" class="o_coop_daterange_btn" title="Календарь"
+                      aria-label="Календарь" t-on-click="(ev) => this.openDatePicker(ev)">
+                <CoopIcon name="'calendar'" size="15"/>
+              </button>
             </div>
           </div>
 
@@ -213,7 +229,7 @@
         <!-- Порядок — последним, перед «Сбросить» (владелец 27.09.2026:
              «сортировка во всех фильтрах последним пунктом перед кнопкой
              сбросить»): сначала отбирают, потом упорядочивают. -->
-        <div class="o_coop_field">
+        <div class="o_coop_field o_coop_sort_field">
           <label for="coop_sort">Сортировка</label>
           <select id="coop_sort" class="o_coop_input" t-on-change="this.onSortChange">
             <option t-foreach="this.sortOptions" t-as="option" t-key="option[0]"
@@ -224,14 +240,14 @@
           </select>
         </div>
 
-        <button type="button" class="o_coop_btn o_coop_btn_light"
+        <button type="button" class="o_coop_btn o_coop_btn_light o_coop_btn_reset"
                 t-on-click="() => this.reset()">Сбросить</button>
 
         <!-- Единственная тёмная кнопка: ею фильтр и применяется.
              Раньше условия применялись сами на каждое изменение поля —
              на рубрике с десятком характеристик это был десяток
              запросов на щелчок, и каталог заметно вставал. -->
-        <button type="button" class="o_coop_btn o_coop_btn_dark"
+        <button type="button" class="o_coop_btn o_coop_btn_dark o_coop_btn_show"
                 t-att-class="{ 'o_coop_btn_dirty': this.state.dirty }"
                 t-on-click="() => this.showResults()">
           Показать результаты
@@ -243,13 +259,13 @@
           </t>
         </button>
 
-        <button type="button" class="o_coop_btn o_coop_btn_light"
+        <button type="button" class="o_coop_btn o_coop_btn_light o_coop_btn_save"
                 t-on-click="() => this.saveSearch()">
           <CoopIcon name="'bell'" size="14"/>
           Сохранить поиск
         </button>
 
-        <button type="button" class="o_coop_btn o_coop_btn_light"
+        <button type="button" class="o_coop_btn o_coop_btn_light o_coop_btn_saved"
                 t-on-click="() => this.toggleSaved()">
           Сохранённые поиски
           <t t-if="this.state.saved.length"> · <t t-out="this.state.saved.length"/></t>

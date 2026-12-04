@@ -122,7 +122,9 @@ export class CoopFilters extends Component {
             return;
         }
         this.state.values = packed.v || {};
-        this.state.quick = Array.isArray(packed.q) ? packed.q : [];
+        // Быстрый отбор скрыт (05.12.2026): старая ссылка с ним не должна
+        // молча сужать выдачу условием, которого на экране не видно.
+        this.state.quick = [];
         this.state.order = packed.o || null;
         await this.load();
         await this.apply(false);
@@ -320,6 +322,19 @@ export class CoopFilters extends Component {
         // Счётчики считаются по остальным условиям, значит после
         // применения они другие.
         await this.load();
+    }
+
+    // Один календарь на пару «с — по»: пустое «с» — открываем его,
+    // иначе «по». showPicker — средство самого браузера; где его нет,
+    // просто ставим курсор в поле.
+    openDatePicker(ev) {
+        const inputs = ev.currentTarget.parentElement.querySelectorAll('input[type="date"]');
+        const target = inputs[0].value ? inputs[1] : inputs[0];
+        try {
+            target.showPicker();
+        } catch {
+            target.focus();
+        }
     }
 
     async onChange(code, value) {

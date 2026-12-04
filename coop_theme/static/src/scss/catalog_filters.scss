@@ -16,6 +16,10 @@
   // Лента отбивает карточки внутренним полем в 12 точек, и без этой
   // строки панель начиналась выше фотографий на те же 12.
   margin-top: 12px;
+  // Правый край — по краю строки поиска над ней (16 от края области), а
+  // не вплотную к краю: выступала на 16 (владелец 05.12.2026, ПК:
+  // «строка поиска по ширине как остальные блоки снизу»).
+  margin-right: 16px;
 }
 
 // Там, где над лентой стоят полки, до первой фотографии дальше: отступ
@@ -92,13 +96,72 @@
   gap: 8px;
 }
 
-// Только даты: «от — до» у цены узкие и рядом помещаются.
-.o_coop_range:has(> input[type="date"]) {
-  flex-wrap: wrap;
+// Даты — одной строкой, как цена: «с», «по» и справа один календарь
+// (владелец 04.12.2026). У полей свой значок календаря спрятан, отступы
+// ужаты и кегль 11.5, чтобы «00.00.0000» (69 точек при 12.5) целиком
+// входило в панель шириной 190: 2 × 78 + 2 × 4 + 26.
+.o_coop_daterange {
+  --coop-date-pad: 4px;
+  --coop-date-fs: 11.5px;
+  gap: 4px;
+  align-items: stretch;
 
-  > input[type="date"] {
-    flex: 1 1 120px;
+  input[type="date"] {
+    width: 100%;
     min-width: 0;
+    padding-left: var(--coop-date-pad);
+    padding-right: 3px;
+    font-size: var(--coop-date-fs);
+    font-variant-numeric: tabular-nums;
+
+    &::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
+}
+
+// Пустое поле даты подписано «от» / «до», как цена (владелец 05.12.2026),
+// а не «дд.мм.гггг». У поля даты своей подсказки нет, поэтому подпись —
+// у обёртки, а маска браузера прячется, пока поле пустое и не в фокусе;
+// в фокусе маска видна, и дату можно набрать цифрами.
+.o_coop_date {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+
+  &.o_coop_date_empty:not(:focus-within) {
+    > input::-webkit-datetime-edit {
+      opacity: 0;
+    }
+
+    &::before {
+      content: attr(data-ph);
+      position: absolute;
+      left: calc(var(--coop-date-pad) + 1px);
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: var(--coop-date-fs);
+      color: var(--coop-slate-light, #8f8f88);
+      pointer-events: none;
+    }
+  }
+}
+
+.o_coop_daterange_btn {
+  flex: 0 0 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--coop-line, #e6e6e1);
+  border-radius: 8px;
+  background: var(--coop-white, #fff);
+  color: var(--coop-ink, #14171a);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--coop-surface, #f4f4f0);
   }
 }
 
@@ -381,6 +444,10 @@
   .o_coop_input {
     font-size: 16px;
   }
+
+  .o_coop_daterange {
+    --coop-date-fs: 16px;
+  }
 }
 
 // ── Множественный выбор ──────────────────────────────────────────────
@@ -438,11 +505,14 @@
 // Условия — сеткой колонок, кнопки своим рядом. До 900 точек окна
 // панель — нижняя шторка по кнопке, эти правила её не трогают.
 @mixin coop-filters-top {
+  // Края панели — по краям строки поиска и карточек (16 от края области),
+  // а не во всю область: выступала на 16 с обеих сторон (владелец
+  // 05.12.2026, вид на планшете: «по ширине как и остальные поля»).
   > .o_coop_filters {
-    flex: 0 0 100%;
-    width: 100%;
+    flex: 0 0 auto;
+    width: calc(100% - 32px);
     order: -1;
-    margin-top: 0;
+    margin: 0 16px;
   }
 
   // Сетка колонок, а не ряд с переносом: у ряда поля разной ширины и
@@ -466,9 +536,60 @@
       margin: 0;
     }
 
-    // Кнопки — своим рядом с первой колонки, все четыре вместе.
-    > .o_coop_field + .o_coop_btn {
+    // Хвост панели по образцу владельца (05.12.2026): «Сортировка» с
+    // первой колонки и «Сохранить поиск» в последней — одним рядом;
+    // ниже «Показать результаты», «Сбросить», «Сохранённые поиски».
+    // Порядок задан здесь, а не в разметке: в узкой боковой панели он
+    // прежний.
+    > .o_coop_sort_field {
+      order: 1;
       grid-column-start: 1;
+    }
+
+    > .o_coop_btn_save {
+      order: 2;
+      grid-column-end: -1;
+    }
+
+    > .o_coop_btn_show {
+      order: 3;
+      grid-column-start: 1;
+    }
+
+    > .o_coop_btn_reset {
+      order: 4;
+    }
+
+    > .o_coop_btn_saved {
+      order: 5;
+    }
+
+    > .o_coop_saved {
+      order: 6;
+    }
+
+    // Срок «с — по» — на две колонки, у каждого поля свой календарь,
+    // как в образце; кнопка общего календаря нужна только узкой панели.
+    > .o_coop_field:has(> .o_coop_daterange) {
+      grid-column: span 2;
+    }
+
+    .o_coop_daterange {
+      --coop-date-pad: 10px;
+      --coop-date-fs: 12.5px;
+      gap: 14px;
+
+      input[type="date"] {
+        padding-right: 10px;
+
+        &::-webkit-calendar-picker-indicator {
+          display: block;
+        }
+      }
+    }
+
+    .o_coop_daterange_btn {
+      display: none;
     }
   }
 
@@ -477,9 +598,14 @@
     max-height: 112px;
   }
 
+  // Кнопки — той же высоты, что поля (34.75): «Сохранить поиск» стоит
+  // в одном ряду с «Сортировкой», и разница в полторы точки видна.
   .o_coop_filters .o_coop_btn {
     width: 100%;
     margin: 0;
+    padding-top: 7px;
+    padding-bottom: 7px;
+    line-height: 1.5;
   }
 }
 
