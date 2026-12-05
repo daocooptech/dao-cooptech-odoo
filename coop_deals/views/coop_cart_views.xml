@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!--
+    Корзина ресурсов (решение 527). Экран — обычный список платформы,
+    сгруппированный по владельцу: оформление заводит по сделке на каждого,
+    и группа здесь — ровно будущая сделка с её суммой.
+  -->
+  <record id="view_coop_cart_line_list" model="ir.ui.view">
+    <field name="name">coop.cart.line.list</field>
+    <field name="model">coop.cart.line</field>
+    <field name="arch" type="xml">
+      <list string="Корзина" class="coop-cart_list" editable="bottom" create="0" open_form_view="0" expand="1"
+            default_group_by="owner_id"
+            decoration-muted="not available">
+        <header>
+          <button name="action_checkout" type="object" string="Оформить заказ"
+                  class="btn-primary" display="always"/>
+        </header>
+        <field name="available" column_invisible="True"/>
+        <field name="currency_id" column_invisible="True"/>
+        <field name="image" widget="image" options="{'size': [40, 40]}"
+               readonly="1" string=" " width="52px"/>
+        <field name="resource_name" readonly="1"/>
+        <field name="owner_id" readonly="1" optional="show"/>
+        <field name="city" readonly="1" optional="hide"/>
+        <field name="quantity" width="96px"/>
+        <field name="uom_name" readonly="1" string="Ед." width="64px"/>
+        <field name="price_display" readonly="1" string="Цена"/>
+        <field name="subtotal" readonly="1" sum="Итого"/>
+        <button name="action_open_resource" type="object" icon="fa-external-link"
+                title="Открыть объявление"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- На телефоне — карточками (`mobile_view_mode` движка — kanban):
+       таблица из девяти колонок в 375 px только крутилась бы вбок.
+       Без групп: колонки групп на телефоне листаются вбок — порядок
+       строк и так по владельцу, и он подписан на карточке. -->
+  <record id="view_coop_cart_line_kanban" model="ir.ui.view">
+    <field name="name">coop.cart.line.kanban</field>
+    <field name="model">coop.cart.line</field>
+    <field name="arch" type="xml">
+      <kanban class="coop-cart_cards" create="0" group_create="0" quick_create="0">
+        <header>
+          <button name="action_checkout" type="object" string="Оформить заказ"
+                  class="btn-primary" display="always"/>
+        </header>
+        <field name="available"/>
+        <field name="currency_id"/>
+        <templates>
+          <t t-name="card" class="flex-row gap-2">
+            <aside>
+              <field name="image" widget="image" options="{'size': [56, 56]}"/>
+            </aside>
+            <main class="flex-grow-1 min-w-0" t-att-class="record.available.raw_value ? '' : 'text-muted'">
+              <field name="resource_name" class="fw-bold d-block text-wrap"/>
+              <field name="owner_id" class="small d-block"/>
+              <div class="d-flex justify-content-between align-items-baseline gap-2 mt-1">
+                <span class="small">
+                  <field name="quantity"/> <field name="uom_name"/> × <field name="price_display"/>
+                </span>
+                <field name="subtotal" class="fw-bold text-nowrap"/>
+              </div>
+              <span class="badge text-bg-light mt-1" t-if="!record.available.raw_value">снято с публикации</span>
+            </main>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <record id="view_coop_cart_line_search" model="ir.ui.view">
+    <field name="name">coop.cart.line.search</field>
+    <field name="model">coop.cart.line</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="resource_id"/>
+        <field name="owner_id"/>
+        <filter name="ready" string="Можно оформить" domain="[('available', '=', True)]"/>
+        <filter name="gone" string="Сняты с публикации" domain="[('available', '=', False)]"/>
+        <group>
+          <filter name="by_owner" string="Владелец" context="{'group_by': 'owner_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_coop_cart" model="ir.actions.act_window">
+    <field name="name">Корзина</field>
+    <field name="res_model">coop.cart.line</field>
+    <field name="view_mode">list,kanban</field>
+    <!-- Группировка по владельцу — разметкой списка (`default_group_by`),
+         не здесь: настройка действия группирует и карточки на телефоне,
+         а их колонки листаются вбок. Пустой контекст — явно: убранное из
+         разметки поле при обновлении сохраняет прежнее значение. -->
+    <field name="context">{}</field>
+    <field name="search_view_id" ref="view_coop_cart_line_search"/>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Корзина пуста</p>
+      <p>
+        Кладите в неё объявления о продаже — кнопкой «Добавить в корзину».
+        Оформление заведёт по сделке на каждого владельца, оплата —
+        обязательством: деньги уходят, когда владелец отметит получение.
+      </p>
+    </field>
+  </record>
+
+  <!-- Кнопка на странице объявления — в столбце действий рядом с
+       «Написать», как в макете (`resource.html`: «Купить в один клик»,
+       «Добавить в корзину», «Написать владельцу»). -->
+  <record id="view_coop_resource_form_cart" model="ir.ui.view">
+    <field name="name">coop.resource.form.cart</field>
+    <field name="model">coop.resource</field>
+    <field name="inherit_id" ref="coop_resources.view_coop_resource_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[hasclass('coop-owner_acts')]" position="before">
+        <div class="coop-cart_acts" invisible="not can_add_to_cart and not coop_cart_count">
+          <field name="can_add_to_cart" invisible="1"/>
+          <field name="coop_in_cart" invisible="1"/>
+          <button name="action_add_to_cart" type="object" class="btn-secondary"
+                  string="Добавить в корзину"
+                  invisible="not can_add_to_cart or coop_in_cart"/>
+          <span class="coop-cart_in text-muted" invisible="not coop_in_cart">Уже в корзине</span>
+          <button name="action_open_cart" type="object" class="btn-link"
+                  invisible="not coop_cart_count">
+            <span>Корзина · <field name="coop_cart_count" readonly="1" nolabel="1"/></span>
+          </button>
+        </div>
+      </xpath>
+    </field>
+  </record>
+</odoo>

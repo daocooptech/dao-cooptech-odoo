@@ -179,3 +179,23 @@
     color: var(--coop-slate, #4a4a44);
   }
 }
+
+// Корзина (решение 527) — над «Написать» в карточке владельца, тем же
+// столбцом кнопок во всю ширину (`.coop-owner_acts`).
+.coop-cart_acts {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 6px;
+
+  .btn { width: 100%; justify-content: center; }
+  .coop-cart_in { font-size: 12.5px; text-align: center; }
+}
+
+// Экран корзины: название и цена строкой «3 600 ₽/банка 3 л» длинные —
+// переносятся, а не режутся (у движка ячейки списка `nowrap`).
+.coop-cart_list .o_list_table td.o_data_cell {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}

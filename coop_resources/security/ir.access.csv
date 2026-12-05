@@ -4,10 +4,15 @@ access_resource_category_admin,Категории ресурсов — веде�
 access_resource_method_user,Способы передачи — чтение,coop.resource.method,base.group_user,r,
 access_resource_method_admin,Способы передачи — ведение,coop.resource.method,coop_base.group_coop_platform,crud,
 rule_resource_read,Участник видит опубликованные объявления и свои,coop.resource,base.group_user,r,"
-        ['|', ('state', '=', 'published'),
-         ('owner_id', 'in', user.coop_actor_partner_ids.ids)]
+        ['|', '|', ('state', '=', 'published'),
+         ('owner_id', 'in', user.coop_actor_partner_ids.ids),
+         ('share_ids.partner_id', 'in', user.coop_actor_partner_ids.ids)]
       "
-rule_resource_own,Править можно только своё объявление,coop.resource,base.group_user,cud,"[('owner_id', 'in', user.coop_publisher_partner_ids.ids)]"
+rule_resource_own,Своё объявление и совладельца с полномочием,coop.resource,base.group_user,cud,"
+        ['|', ('owner_id', 'in', user.coop_publisher_partner_ids.ids),
+         ('share_ids', 'any', [('partner_id', 'in', user.coop_publisher_partner_ids.ids),
+                               ('can_manage', '=', True)])]
+      "
 rule_resource_system,Администратор узла ведёт все объявления,coop.resource,base.group_system,crud,
 rule_promotion_own,Своё продвижение,coop.promotion,base.group_user,r,"[('partner_id', '=', user.partner_id.id)]"
 rule_promotion_system,Администратор узла видит всё продвижение,coop.promotion,base.group_system,r,
@@ -17,7 +22,11 @@ access_promotion_slot_user,Места в выдаче — чтение,coop.prom
 access_promotion_slot_admin,Места в выдаче — ведение,coop.promotion.slot,coop_base.group_coop_platform,crud,
 access_coop_resource_respond,Окно отклика — участник,coop.resource.respond,base.group_user,crud,
 rule_resource_term_read,Условия объявления читают участники,coop.resource.term,base.group_user,r,
-rule_resource_term_own,Условия правит хозяин объявления,coop.resource.term,base.group_user,cud,"[('resource_id.owner_id', 'in', user.coop_publisher_partner_ids.ids)]"
+rule_resource_term_own,Условия правит хозяин объявления и совладелец с полномочием,coop.resource.term,base.group_user,cud,"
+        ['|', ('resource_id.owner_id', 'in', user.coop_publisher_partner_ids.ids),
+         ('resource_id.share_ids', 'any', [('partner_id', 'in', user.coop_publisher_partner_ids.ids),
+                                           ('can_manage', '=', True)])]
+      "
 rule_resource_term_system,Условия объявлений — администратор узла,coop.resource.term,base.group_system,crud,
 access_resource_word_user,Слова состава — чтение и добавление,coop.resource.word,base.group_user,cr,
 access_resource_word_admin,Слова состава — ведение,coop.resource.word,coop_base.group_coop_platform,crud,
@@ -28,3 +37,6 @@ rule_resource_image_own_read,Снимки своих объявлений — ч
 rule_resource_image_own,Снимки своего объявления — правка,coop.resource.image,base.group_user,cud,"[('resource_id.owner_id', 'in', user.coop_publisher_partner_ids.ids)]"
 rule_resource_image_system,Снимки объявлений — администратор,coop.resource.image,base.group_system,crud,
 access_resource_view_system,Просмотры объявлений — администратор,coop.resource.view,base.group_system,crud,
+rule_resource_share_read,Совладельцы ресурса — чтение,coop.resource.share,base.group_user,r,
+rule_resource_share_own,Совладельцев и доли ведёт разместивший объявление,coop.resource.share,base.group_user,cud,"[('resource_id.owner_id', 'in', user.coop_publisher_partner_ids.ids)]"
+rule_resource_share_system,Совладельцы ресурса — администратор,coop.resource.share,base.group_system,crud,

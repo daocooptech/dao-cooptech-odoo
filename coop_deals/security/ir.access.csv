@@ -25,3 +25,12 @@ access_coop_contribute_kind_user,Что передаёт нечлен — чте
 access_coop_contribute_way_user,Договор нечлена — чтение,coop.contribute.way,base.group_user,r,
 access_coop_contribute_pay_user,Чем платят нечлену — чтение,coop.contribute.pay,base.group_user,r,
 access_coop_deal_registry_user,Реестр сделок — чтение всем,coop.deal.registry,base.group_user,r,
+rule_deal_co_owners,Сделки по совместному ресурсу — совладельцам,coop.deal,base.group_user,r,"[('share_ids.partner_id', 'in', user.coop_actor_partner_ids.ids)]"
+rule_deal_share_read,Выручка по долям — сторонам и совладельцам,coop.deal.share,base.group_user,r,"
+        ['|', '|', ('partner_id', 'in', user.coop_actor_partner_ids.ids),
+         ('deal_id.party_a_id', 'in', user.coop_actor_partner_ids.ids),
+         ('deal_id.party_b_id', 'in', user.coop_actor_partner_ids.ids)]
+      "
+rule_deal_share_admin,Выручка по долям — администратор,coop.deal.share,base.group_system,crud,
+rule_cart_own,Своя корзина,coop.cart.line,base.group_user,crud,"[('partner_id', 'in', user.coop_actor_partner_ids.ids)]"
+rule_cart_admin,Корзины — администратор,coop.cart.line,base.group_system,crud,

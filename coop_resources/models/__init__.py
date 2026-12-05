@@ -9,3 +9,4 @@ from . import coop_resource_word
 from . import coop_resource_uom
 from . import coop_resource_image
 from . import coop_resource_view
+from . import coop_resource_share

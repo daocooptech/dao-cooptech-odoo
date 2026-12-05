@@ -331,6 +331,25 @@
                 <field name="amount_due"/>
               </group>
             </page>
+            <!-- Решение 529: выручка по совместному ресурсу — по долям,
+                 снимком на момент сделки. -->
+            <page string="Выручка по долям" name="shares" invisible="not co_owned">
+              <field name="co_owned" invisible="1"/>
+              <field name="share_ids" readonly="1">
+                <list>
+                  <field name="partner_id"/>
+                  <field name="share_pct"/>
+                  <field name="amount" sum="Всего"/>
+                  <field name="amount_paid" sum="Получено"/>
+                  <field name="currency_id" column_invisible="True"/>
+                </list>
+              </field>
+              <div class="alert alert-info" role="status">
+                Ресурс в совместной собственности. Доли сняты в день
+                заведения сделки: если совладельцы потом их поменяют, эта
+                сделка делится по прежним.
+              </div>
+            </page>
             <page string="Акт приёма-передачи" name="act">
               <group>
                 <group>

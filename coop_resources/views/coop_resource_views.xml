@@ -436,6 +436,29 @@
                          readonly="1" invisible="not owner_has_phone"/>
                 </div>
               </div>
+              <!-- Совладельцы с долями (решение 529): цену и условия ставит
+                   совладелец с полномочием, выручка сделки делится по
+                   долям. Пустой список — весь ресурс у владельца; тогда блок
+                   видит только он, с подсказкой, как сделать ресурс общим. -->
+              <section class="coop-show_block coop-co_owners" name="co_owners"
+                       invisible="not co_owned and not coop_can_edit_shares">
+                <h2>Совладельцы</h2>
+                <p class="coop-co_owners_hint text-muted" invisible="share_ids">
+                  Ресурс целиком ваш. Если он общий — добавьте совладельцев
+                  с долями: выручка по сделкам разделится по ним.
+                </p>
+                <field name="share_ids" nolabel="1" readonly="not coop_can_edit_shares"
+                       invisible="not share_ids and not coop_can_edit_shares">
+                  <list editable="bottom">
+                    <field name="partner_id" options="{'no_create': True}"/>
+                    <field name="share_pct" string="%" sum="Всего" width="56px"/>
+                    <field name="can_manage" string="Цена" widget="boolean_toggle" width="52px"/>
+                  </list>
+                </field>
+                <p class="coop-co_owners_hint text-muted" invisible="not co_owned">
+                  Доли в сумме — 100 %. «Цена» — может менять цену и условия.
+                </p>
+              </section>
               <section class="coop-show_block" name="pickup" invisible="not city and not pickup_point and not coop_can_edit">
                 <h2>Где забрать</h2>
                 <group class="coop-show_kv">
