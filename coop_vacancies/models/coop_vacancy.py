@@ -2,6 +2,7 @@
 import logging
 
 from odoo import _, api, fields, models
+from .discrimination import coop_discrimination_hits
 from odoo.exceptions import UserError
 
 from odoo.addons.coop_base.models.res_partner import PRODUCTION_KINDS
@@ -567,8 +568,32 @@ class CoopVacancy(models.Model):
                     'вакансию не найдут.') % DRAFT_NAME)
             record.partner_id.coop_require_level(
                 'identity', _('разместить вакансию'))
+            record._coop_check_discrimination()
             record.state = 'published'
         return True
+
+    def _coop_check_discrimination(self):
+        """Признаки дискриминации — ч. 3 ст. 53 565-ФЗ (решение 512 п. 5).
+
+        Площадка такую вакансию не публикует, но текст не переписывает:
+        называет найденные формулировки, исправляет автор."""
+        for record in self:
+            hits = coop_discrimination_hits(record.name, record.description)
+            if hits:
+                lines = '\n'.join('• %s: «%s»' % (sign, phrase) for sign, phrase in hits)
+                raise UserError(_(
+                    'Вакансию с такими требованиями опубликовать нельзя: закон '
+                    'запрещает ограничивать кандидатов по признакам, не связанным '
+                    'с деловыми качествами (ч. 3 ст. 53 закона № 565-ФЗ «О занятости '
+                    'населения»).\n\n%(lines)s\n\nУберите эти требования из текста. '
+                    'Если ограничение прямо установлено федеральным законом, '
+                    'напишите об этом в поддержку.', lines=lines))
+
+    @api.constrains('name', 'description')
+    def _coop_constrain_discrimination(self):
+        # Опубликованную вакансию правят тем же правилом: иначе проверку
+        # обходили бы правкой после публикации.
+        self.filtered(lambda r: r.state == 'published')._coop_check_discrimination()
 
     @api.model
     def action_new_vacancy(self):
