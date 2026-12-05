@@ -73,6 +73,33 @@
       </xpath>
       <xpath expr="//field[@name='coop_payout_currency_id']/ancestor::div[hasclass('o_coop_band')][1]" position="after">
         <field name="coop_is_cooperative" invisible="1"/>
+        <!-- Решение 542: правило распределения по уставу числами, текст
+             пункта устава — рядом; год берёт доли отсюда. -->
+        <div class="o_coop_band" invisible="not coop_is_cooperative">
+          <div class="o_coop_band_head">
+            <span>Распределение по уставу</span>
+          </div>
+          <div class="o_coop_band_body">
+            <div class="text-muted mb-2">
+              По чему делится между членами прибыль, которую решило
+              распределить собрание. Платформа сама раскладывает сумму года
+              по членам: по часам труда, обороту с кооперативом и паям на
+              конец года.
+            </div>
+            <group>
+              <group>
+                <field name="coop_rule_pct_labor"/>
+                <field name="coop_rule_pct_turnover"/>
+                <field name="coop_rule_pct_share"/>
+                <field name="coop_rule_summary" string="Итого"/>
+              </group>
+              <group>
+                <field name="coop_rule_charter" nolabel="1" colspan="2"
+                       placeholder="Текст пункта устава о распределении прибыли между членами"/>
+              </group>
+            </group>
+          </div>
+        </div>
         <div class="o_coop_band" invisible="not coop_is_cooperative">
           <div class="o_coop_band_head">
             <span>Налоговый агент</span>

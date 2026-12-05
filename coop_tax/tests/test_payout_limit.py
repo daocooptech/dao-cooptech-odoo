@@ -119,3 +119,19 @@ class TestPayoutLimit(CoopCase):
             mine.turnover = 1
         with self.assertRaises(UserError):
             limit.distribute_total = 50_000
+
+    def test_pravilo_ustava(self):
+        """Решение 542: год берёт доли из правила устава, отступление видно."""
+        with self.assertRaises(ValidationError):
+            self.coop.write({'coop_rule_pct_labor': 60, 'coop_rule_pct_share': 30})  # 90 %
+        self.coop.write({'coop_rule_pct_labor': 60, 'coop_rule_pct_turnover': 10,
+                         'coop_rule_pct_share': 30})
+        self.assertEqual(self.coop.coop_rule_summary,
+                         'по труду 60 % · по обороту 10 % · по паям 30 %')
+        limit = self._limit('net_profit')
+        self.assertEqual((limit.pct_labor, limit.pct_turnover, limit.pct_share), (60, 10, 30))
+        self.assertFalse(limit.coop_rule_differs)
+        limit.write({'pct_turnover': 0, 'pct_share': 40})
+        self.assertTrue(limit.coop_rule_differs)
+        limit.action_apply_rule()
+        self.assertFalse(limit.coop_rule_differs)

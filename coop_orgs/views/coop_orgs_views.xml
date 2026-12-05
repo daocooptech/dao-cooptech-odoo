@@ -232,7 +232,6 @@
                чьего имени действуют, и управляющий, переключившись на
                организацию, выставляет их в «Приватности». Себе — то есть
                тому, кто правит карточку, — видно всё. -->
-          <field name="coop_show_trust" invisible="1"/>
           <field name="coop_show_contacts" invisible="1"/>
           <field name="coop_show_phone" invisible="1"/>
           <field name="coop_show_email" invisible="1"/>
@@ -330,7 +329,7 @@
               </div>
 
               <div class="o_coop_stats">
-                <div invisible="not coop_can_edit_card and not coop_show_trust">Уровень доверия:
+                <div>Уровень доверия:
                   <b><field name="coop_trust" nolabel="1" readonly="1"/>%</b>
                 </div>
                 <!-- Где я в этой организации. Без строки человек,

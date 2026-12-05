@@ -17,7 +17,7 @@
 """,
     'author': 'ДАО КООПТЕХ',
     'category': 'Cooperative',
-    'version': '20.0.1.6.1',
+    'version': '20.0.1.7.0',
     'license': 'LGPL-3',
     'depends': ['coop_base', 'coop_wallet', 'coop_settings', 'coop_bounty', 'coop_deals'],
     'data': [

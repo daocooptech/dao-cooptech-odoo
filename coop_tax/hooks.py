@@ -36,6 +36,7 @@ def post_init_hook(env):
     demo_payout_limits(env)
     demo_payout_divisor(env)
     demo_payout_members(env)
+    demo_charter_rules(env)
     demo_labor_payouts(env)
 
 
@@ -86,6 +87,65 @@ def demo_payout_divisor(env):
             'base_labor_hours': round(members * rng.uniform(320, 1900)) if labor else 0,
             'base_turnover': round(members * rng.uniform(40000, 900000), -2)
             if turnover else 0,
+        })
+
+
+# Пункт устава о распределении — разными словами, как у живых
+# кооперативов: кто-то пишет «пропорционально», кто-то «в соотношении»,
+# у кого-то пункт в разделе о фондах.
+CHARTER_TEMPLATES = (
+    '<p>{n}. Прибыль, подлежащая распределению между членами по решению '
+    'общего собрания, распределяется: {parts}.</p>',
+    '<p>{n}. Часть дохода, направляемая общим собранием на кооперативные '
+    'выплаты, делится между членами {parts}. Выплаты производятся после '
+    'утверждения годовой отчётности.</p>',
+    '<p>{n}. Распределяемая прибыль кооператива начисляется на паевые '
+    'счета членов: {parts}. Начисление производится не позднее трёх '
+    'месяцев после окончания года.</p>',
+    '<p>{n}. По итогам финансового года прибыль, оставшаяся после '
+    'отчислений в неделимый и резервный фонды, распределяется {parts}.</p>',
+)
+CHARTER_PARTS = {
+    'pct_labor': '{p} % — пропорционально личному трудовому участию',
+    'pct_turnover': '{p} % — пропорционально участию в хозяйственной '
+                    'деятельности кооператива (оборот с кооперативом)',
+    'pct_share': '{p} % — пропорционально паевым взносам',
+}
+
+
+def demo_charter_rules(env):
+    """Правило распределения по уставу у кооперативов (решение 542).
+
+    Доли — те, по которым кооператив делил последний внесённый год, а у
+    кого лет нет — типичные для вида. Каждый двенадцатый правило ещё не
+    перенёс в настройки: пустое состояние тоже должно быть видно.
+    Повторный прогон заданных правил не трогает.
+    """
+    Partner = env['res.partner'].sudo()
+    Limit = env['coop.tax.payout.limit'].sudo()
+    coops = Partner.search([('coop_is_cooperative', '=', True)], order='id')
+    for index, coop in enumerate(coops):
+        if coop.coop_rule_set or index % 12 == 5:
+            continue
+        rng = random.Random('charter-%s' % coop.id)
+        last = Limit.search([('cooperative_id', '=', coop.id), ('distribute_total', '>', 0)],
+                            order='year desc', limit=1)
+        if last:
+            rule = {'pct_labor': last.pct_labor, 'pct_turnover': last.pct_turnover,
+                    'pct_share': last.pct_share}
+        else:
+            labor, turnover, share = rng.choice(DIVISOR_SPLITS.get(
+                coop.coop_cooperative_kind, [(30, 40, 30), (0, 60, 40)]))
+            rule = {'pct_labor': labor, 'pct_turnover': turnover, 'pct_share': share}
+        parts = [CHARTER_PARTS[f].format(p=('%g' % v).replace('.', ','))
+                 for f, v in rule.items() if v]
+        number = '%s.%s' % (rng.choice((6, 7, 8, 9, 11, 12)), rng.randint(2, 9))
+        text = rng.choice(CHARTER_TEMPLATES).format(n=number, parts='; '.join(parts))
+        coop.write({
+            'coop_rule_pct_labor': rule['pct_labor'],
+            'coop_rule_pct_turnover': rule['pct_turnover'],
+            'coop_rule_pct_share': rule['pct_share'],
+            'coop_rule_charter': text,
         })
 
 

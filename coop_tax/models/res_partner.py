@@ -58,6 +58,72 @@ class ResPartner(models.Model):
              'если кооператив в реестре МСП и основной вид деятельности — '
              'из перечня.')
 
+    # Решение 542 (владелец 26.10.2026: «Настраиваемое правило»). Устав
+    # говорит, по чему делится прибыль между членами — по труду, по
+    # обороту с кооперативом, по паям или смесью; кооператив переносит
+    # это сюда числами, а платформа сама раскладывает сумму года по
+    # членам (решение 703). Текст пункта устава — рядом, чтобы член видел
+    # не только числа, но и то, откуда они.
+    coop_rule_pct_labor = fields.Float(
+        string='По труду, %', digits=(5, 2),
+        help='Доля суммы к распределению пропорционально часам личного '
+             'трудового участия.')
+    coop_rule_pct_turnover = fields.Float(
+        string='По обороту, %', digits=(5, 2),
+        help='Пропорционально покупкам, услугам и поставкам члена через '
+             'кооператив за год.')
+    coop_rule_pct_share = fields.Float(
+        string='По паям, %', digits=(5, 2),
+        help='Пропорционально паевым взносам на конец года. У '
+             'производственного кооператива — не больше 50 % (ст. 12 '
+             'закона 41-ФЗ).')
+    coop_rule_charter = fields.Html(
+        string='Пункт устава о распределении', sanitize=True,
+        help='Текст пункта устава, из которого взяты доли.')
+    coop_rule_set = fields.Boolean(
+        string='Правило задано', compute='_compute_coop_rule')
+    coop_rule_summary = fields.Char(
+        string='Правило', compute='_compute_coop_rule')
+
+    @api.depends('coop_rule_pct_labor', 'coop_rule_pct_turnover', 'coop_rule_pct_share')
+    def _compute_coop_rule(self):
+        for partner in self:
+            parts = [(label, pct) for label, pct in (
+                ('по труду', partner.coop_rule_pct_labor),
+                ('по обороту', partner.coop_rule_pct_turnover),
+                ('по паям', partner.coop_rule_pct_share)) if pct]
+            partner.coop_rule_set = bool(parts)
+            partner.coop_rule_summary = ' · '.join(
+                '%s %s %%' % (label, ('%g' % pct).replace('.', ','))
+                for label, pct in parts) if parts else 'Не задано'
+
+    @api.constrains('coop_rule_pct_labor', 'coop_rule_pct_turnover', 'coop_rule_pct_share')
+    def _check_coop_rule(self):
+        for partner in self:
+            pcts = (partner.coop_rule_pct_labor, partner.coop_rule_pct_turnover,
+                    partner.coop_rule_pct_share)
+            if any(p < 0 or p > 100 for p in pcts):
+                raise ValidationError(_('Доля базы — от 0 до 100 %.'))
+            if any(pcts) and abs(sum(pcts) - 100) > 0.005:
+                raise ValidationError(_(
+                    'Доли по труду, обороту и паям вместе должны дать 100 %%. '
+                    'Сейчас — %s %%.') % ('%g' % sum(pcts)).replace('.', ','))
+            if partner.coop_cooperative_kind == 'production' \
+                    and partner.coop_rule_pct_share > 50 + 0.005:
+                raise ValidationError(_(
+                    'У производственного кооператива по паям распределяют не '
+                    'больше 50 %% прибыли, подлежащей распределению (ст. 12 '
+                    'закона 41-ФЗ).'))
+
+    def _coop_rule_values(self):
+        """Доли года по правилу устава; пусто — правила нет."""
+        self.ensure_one()
+        if not self.coop_rule_set:
+            return {}
+        return {'pct_labor': self.coop_rule_pct_labor,
+                'pct_turnover': self.coop_rule_pct_turnover,
+                'pct_share': self.coop_rule_pct_share}
+
     @api.constrains('coop_injury_insurance', 'coop_injury_rate')
     def _check_coop_injury_rate(self):
         for partner in self.filtered('coop_injury_insurance'):

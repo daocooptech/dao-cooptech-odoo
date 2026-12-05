@@ -57,6 +57,15 @@
               <field name="remaining" decoration-danger="remaining &lt; 0"/>
             </group>
             <group string="Распределение">
+              <field name="coop_rule_summary"/>
+              <field name="coop_rule_differs" invisible="1"/>
+              <div colspan="2" class="text-warning" invisible="not coop_rule_differs">
+                Доли года не совпадают с правилом устава — нужно решение
+                собрания за этот год.
+                <button name="action_apply_rule" type="object" class="btn-link p-0"
+                        string="Вернуть по уставу"
+                        invisible="not coop_can_edit or coop_accrued_lines"/>
+              </div>
               <field name="distribute_total"/>
               <field name="pct_labor"/>
               <field name="pct_turnover"/>

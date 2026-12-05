@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tools.misc import format_amount
 
 # П. 2 ст. 24 3085-1: кооперативные выплаты «не должны превышать 20
@@ -98,18 +98,50 @@ class CoopTaxPayoutLimit(models.Model):
         'Лимит за этот год у кооператива уже внесён.',
     )
 
+    # Решение 542: доли года берутся из правила устава. Отступить можно —
+    # собрание вправе решить иначе за конкретный год, — но отступление
+    # видно на форме, а не прячется в цифрах.
+    coop_rule_summary = fields.Char(
+        related='cooperative_id.coop_rule_summary', string='Правило устава')
+    coop_rule_differs = fields.Boolean(
+        string='Не по правилу устава', compute='_compute_coop_rule_differs')
+
+    @api.depends('pct_labor', 'pct_turnover', 'pct_share',
+                 'cooperative_id.coop_rule_pct_labor', 'cooperative_id.coop_rule_pct_turnover',
+                 'cooperative_id.coop_rule_pct_share')
+    def _compute_coop_rule_differs(self):
+        for record in self:
+            rule = record.cooperative_id._coop_rule_values() if record.cooperative_id else {}
+            record.coop_rule_differs = bool(rule) and any(
+                abs(record[field] - value) > 0.005 for field, value in rule.items())
+
     @api.onchange('cooperative_id')
     def _onchange_cooperative_id(self):
         if self.cooperative_id:
             self.base_kind = self.cooperative_id.coop_payout_limit_base
+            for field, value in self.cooperative_id._coop_rule_values().items():
+                self[field] = value
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if 'base_kind' not in vals and vals.get('cooperative_id'):
-                vals['base_kind'] = self.env['res.partner'].browse(
-                    vals['cooperative_id']).coop_payout_limit_base
+            if not vals.get('cooperative_id'):
+                continue
+            coop = self.env['res.partner'].browse(vals['cooperative_id'])
+            if 'base_kind' not in vals:
+                vals['base_kind'] = coop.coop_payout_limit_base
+            if not any(vals.get(f) for f in ('pct_labor', 'pct_turnover', 'pct_share')):
+                vals.update(coop._coop_rule_values())
         return super().create(vals_list)
+
+    def action_apply_rule(self):
+        """Вернуть доли года к правилу устава."""
+        for record in self:
+            rule = record.cooperative_id._coop_rule_values()
+            if not rule:
+                raise UserError(_('Правило распределения в настройках кооператива не задано.'))
+            record.write(rule)
+        return True
 
     @api.depends('base_kind', 'net_profit', 'income_after_taxes', 'retained')
     def _compute_limit(self):

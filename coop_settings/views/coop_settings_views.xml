@@ -399,8 +399,6 @@
                 <field name="coop_show_online" widget="radio" options="{'horizontal': true}"/>
               </group>
               <group string="Репутация и связи">
-                <field name="coop_show_trust"/>
-                <field name="coop_show_deals"/>
                 <field name="coop_show_balance"/>
                 <field name="coop_show_friends"/>
                 <field name="coop_show_followers"/>
@@ -409,10 +407,10 @@
                 <field name="coop_fed_show_name"/>
               </group>
               <div class="text-muted">
-                Если скрыть уровень доверия и число сделок, откликаться на
-                ваши объявления будут заметно реже. Сами операции по счёту
-                не видны никому, кроме вас, — и это не настройка, а устройство
-                платформы.
+                Уровень доверия и число сделок видны всем всегда: по ним
+                решают, иметь ли с вами дело (решение 543). Сами операции по
+                счёту не видны никому, кроме вас, — и это не настройка, а
+                устройство платформы.
               </div>
             </div>
           </div>

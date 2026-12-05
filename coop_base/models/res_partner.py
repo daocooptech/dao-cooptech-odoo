@@ -362,10 +362,8 @@ class ResPartner(models.Model):
         string='Показывать баланс', default=False,
         help='Остаток на счету виден посторонним. Сами операции не видны '
              'никогда — только вам.')
-    coop_show_trust = fields.Boolean(
-        string='Показывать уровень доверия', default=True)
-    coop_show_deals = fields.Boolean(
-        string='Показывать число сделок', default=True)
+    # Уровня доверия и числа сделок здесь нет: их скрыть нельзя
+    # (решение 543) — по ним решают, иметь ли с человеком дело.
     coop_show_friends = fields.Boolean(
         string='Показывать друзей', default=True)
     coop_show_followers = fields.Boolean(
@@ -752,7 +750,7 @@ class ResPartner(models.Model):
         одним обновлением опустошило бы карточки всех участников
         разом.
         """
-        enabled = ('coop_show_trust', 'coop_show_deals', 'coop_show_friends',
+        enabled = ('coop_show_friends',
                     'coop_show_followers', 'coop_show_contacts',
                     'coop_show_city', 'coop_show_orgs')
         disabled = ('coop_show_balance', 'coop_show_phone',
