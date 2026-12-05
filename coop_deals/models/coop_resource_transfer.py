@@ -11,6 +11,13 @@ TRANSFER_WAYS = ('sale', 'batch', 'gift', 'exchange')
 # Что вообще может иметь историю прав: вещь, а не труд и не деньги.
 OWNABLE_TYPES = ('material',)
 
+# Продукты питания истории прав не ведут (владелец 06.12.2026: «передача
+# прав на продуктовые товары не нужна»): мёд и картофель съедают, а не
+# перепродают по цепочке. Живые животные и птица — не продукты, у них
+# история остаётся.
+FOOD_ROOT = 'Продовольствие и сельхозпродукция'
+FOOD_KEEP = (FOOD_ROOT + ' / Животные и птица',)
+
 
 def canonical(obj):
     """Каноническая запись тела — как в протоколе обмена узлов
@@ -133,6 +140,13 @@ def _deal_quantity(deal):
     return '%s %s' % (text.replace('.', ','), line.uom_name or '')
 
 
+def _is_food(category):
+    name = category.sudo().complete_name or ''
+    if not name.startswith(FOOD_ROOT):
+        return False
+    return not any(name.startswith(keep) for keep in FOOD_KEEP)
+
+
 class CoopResource(models.Model):
     _inherit = 'coop.resource'
 
@@ -141,11 +155,13 @@ class CoopResource(models.Model):
     coop_has_rights_history = fields.Boolean(
         compute='_compute_coop_has_rights_history')
 
+    @api.depends('listing_type', 'resource_type', 'category_id.complete_name')
     def _compute_coop_has_rights_history(self):
         for resource in self:
             resource.coop_has_rights_history = (
                 resource.listing_type == 'offer'
-                and resource.resource_type in OWNABLE_TYPES)
+                and resource.resource_type in OWNABLE_TYPES
+                and not _is_food(resource.category_id))
 
     def _coop_register_rights(self, date=None):
         """Первая запись цепочки — постановка на учёт владельцем."""

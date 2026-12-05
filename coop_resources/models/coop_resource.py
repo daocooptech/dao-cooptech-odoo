@@ -722,7 +722,7 @@ class CoopResource(models.Model):
             elif codes and not (codes - {'rent', 'leasing'}):
                 record.respond_label = 'Арендовать'
             else:
-                record.respond_label = 'Купить в один клик'
+                record.respond_label = 'Купить'
 
     def action_message_owner(self):
         """Написать владельцу объявления.
@@ -816,6 +816,10 @@ class CoopResource(models.Model):
     contact_messengers = fields.Html(
         string='Мессенджеры', compute='_compute_contact_messengers',
         sanitize=False)
+    # Те же мессенджеры списком — для кнопок «Написать» и «Позвонить» с
+    # выбором способа (владелец 06.12.2026).
+    contact_messenger_list = fields.Json(
+        string='Мессенджеры списком', compute='_compute_contact_messengers')
 
     @api.depends_context('uid')
     @api.depends('owner_id', 'contact_method', 'phone_visibility', 'contact_source', 'contact_phone')
@@ -877,6 +881,8 @@ class CoopResource(models.Model):
             record.contact_messengers = Markup('').join(
                 Markup('<a href="%s" target="_blank" rel="noopener">%s</a> ')
                 % (url, label) for label, url, _value in items) or False
+            record.contact_messenger_list = [
+                {'label': label, 'url': url} for label, url, _value in items]
 
     def coop_owner_phone(self):
         """Номер владельца по нажатию «Показать номер»."""
@@ -902,7 +908,7 @@ class CoopResource(models.Model):
     # (дизайн-система, `ResourcePage`): подпись меняется вместе со
     # способом, и человек видит, что именно произойдёт по нажатию.
     RESPOND_LABELS = {
-        'sale': 'Купить в один клик',
+        'sale': 'Купить',
         'installment': 'Купить в рассрочку',
         'rent': 'Арендовать',
         'leasing': 'Взять в лизинг',

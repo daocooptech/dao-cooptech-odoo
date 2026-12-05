@@ -423,18 +423,13 @@
                     <dd><field name="owner_deals_reviewed" readonly="1" nolabel="1"/></dd>
                   </div>
                 </dl>
-                <ul class="coop-owner_lines" invisible="not contact_method">
-                  <li><field name="contact_method" readonly="1" nolabel="1"/></li>
-                  <li class="coop-owner_messengers" invisible="not contact_messengers">
-                    <field name="contact_messengers" readonly="1" nolabel="1"/>
-                  </li>
-                </ul>
-                <div class="coop-owner_acts" invisible="not can_respond">
-                  <button name="action_message_owner" type="object" class="btn-secondary"
-                          string="Написать"/>
-                  <field name="owner_has_phone" widget="coop_phone_reveal" nolabel="1"
-                         readonly="1" invisible="not owner_has_phone"/>
-                </div>
+                <!-- «Контакты» (владелец 06.12.2026): строки «Звонки и
+                     сообщения» и ссылок мессенджеров нет — две кнопки,
+                     «Написать» и «Позвонить», мессенджеры — в их выборе. -->
+                <field name="contact_method" invisible="1"/>
+                <field name="owner_has_phone" invisible="1"/>
+                <field name="contact_messenger_list" widget="coop_owner_contacts"
+                       nolabel="1" readonly="1" invisible="not can_respond"/>
               </div>
               <!-- Совладельцы с долями (решение 529): цену и условия ставит
                    совладелец с полномочием, выручка сделки делится по

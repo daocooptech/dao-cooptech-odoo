@@ -20,7 +20,7 @@
 """,
     'author': 'ДАО КООПТЕХ',
     'category': 'Cooperative',
-    'version': '20.0.1.4.10',
+    'version': '20.0.1.4.11',
     'license': 'LGPL-3',
     # website — ради порядка загрузки: в движке 20 его поле вида `visibility`
     # обязательное, и новый вид модуля, загруженного раньше website, падает
@@ -31,11 +31,14 @@
         'data/coop_deal_data.xml',
         'data/coop_contribute_ways.xml',
         'report/coop_deal_reports.xml',
+        # Заказ у продавца — раньше видов сделки: его наследник формы
+        # ресурса обновляется первым, иначе проверка формы при обновлении
+        # спотыкается о старое поле корзины в базе (06.12.2026).
+        'views/coop_cart_views.xml',
         'views/coop_deal_views.xml',
         'views/coop_deal_registry_views.xml',
         'views/coop_contribute_deal_views.xml',
         'views/coop_deal_inquiry_views.xml',
-        'views/coop_cart_views.xml',
         'security/ir.access.csv',
     ],
     'assets': {

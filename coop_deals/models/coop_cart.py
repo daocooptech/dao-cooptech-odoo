@@ -1,34 +1,36 @@
 # -*- coding: utf-8 -*-
-"""Корзина ресурсов — решение владельца 527 от 26.10.2026.
+"""Заказ у продавца — решение владельца 718 от 06.12.2026 (уточняет 527).
 
-Человек складывает несколько объявлений в один заказ. Владельцы у позиций
-разные, и владелец решил: **оформление заводит по сделке на каждого
-владельца**. У каждой сделки свои сроки, приёмка, отзыв и спор — одна
-сделка «на всё» связала бы чужих людей одной приёмкой.
+Была общая корзина на всех продавцов (решение 527): человек складывал
+объявления разных владельцев, оформление резало её на сделки по
+владельцам. Владелец спросил, нужна ли корзина вообще; по заключению
+продукт-менеджера выбрал «Заказ у продавца»: общей корзины нет, есть
+заказ, который участник собирает у одного продавца, — несколько его
+позиций одной сделкой. Одну позицию берут кнопкой «Купить».
 
-Оплата — обязательством, как у одиночной покупки (решение 323): у каждой
-сделки — платёж «ожидается» от покупателя владельцу; деньги считаются
-ушедшими, когда получатель отметил получение. Списания за то, что не
-отдали, нет.
+Строки заказа — те же `coop.cart.line` (имя модели осталось от корзины,
+чтобы не переносить таблицу): заказ у продавца — это строки участника
+с одним `owner_id`, отдельной записи «заказ» не нужно. Отправленный
+заказ — сделка в состоянии «Обращение» с позициями; дальше переговоры в
+той же сделке. Продавец видит заказ только отправленным.
 
-Корзина одна у участника — это его строки (`partner_id`), отдельной
-записи «корзина» не нужно: у неё не было бы ни одного своего поля.
-Живёт в `coop_deals`, а не в `coop_resources`: корзина кончается сделками,
-а ресурс о сделках знать не должен.
+Оплата — обязательством, как у одиночной покупки (решение 323): у сделки
+платёж «ожидается» от покупателя продавцу; деньги считаются ушедшими,
+когда получатель отметил получение.
 """
 from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-# Срок платежа по обязательству из корзины — как договорятся стороны;
+# Срок платежа по обязательству заказа — как договорятся стороны;
 # неделя — отправная точка, правится в «Графике платежей».
 PAY_DAYS = 7
 
 
 class CoopCartLine(models.Model):
     _name = 'coop.cart.line'
-    _description = 'Позиция корзины'
+    _description = 'Позиция заказа у продавца'
     _order = 'owner_id, create_date desc, id desc'
 
     partner_id = fields.Many2one(
@@ -56,17 +58,17 @@ class CoopCartLine(models.Model):
         string='Можно оформить', compute='_compute_available', compute_sudo=True,
         store=True,
         help='Объявление опубликовано. Снятое с публикации остаётся в '
-             'корзине, но оформить его нельзя.')
+             'заказе серым, но отправить его нельзя.')
     # Снятое с публикации чужое объявление участнику уже не видно
-    # (правило чтения `coop.resource`), а строка корзины остаётся: всё,
+    # (правило чтения `coop.resource`), а строка заказа остаётся: всё,
     # что строка берёт из объявления, — с `compute_sudo`, и название —
-    # своим полем, иначе одна серая строка роняла бы всю корзину.
+    # своим полем, иначе одна серая строка роняла бы весь заказ.
     resource_name = fields.Char(
         related='resource_id.name', string='Что', compute_sudo=True)
 
     _resource_once = models.Constraint(
         'UNIQUE(partner_id, resource_id)',
-        'Это объявление уже в корзине — поменяйте количество.')
+        'Это объявление уже в заказе — поменяйте количество.')
     _quantity_positive = models.Constraint(
         'CHECK(quantity > 0)', 'Количество — больше нуля.')
 
@@ -87,31 +89,45 @@ class CoopCartLine(models.Model):
         for line in self:
             line.available = line.resource_id.state == 'published'
 
-    # ── Оформление ──────────────────────────────────────────────────────
+    # ── Отправка ────────────────────────────────────────────────────────
 
-    def action_checkout(self):
-        """Оформить корзину: по сделке на каждого владельца позиций.
+    def action_send_order(self):
+        """Отправить заказ продавцу: одна сделка с его позициями.
 
-        Берёт свои строки (все или выбранные), снятые с публикации
-        пропускает — они остаются в корзине с пометкой. Оформленные строки
-        уходят из корзины: дальше это сделки."""
+        Продавец — из контекста (`coop_order_owner_id`, экран заказа у
+        него) или из выбранных строк; без того и другого — все собранные
+        заказы участника, по сделке на продавца. Снятые с публикации
+        позиции остаются в заказе серыми. Отправленные строки уходят:
+        дальше это сделка."""
         me = self.env.user._coop_acting_partner()
-        lines = self.filtered(lambda l: l.partner_id == me) if self else \
-            self.search([('partner_id', '=', me.id)])
+        domain = [('partner_id', '=', me.id)]
+        owner_id = self.env.context.get('coop_order_owner_id')
+        if owner_id:
+            domain.append(('owner_id', '=', owner_id))
+        lines = self.filtered(lambda l: l.partner_id == me) if self else self.search(domain)
         lines = lines.sudo()
         ready = lines.filtered('available')
         if not ready:
             raise UserError(_(
-                'Оформлять нечего: корзина пуста или все её объявления '
-                'сняты с публикации.'))
-        me.coop_require_level('contact', _('оформить заказ'))
+                'Отправлять нечего: заказ пуст или все его объявления сняты '
+                'с публикации.'))
+        me.coop_require_level('contact', _('отправить заказ'))
         deals = self.env['coop.deal']
         for owner, group in ready.grouped('owner_id').items():
             deals |= group._coop_make_deal(me, owner)
         ready.sudo().unlink()
+        if len(deals) == 1:
+            return {
+                'type': 'ir.actions.act_window',
+                'name': deals.display_name,
+                'res_model': 'coop.deal',
+                'res_id': deals.id,
+                'view_mode': 'form',
+                'views': [(False, 'form')],
+            }
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Заказ из корзины'),
+            'name': _('Отправленные заказы'),
             'res_model': 'coop.deal',
             'view_mode': 'list,form',
             'domain': [('id', 'in', deals.ids)],
@@ -156,14 +172,14 @@ class CoopCartLine(models.Model):
         if amount:
             self.env['coop.deal.payment'].sudo().create({
                 'deal_id': deal.id,
-                'name': _('Оплата заказа из корзины'),
+                'name': _('Оплата заказа'),
                 'payer_id': buyer.id,
                 'payee_id': owner.id,
                 'due_on': today + timedelta(days=PAY_DAYS),
                 'amount': amount,
             })
         deal.message_post(body=_(
-            'Заказ из корзины: %(n)s поз. на %(sum)s. Оплата — обязательством: '
+            'Заказ у продавца: %(n)s поз. на %(sum)s. Оплата — обязательством: '
             'деньги уходят, когда %(owner)s отметит получение.',
             n=len(self), sum=('{:,.0f} ₽'.format(amount)).replace(',', ' '),
             owner=owner.display_name))
@@ -173,40 +189,52 @@ class CoopCartLine(models.Model):
         self.ensure_one()
         if not self.available:
             raise UserError(_('Объявление снято с публикации — открыть его '
-                              'нельзя. Уберите строку из корзины.'))
-        return self.resource_id.get_formview_action()
+                              'нельзя. Уберите строку из заказа.'))
+        # `get_formview_action` в Odoo 20 нет — окно собираем сами.
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'coop.resource',
+            'res_id': self.resource_id.id,
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+        }
 
 
 class CoopDealFromCart(models.Model):
     _inherit = 'coop.deal'
 
     from_cart = fields.Boolean(
-        string='Из корзины', readonly=True, index=True,
-        help='Сделка заведена оформлением корзины — по одной на владельца.')
+        string='Заказ у продавца', readonly=True, index=True,
+        help='Сделка заведена отправкой заказа у продавца: несколько его '
+             'позиций одной сделкой (решение 718).')
 
 
 class CoopResourceCart(models.Model):
     _inherit = 'coop.resource'
 
     coop_in_cart = fields.Boolean(
-        string='В корзине', compute='_compute_coop_cart')
-    coop_cart_count = fields.Integer(
-        string='Позиций в корзине', compute='_compute_coop_cart')
+        string='В заказе', compute='_compute_coop_cart')
+    coop_order_count = fields.Integer(
+        string='Позиций в заказе у продавца', compute='_compute_coop_cart',
+        help='Сколько позиций участник уже собрал в заказ у владельца '
+             'этого объявления.')
     can_add_to_cart = fields.Boolean(
-        string='Можно в корзину', compute='_compute_coop_cart')
+        string='Можно в заказ', compute='_compute_coop_cart')
 
     @api.depends_context('uid')
     def _compute_coop_cart(self):
         me = self.env.user._coop_acting_partner()
-        Line = self.env['coop.cart.line']
-        mine = Line.search([('partner_id', '=', me.id)])
+        mine = self.env['coop.cart.line'].search([('partner_id', '=', me.id)])
         in_cart = set(mine.resource_id.ids)
+        per_owner = {}
+        for line in mine:
+            per_owner[line.owner_id.id] = per_owner.get(line.owner_id.id, 0) + 1
         for record in self:
             record.coop_in_cart = record.id in in_cart
-            record.coop_cart_count = len(mine)
-            # В корзину — то, что продают: предложение со способом
+            record.coop_order_count = per_owner.get(record.owner_id.id, 0)
+            # В заказ — то, что продают: предложение со способом
             # «продажа». Аренду, обмен и дар оформляют откликом — у них
-            # сроки и условия, которых у позиции корзины нет.
+            # сроки и условия, которых у позиции заказа нет.
             record.can_add_to_cart = bool(
                 record.can_respond and record.listing_type == 'offer'
                 and 'sale' in record.method_ids.mapped('code'))
@@ -214,7 +242,7 @@ class CoopResourceCart(models.Model):
     def action_add_to_cart(self):
         self.ensure_one()
         if not self.can_add_to_cart:
-            raise UserError(_('Это объявление в корзину не кладут: '
+            raise UserError(_('Это объявление в заказ не кладут: '
                               'его берут откликом.'))
         me = self.env.user._coop_acting_partner()
         Line = self.env['coop.cart.line']
@@ -223,17 +251,51 @@ class CoopResourceCart(models.Model):
             line.quantity += 1
         else:
             Line.create({'partner_id': me.id, 'resource_id': self.id})
-        self.invalidate_recordset(['coop_in_cart', 'coop_cart_count'])
+        self.invalidate_recordset(['coop_in_cart', 'coop_order_count', 'way_cards'])
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'type': 'success',
-                'message': _('«%s» в корзине.') % self.name,
+                'message': _('«%(name)s» — в заказе у %(owner)s.',
+                             name=self.name, owner=self.owner_id.display_name),
                 'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
             },
         }
 
     def action_open_cart(self):
-        return self.env['ir.actions.act_window']._for_xml_id(
+        """Заказ у владельца этого объявления — его позиции и «Отправить»."""
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id(
             'coop_deals.action_coop_cart')
+        action.update({
+            'name': _('Заказ у продавца: %s') % self.owner_id.display_name,
+            'domain': [('owner_id', '=', self.owner_id.id)],
+            'context': {'coop_order_owner_id': self.owner_id.id},
+        })
+        return action
+
+    # Кнопка под ценой (владелец 06.12.2026: «вместо кнопки купить кнопка
+    # добавить к заказу»): у способа «продажа» — заказ у продавца, а не
+    # отклик. Уже в заказе — та же кнопка открывает заказ.
+    @api.depends_context('uid')
+    @api.depends('term_ids.price', 'term_ids.price_kind', 'term_ids.price_unit_label',
+                 'term_ids.summary', 'method_ids', 'listing_type', 'price_display',
+                 'state', 'owner_id')
+    def _compute_way_cards(self):
+        super()._compute_way_cards()
+        for record in self:
+            if not record.can_add_to_cart:
+                continue
+            cards = []
+            for card in record.way_cards or []:
+                card = dict(card)
+                if card.get('code') == 'sale':
+                    if record.coop_in_cart:
+                        card['cta'] = _('Открыть заказ · %s') % record.coop_order_count
+                        card['action'] = 'action_open_cart'
+                    else:
+                        card['cta'] = _('Добавить к заказу')
+                        card['action'] = 'action_add_to_cart'
+                cards.append(card)
+            record.way_cards = cards

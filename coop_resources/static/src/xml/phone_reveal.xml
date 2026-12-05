@@ -1,17 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-  <!-- «Показать номер»: кнопка, после нажатия — номер ссылкой `tel:`. -->
-  <t t-name="coop_resources.PhoneReveal">
-    <a t-if="this.state.phone" class="btn btn-secondary coop-owner_phone" t-att-href="this.tel">
-      <CoopIcon name="'phone'" size="16"/>
-      <span t-esc="this.state.phone"/>
-    </a>
-    <button t-else="" type="button" class="btn btn-secondary coop-owner_phone"
-            t-att-disabled="this.state.loading" t-on-click="() => this.reveal()">
-      <CoopIcon name="'phone'" size="16"/>
-      <span>Показать номер</span>
-    </button>
+  <!-- «Контакты» владельца: «Написать» и «Позвонить» с выбором способа. -->
+  <t t-name="coop_resources.OwnerContacts">
+    <div class="coop-owner_contacts">
+      <span class="coop-owner_title">Контакты</span>
+      <div class="coop-owner_acts">
+        <Dropdown t-if="this.messengers.length" menuClass="'coop-owner_menu'">
+          <button type="button" class="btn btn-secondary">
+            <CoopIcon name="'message-circle'" size="16"/><span>Написать</span>
+          </button>
+          <t t-set-slot="content">
+            <DropdownItem onSelected="() => this.message()">Сообщение на платформе</DropdownItem>
+            <DropdownItem t-foreach="this.messengers" t-as="m" t-key="m.label"
+                          attrs="{ href: m.url, target: '_blank', rel: 'noopener' }">
+              <t t-esc="m.label"/>
+            </DropdownItem>
+          </t>
+        </Dropdown>
+        <button t-else="" type="button" class="btn btn-secondary" t-on-click="() => this.message()">
+          <CoopIcon name="'message-circle'" size="16"/><span>Написать</span>
+        </button>
+
+        <t t-if="this.canCall">
+          <a t-if="this.state.phone" class="btn btn-secondary" t-att-href="this.tel">
+            <CoopIcon name="'phone'" size="16"/><span t-esc="this.state.phone"/>
+          </a>
+          <Dropdown t-elif="this.messengers.length" menuClass="'coop-owner_menu'">
+            <button type="button" class="btn btn-secondary">
+              <CoopIcon name="'phone'" size="16"/><span>Позвонить</span>
+            </button>
+            <t t-set-slot="content">
+              <DropdownItem t-if="this.data.owner_has_phone" onSelected="() => this.reveal()">Показать номер</DropdownItem>
+              <DropdownItem t-foreach="this.messengers" t-as="m" t-key="m.label"
+                            attrs="{ href: m.url, target: '_blank', rel: 'noopener' }">
+                <t t-esc="m.label"/>
+              </DropdownItem>
+            </t>
+          </Dropdown>
+          <button t-else="" type="button" class="btn btn-secondary"
+                  t-att-disabled="this.state.loading" t-on-click="() => this.reveal()">
+            <CoopIcon name="'phone'" size="16"/><span>Позвонить</span>
+          </button>
+        </t>
+      </div>
+    </div>
   </t>
 
 </templates>

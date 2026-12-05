@@ -37,7 +37,9 @@ class TestResourceShowcase(TransactionCase):
 
     def test_way_cards_follow_method(self):
         cards = {c['code']: c for c in self.listing.with_user(self.buyer).way_cards}
-        self.assertEqual(cards['sale']['cta'], 'Купить в один клик')
+        # Продажа — в заказ у продавца, а не откликом (владелец 06.12.2026).
+        self.assertEqual(cards['sale']['cta'], 'Добавить к заказу')
+        self.assertEqual(cards['sale']['action'], 'action_add_to_cart')
         self.assertEqual(cards['sale']['price'], '650 ₽ / кг')
         # Цена крупно над условиями — в условиях её второй раз нет.
         self.assertEqual(cards['sale']['terms'], 'предоплата 50 %')

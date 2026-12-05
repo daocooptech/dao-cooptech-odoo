@@ -28,7 +28,7 @@
         <!-- «Написать владельцу» — в карточке владельца, а не здесь
              (владелец 10.11.2026). -->
         <button type="button" class="btn btn-primary" t-on-click="() => this.respond()"
-                t-esc="this.current ? this.current.cta : 'Откликнуться'"/>
+                t-esc="this.current ? this.current.cta : this.data.respond_label"/>
       </div>
     </div>
   </t>

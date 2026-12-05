@@ -455,7 +455,13 @@
   font: 600 11.5px/1.3 'Manrope', sans-serif;
   backdrop-filter: blur(4px);
 
+  // Поле движка несёт снизу отступ 5 px — слово в ярлыке съезжало вверх
+  // (владелец 06.12.2026). Селектор движка сильнее нашего (`:not(...)`),
+  // поэтому обнуляем его переменную: ярлык центрирует только padding.
+  --fieldWidget-margin-bottom: 0;
+
   .o_field_widget {
+    display: block;
     color: inherit;
   }
 }
@@ -1258,5 +1264,29 @@
     margin-left: -16px;
     margin-right: -16px;
     max-width: none;
+  }
+}
+
+// «Контакты» владельца (06.12.2026): две кнопки с выбором способа связи.
+// Обёртка выпадающего меню не должна сжимать кнопку — во всю ширину,
+// как остальные кнопки столбца.
+.coop-owner_contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .coop-owner_acts > .btn,
+  .coop-owner_acts > .o-dropdown,
+  .coop-owner_acts > .dropdown {
+    width: 100%;
+    justify-content: center;
+  }
+
+  // Значок и слово — с зазором и на одной линии (владелец 06.12.2026:
+  // «че они вплотную то»): кнопка-переключатель меню — блок, не flex.
+  .coop-owner_acts .btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 }

@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+  <!-- Кнопки заказа в карточке владельца убраны (владелец 06.12.2026):
+       «Добавить к заказу» — главной кнопкой под ценой (`way_cards`),
+       «Ещё у продавца» не нужно. Наследник формы удаляем первым делом:
+       его якорь `coop-owner_acts` ушёл в виджет «Контакты». -->
+  <delete model="ir.ui.view" id="view_coop_resource_form_cart"/>
   <!--
-    Корзина ресурсов (решение 527). Экран — обычный список платформы,
-    сгруппированный по владельцу: оформление заводит по сделке на каждого,
-    и группа здесь — ровно будущая сделка с её суммой.
+    Заказ у продавца (решение 718, уточняет 527). Экран открывается с
+    объявления — уже отобранным по его владельцу: позиции, количество,
+    «Отправить заказ». Общего раздела «Корзина» нет. Продавец один и
+    назван в заголовке — ни группы, ни столбца владельца здесь не нужно.
   -->
   <record id="view_coop_cart_line_list" model="ir.ui.view">
     <field name="name">coop.cart.line.list</field>
     <field name="model">coop.cart.line</field>
     <field name="arch" type="xml">
-      <list string="Корзина" class="coop-cart_list" editable="bottom" create="0" open_form_view="0" expand="1"
-            default_group_by="owner_id"
+      <list string="Заказ у продавца" class="coop-cart_list" editable="bottom" create="0" open_form_view="0"
             decoration-muted="not available">
         <header>
-          <button name="action_checkout" type="object" string="Оформить заказ"
+          <button name="action_send_order" type="object" string="Отправить заказ"
                   class="btn-primary" display="always"/>
         </header>
         <field name="available" column_invisible="True"/>
@@ -21,7 +26,7 @@
         <field name="image" widget="image" options="{'size': [40, 40]}"
                readonly="1" string=" " width="52px"/>
         <field name="resource_name" readonly="1"/>
-        <field name="owner_id" readonly="1" optional="show"/>
+        <field name="owner_id" readonly="1" column_invisible="True"/>
         <field name="city" readonly="1" optional="hide"/>
         <field name="quantity" width="96px"/>
         <field name="uom_name" readonly="1" string="Ед." width="64px"/>
@@ -43,7 +48,7 @@
     <field name="arch" type="xml">
       <kanban class="coop-cart_cards" create="0" group_create="0" quick_create="0">
         <header>
-          <button name="action_checkout" type="object" string="Оформить заказ"
+          <button name="action_send_order" type="object" string="Отправить заказ"
                   class="btn-primary" display="always"/>
         </header>
         <field name="available"/>
@@ -77,7 +82,7 @@
       <search>
         <field name="resource_id"/>
         <field name="owner_id"/>
-        <filter name="ready" string="Можно оформить" domain="[('available', '=', True)]"/>
+        <filter name="ready" string="Можно отправить" domain="[('available', '=', True)]"/>
         <filter name="gone" string="Сняты с публикации" domain="[('available', '=', False)]"/>
         <group>
           <filter name="by_owner" string="Владелец" context="{'group_by': 'owner_id'}"/>
@@ -87,7 +92,7 @@
   </record>
 
   <record id="action_coop_cart" model="ir.actions.act_window">
-    <field name="name">Корзина</field>
+    <field name="name">Заказ у продавца</field>
     <field name="res_model">coop.cart.line</field>
     <field name="view_mode">list,kanban</field>
     <!-- Группировка по владельцу — разметкой списка (`default_group_by`),
@@ -97,37 +102,13 @@
     <field name="context">{}</field>
     <field name="search_view_id" ref="view_coop_cart_line_search"/>
     <field name="help" type="html">
-      <p class="o_view_nocontent_smiling_face">Корзина пуста</p>
+      <p class="o_view_nocontent_smiling_face">Заказ пуст</p>
       <p>
-        Кладите в неё объявления о продаже — кнопкой «Добавить в корзину».
-        Оформление заведёт по сделке на каждого владельца, оплата —
-        обязательством: деньги уходят, когда владелец отметит получение.
+        Добавляйте объявления продавца кнопкой «Добавить к заказу» — и
+        отправьте ему всё одной сделкой. Оплата — обязательством: деньги
+        уходят, когда продавец отметит получение.
       </p>
     </field>
   </record>
 
-  <!-- Кнопка на странице объявления — в столбце действий рядом с
-       «Написать», как в макете (`resource.html`: «Купить в один клик»,
-       «Добавить в корзину», «Написать владельцу»). -->
-  <record id="view_coop_resource_form_cart" model="ir.ui.view">
-    <field name="name">coop.resource.form.cart</field>
-    <field name="model">coop.resource</field>
-    <field name="inherit_id" ref="coop_resources.view_coop_resource_form"/>
-    <field name="arch" type="xml">
-      <xpath expr="//div[hasclass('coop-owner_acts')]" position="before">
-        <div class="coop-cart_acts" invisible="not can_add_to_cart and not coop_cart_count">
-          <field name="can_add_to_cart" invisible="1"/>
-          <field name="coop_in_cart" invisible="1"/>
-          <button name="action_add_to_cart" type="object" class="btn-secondary"
-                  string="Добавить в корзину"
-                  invisible="not can_add_to_cart or coop_in_cart"/>
-          <span class="coop-cart_in text-muted" invisible="not coop_in_cart">Уже в корзине</span>
-          <button name="action_open_cart" type="object" class="btn-link"
-                  invisible="not coop_cart_count">
-            <span>Корзина · <field name="coop_cart_count" readonly="1" nolabel="1"/></span>
-          </button>
-        </div>
-      </xpath>
-    </field>
-  </record>
 </odoo>

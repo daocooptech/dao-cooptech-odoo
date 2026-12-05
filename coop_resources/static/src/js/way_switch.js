@@ -50,8 +50,11 @@ export class CoopWaySwitch extends Component {
         });
     }
 
+    // Кнопку может переопределить модуль сделок: у продажи вместо отклика —
+    // «Добавить к заказу» (`card.action`, решение 718).
     respond() {
-        return this.call("action_respond", { coop_method_id: this.current.id });
+        const action = (this.current && this.current.action) || "action_respond";
+        return this.call(action, { coop_method_id: this.current && this.current.id });
     }
 }
 
@@ -62,5 +65,8 @@ registry.category("fields").add("coop_way_switch", {
         { name: "bargain", type: "boolean" },
         { name: "can_respond", type: "boolean" },
         { name: "price_display", type: "char" },
+        // Подпись, когда способ не отмечен: «Откликнуться» здесь стоять не
+        // должно — это слово вакансий (владелец 06.12.2026).
+        { name: "respond_label", type: "char" },
     ],
 });
