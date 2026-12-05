@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <!--
+    Реестр сделок участника — всем, без сумм (решение 520). Открывается с
+    карточки организации: строкой «Сделки» и ссылкой у процента доверия.
+  -->
+  <record id="view_coop_deal_registry_list" model="ir.ui.view">
+    <field name="name">coop.deal.registry.list</field>
+    <field name="model">coop.deal.registry</field>
+    <field name="arch" type="xml">
+      <list string="Реестр сделок" create="false" edit="false" delete="false">
+        <field name="date"/>
+        <field name="subject"/>
+        <field name="counterparty_id"/>
+        <field name="state" widget="badge"
+               decoration-success="state == 'done'"
+               decoration-danger="state == 'disputed'"
+               decoration-muted="state == 'cancelled'"/>
+        <field name="rating_about"/>
+        <field name="rating_by" optional="show"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_coop_deal_registry_search" model="ir.ui.view">
+    <field name="name">coop.deal.registry.search</field>
+    <field name="model">coop.deal.registry</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="counterparty_id"/>
+        <filter name="done" string="Завершённые" domain="[('state', '=', 'done')]"/>
+        <filter name="disputed" string="Со спором" domain="[('state', '=', 'disputed')]"/>
+        <filter name="reviewed" string="С отзывом о нём" domain="[('rating_about', '!=', False)]"/>
+        <separator/>
+        <filter name="by_subject" string="Вид сделки" context="{'group_by': 'subject'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_coop_deal_registry" model="ir.actions.act_window">
+    <field name="name">Реестр сделок</field>
+    <field name="res_model">coop.deal.registry</field>
+    <field name="view_mode">list</field>
+    <field name="context">{'coop_section': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_empty_folder">Сделок пока нет</p>
+      <p>Здесь будут сделки участника: вид, контрагент, даты, состояние и отзывы. Суммы видят только стороны сделки.</p>
+    </field>
+  </record>
+</odoo>

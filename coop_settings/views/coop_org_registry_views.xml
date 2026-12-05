@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <!--
+    Реестр сделок на карточке организации (решение 520): строка «Сделки» с
+    числом и ссылкой — всем; процент доверия тоже ведёт в реестр: из него
+    видно, из чего доверие сложилось. Суммы в реестре не показываются (487).
+    Здесь, а не в `coop_orgs`: карточка организации о сделках не знает, а
+    этот модуль зависит от обоих.
+  -->
+  <record id="view_coop_orgs_form_registry" model="ir.ui.view">
+    <field name="name">coop.orgs.form.registry</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="coop_orgs.view_coop_orgs_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[hasclass('o_coop_stats')]/div[.//field[@name='coop_trust']]" position="inside">
+        <button name="action_coop_deal_registry" type="object" class="o_coop_stat_note"
+                title="Доверие складывается из отзывов по сделкам. Открыть реестр сделок.">как считается?</button>
+      </xpath>
+      <xpath expr="//div[hasclass('o_coop_stats')]/div[.//field[@name='coop_trust']]" position="after">
+        <div invisible="not coop_registry_count">Сделки:
+          <b><field name="coop_registry_count" nolabel="1" readonly="1"/></b>
+          <button name="action_coop_deal_registry" type="object"
+                  class="o_coop_stat_note">реестр сделок →</button>
+        </div>
+      </xpath>
+    </field>
+  </record>
+</odoo>

@@ -395,6 +395,8 @@
                 <field name="coop_show_city"/>
                 <field name="coop_show_birthdate"/>
                 <field name="coop_show_orgs"/>
+                <!-- Решение 521: «в сети» — всем, друзьям, никому. -->
+                <field name="coop_show_online" widget="radio" options="{'horizontal': true}"/>
               </group>
               <group string="Репутация и связи">
                 <field name="coop_show_trust"/>

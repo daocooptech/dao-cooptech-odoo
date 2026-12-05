@@ -20,7 +20,7 @@
 """,
     'author': 'ДАО КООПТЕХ',
     'category': 'Cooperative',
-    'version': '20.0.1.4.7',
+    'version': '20.0.1.4.8',
     'license': 'LGPL-3',
     # website — ради порядка загрузки: в движке 20 его поле вида `visibility`
     # обязательное, и новый вид модуля, загруженного раньше website, падает
@@ -32,6 +32,7 @@
         'data/coop_contribute_ways.xml',
         'report/coop_deal_reports.xml',
         'views/coop_deal_views.xml',
+        'views/coop_deal_registry_views.xml',
         'views/coop_contribute_deal_views.xml',
         'views/coop_deal_inquiry_views.xml',
         'security/ir.access.csv',

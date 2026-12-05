@@ -169,6 +169,21 @@
     min-height: calc(2 * 1.45em);
   }
 
+  // Кто заказчик (решение 522): значок и слово, тоном темнее строки —
+  // это первое, что отличает вакансию проекта от вакансии частного лица.
+  .o_coop_vac_customer {
+    color: var(--coop-slate, #4a4a44);
+    font-weight: 600;
+    white-space: nowrap;
+
+    .oi {
+      font-size: 13px;
+      vertical-align: -2px;
+      margin-right: 2px;
+      color: var(--coop-teal, #146b64);
+    }
+  }
+
   .o_coop_vac_desc {
     color: var(--coop-slate, #4a4a44);
     font-size: 13px;

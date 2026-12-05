@@ -44,6 +44,13 @@ class CoopVacancy(models.Model):
         ondelete='cascade',
         help='Проект, которому нужна эта работа. Заполнено у вакансий, '
              'размещённых проектом; у вакансий организаций пусто.')
+    @api.depends('coop_project_id')
+    def _compute_customer_kind(self):
+        """Вакансия сбора вкладов — тоже «Проект» (решение 522)."""
+        super()._compute_customer_kind()
+        for record in self.filtered('coop_project_id'):
+            record.customer_kind = 'project'
+
     need_manager_id = fields.Many2one(
         'res.partner', string='Ответственный за потребность',
         help='Кто смотрит отклики и утверждает один. Не указан — значит '

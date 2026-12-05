@@ -19,7 +19,7 @@
 отзыв.
 """
 
-from odoo import api, models
+from odoo import _, api, fields, models
 
 # Какая оценка считается положительной. «Нормально» — не похвала: это
 # ровно то, чего ждут по умолчанию, и записывать её в плюс значит
@@ -77,3 +77,23 @@ class ResPartner(models.Model):
         participants = self.sudo().search([])
         participants._coop_recompute_deal_stats()
         return len(participants)
+
+    # ── Реестр сделок — всем, без сумм (решение 520) ──────────────────────
+    coop_registry_count = fields.Integer(
+        string='Сделок в реестре', compute='_compute_coop_registry_count')
+
+    def _compute_coop_registry_count(self):
+        Registry = self.env['coop.deal.registry'].sudo()
+        counts = dict(Registry._read_group(
+            [('partner_id', 'in', self.ids)], ['partner_id'], ['__count']))
+        for partner in self:
+            partner.coop_registry_count = counts.get(partner, 0)
+
+    def action_coop_deal_registry(self):
+        """Реестр сделок участника: вид, контрагент, даты, состояние, отзывы."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'coop_deals.action_coop_deal_registry')
+        action['domain'] = [('partner_id', '=', self.id)]
+        action['name'] = _('Реестр сделок — %s', self.display_name)
+        return action

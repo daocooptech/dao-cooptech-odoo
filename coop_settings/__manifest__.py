@@ -20,7 +20,7 @@
 """,
     'author': 'ДАО КООПТЕХ',
     'category': 'Cooperative',
-    'version': '20.0.1.1.6',
+    'version': '20.0.1.1.7',
     'license': 'LGPL-3',
     # auth_totp — двухфакторная проверка во вкладке «Безопасность»;
     # auth_passkey — вход по ключу доступа там же (№ 302).
@@ -32,6 +32,7 @@
         'views/coop_settings_views.xml',
         'views/coop_residency_views.xml',
         'views/coop_settings_key_dialogs.xml',
+        'views/coop_org_registry_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

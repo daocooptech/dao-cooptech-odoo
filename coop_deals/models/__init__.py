@@ -9,3 +9,4 @@ from . import coop_deal_inquiry
 from . import catalog_filters
 from . import coop_contribute_deal
 from . import coop_vacancy_non_member
+from . import coop_deal_registry

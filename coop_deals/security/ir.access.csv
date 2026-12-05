@@ -24,3 +24,4 @@ access_coop_resource_transfer_system,История прав — админис�
 access_coop_contribute_kind_user,Что передаёт нечлен — чтение,coop.contribute.kind,base.group_user,r,
 access_coop_contribute_way_user,Договор нечлена — чтение,coop.contribute.way,base.group_user,r,
 access_coop_contribute_pay_user,Чем платят нечлену — чтение,coop.contribute.pay,base.group_user,r,
+access_coop_deal_registry_user,Реестр сделок — чтение всем,coop.deal.registry,base.group_user,r,

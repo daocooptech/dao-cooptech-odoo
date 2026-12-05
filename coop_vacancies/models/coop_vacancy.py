@@ -271,6 +271,24 @@ class CoopVacancy(models.Model):
         store=True, readonly=False, index=True,
         help='Зарплата по трудовому договору — только деньгами. Артель '
              'платит долю дохода по трудовому участию.')
+    # Решение 522: на плитке — кто заказчик, значком и словом. Проект
+    # важнее организации: вакансию проекта размещает организация, но
+    # человек идёт работать в проект.
+    customer_kind = fields.Selection([
+        ('project', 'Проект'),
+        ('org', 'Организация'),
+        ('person', 'Частное лицо'),
+    ], string='Заказчик', compute='_compute_customer_kind')
+
+    @api.depends('project_id', 'partner_id.is_company')
+    def _compute_customer_kind(self):
+        # Сбор вкладов (`coop_project_id`) добавляет `coop_vacancy_project`
+        # и учитывает его в своём переопределении.
+        for record in self:
+            record.customer_kind = (
+                'project' if record.project_id
+                else 'org' if record.partner_id.is_company else 'person')
+
     employer_kind = fields.Selection([
         ('dao', 'ДАО'),
         ('production', 'Производственный кооператив'),

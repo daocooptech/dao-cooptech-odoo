@@ -24,6 +24,7 @@
         <field name="my_application_state"/>
         <field name="is_mine"/>
         <field name="application_count"/>
+        <field name="customer_kind"/>
         <templates>
           <t t-name="card">
             <div class="o_coop_vacancy">
@@ -60,6 +61,14 @@
                 <div class="o_coop_vac_name"><field name="name"/></div>
                 <div class="o_coop_vac_reward"><field name="reward_display"/></div>
                 <div class="o_coop_vac_meta">
+                  <!-- Кто заказчик — значком и словом (решение 522). -->
+                  <span class="o_coop_vac_customer"
+                        t-attf-class="o_coop_vac_customer o_coop_vac_customer_#{record.customer_kind.raw_value}">
+                    <i class="oi" role="img" aria-hidden="true"
+                       t-att-data-icon="{'project': 'folder', 'org': 'apartment', 'person': 'person'}[record.customer_kind.raw_value]"/>
+                    <field name="customer_kind"/>
+                  </span>
+                  <span> · </span>
                   <field name="partner_id"/>
                   <span> · </span>
                   <field name="employment"/>
