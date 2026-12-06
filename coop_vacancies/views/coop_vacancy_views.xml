@@ -787,34 +787,6 @@
     </field>
   </record>
 
-  <!--
-    «Мои вакансии» — свой короткий список (кусок 4 № 356): общий каталог
-    давал десять обрезанных колонок, и «Кто ищет» здесь всегда я сам.
-    Остались те, по которым свои вакансии различают: что, где, на каких
-    условиях, сколько откликов и в каком состоянии.
-  -->
-  <record id="view_coop_my_vacancy_list" model="ir.ui.view">
-    <field name="name">coop.vacancy.list.mine</field>
-    <field name="model">coop.vacancy</field>
-    <field name="priority">20</field>
-    <field name="arch" type="xml">
-      <list string="Мои вакансии">
-        <!-- Ширины заданы, чтобы название брало остаток строки: поровну
-             поделённая таблица резала его на трети (замер 06.12). Длинное
-             название переносится, а не обрезается. -->
-        <field name="name" class="text-wrap"/>
-        <field name="city" width="130px"/>
-        <field name="employment" width="150px" optional="hide"/>
-        <field name="pay_from" string="Оплата от" width="110px" optional="show"
-               invisible="not pay_from"/>
-        <field name="application_count" string="Откликов" width="80px"/>
-        <field name="state" width="120px" widget="badge"
-               decoration-success="state == 'published'"
-               decoration-muted="state != 'published'"/>
-      </list>
-    </field>
-  </record>
-
   <record id="action_coop_my_vacancies" model="ir.actions.act_window">
     <field name="name">Мои вакансии</field>
     <field name="res_model">coop.vacancy</field>
@@ -828,9 +800,6 @@
          здесь.</p>
     </field>
     <field name="context">{'coop_create_label': 'Добавить вакансию', 'coop_create_method': 'action_new_vacancy'}</field>
-    <field name="view_ids"
-           eval="[(5, 0, 0),
-                  (0, 0, {'view_mode': 'list', 'view_id': ref('view_coop_my_vacancy_list')})]"/>
   </record>
 
   <!--
@@ -878,10 +847,7 @@
       <list string="Отклики" create="false">
         <field name="create_date" string="Когда" widget="date"/>
         <field name="vacancy_id" string="Вакансия"/>
-        <!-- В «Моих откликах» откликнулся всегда я сам — колонка лишняя
-             (кусок 4 № 356); нанимателю она нужна. -->
-        <field name="partner_id" string="Кто откликнулся"
-               column_invisible="context.get('coop_my_applications')"/>
+        <field name="partner_id" string="Кто откликнулся"/>
         <field name="message" string="Сопроводительное письмо" optional="show"/>
         <field name="state" string="Состояние" widget="badge"
                decoration-info="state == 'applied'"
@@ -936,7 +902,6 @@
     <field name="res_model">coop.vacancy.application</field>
     <field name="view_mode">list,form</field>
     <field name="domain">[('partner_id.user_ids', 'in', [uid])]</field>
-    <field name="context">{'coop_my_applications': 1}</field>
       <field name="help" type="html">
       <p class="o_view_nocontent_smiling_face">Откликов пока нет</p>
       <p>Отклик появляется здесь, когда вы отправили его из карточки вакансии. Наниматель видит его сразу, а вы — его ответ и состояние: рассматривается, приглашение или отказ.</p>

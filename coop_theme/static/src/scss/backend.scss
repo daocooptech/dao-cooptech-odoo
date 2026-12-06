@@ -714,6 +714,55 @@
   }
 }
 
+// ── Таблицы разделов — как `Table` дизайн-системы (владелец 06.12.2026) ──
+//
+// Движок раскладывает список с фиксированными ширинами и обрывает каждую
+// ячейку многоточием: «Мотопом…», «Объявле…». Замер 06.12 на 1100: в
+// «Поставках» 211 обрезанных ячеек, в «Долях в проектах» — 336, цифры —
+// пропорциональным шрифтом. В эталоне (экраны «Поставки», «Доли в
+// проектах») ширина столбца — по содержимому, текст и шапка переносятся по
+// словам, числа — вправо моноширинным. Слово не рвётся никогда: если самые
+// длинные слова не помещаются, таблица прокручивается вбок в своей рамке,
+// страница стоит. Только списки разделов — таблицы внутри карточек
+// (строки, которые правят на месте) раскладывает движок.
+.o_action.o_list_view .o_list_renderer .o_list_table {
+  table-layout: auto !important;
+
+  > thead > tr > th {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    white-space: normal !important;
+
+    * {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+    }
+  }
+
+  td.o_data_cell {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+
+    * {
+      white-space: normal !important;
+    }
+  }
+
+  td.o_list_number,
+  td.o_badge_cell {
+    white-space: nowrap !important;
+  }
+
+  td.o_list_number,
+  > tfoot td {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 // ── Выбор меры у графика и сводной ───────────────────────────────────
 //
 // Движок ставит кнопке мер `btn-primary` — у нас это чёрная залитая плашка
