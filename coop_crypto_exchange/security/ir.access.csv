@@ -17,3 +17,5 @@ rule_farm_payout_line_own,Выплаты участнику пула — сво�
 rule_farm_payout_line_admin,Выплаты участнику пула — администратор,coop.farm.payout.line,base.group_system,crud,
 rule_dex_rebate_own,Возврат комиссии DEX — свой,coop.dex.rebate,base.group_user,r,"[('partner_id', '=', user.partner_id.id)]"
 rule_dex_rebate_admin,Возврат комиссии DEX — администратор,coop.dex.rebate,base.group_system,crud,
+rule_crypto_rate_read,Курс цифровых валют — читают участники,coop.crypto.rate,base.group_user,r,
+rule_crypto_rate_admin,Курс цифровых валют — администратор,coop.crypto.rate,base.group_system,crud,

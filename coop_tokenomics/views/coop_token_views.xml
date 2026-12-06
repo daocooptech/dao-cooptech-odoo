@@ -42,14 +42,14 @@
               <div class="o_coop_fact_head">
                 <div class="o_coop_listing_title o_coop_fact_title"><field name="claim_id"/></div>
                 <div>
-                  <div class="o_coop_fact_value"><field name="price_per_unit"/></div>
+                  <div class="o_coop_fact_value"><field name="price_per_unit" options="{'hide_trailing_zeros': true}"/></div>
                   <div class="o_coop_fact_unit">за <field name="unit_label"/></div>
                 </div>
               </div>
               <div class="o_coop_fact_rows">
                 <div class="o_coop_fact_row">
                   <span class="o_coop_fact_key">Осталось</span>
-                  <span class="o_coop_fact_val"><field name="quantity_left"/> <field name="unit_label"/></span>
+                  <span class="o_coop_fact_val"><field name="quantity_left" options="{'hide_trailing_zeros': true}"/> <field name="unit_label"/></span>
                 </div>
                 <div class="o_coop_fact_row">
                   <span class="o_coop_fact_key">Срок</span>
@@ -173,9 +173,9 @@
         <field name="claim_id" string="Требование"/>
         <field name="side" string="Сторона" widget="badge"
                decoration-success="side == 'buy'" decoration-info="side == 'sell'"/>
-        <field name="quantity_left" string="Осталось"/>
+        <field name="quantity_left" string="Осталось" options="{'hide_trailing_zeros': true}"/>
         <field name="unit_label" string="Ед."/>
-        <field name="price_per_unit" string="Цена"/>
+        <field name="price_per_unit" string="Цена" options="{'hide_trailing_zeros': true}"/>
         <field name="premium_percent" string="К выпуску, %" digits="[5, 1]"
                decoration-success="premium_percent &gt; 0"
                decoration-danger="premium_percent &lt; 0"/>
@@ -318,20 +318,24 @@
     <field name="name">coop.token.claim.list</field>
     <field name="model">coop.token.claim</field>
     <field name="arch" type="xml">
+      <!-- Тринадцать колонок на 1100 резали пять из них (замер 06.12,
+           кусок 4 № 356). Поставщик здесь — я или моя организация, качество,
+           место и залог читают в карточке выпуска: они остаются выбором
+           в шапке таблицы. Название переносится, а не обрезается. -->
       <list string="Выпуски токенов">
-        <field name="resource_id" string="Объявление"/>
-        <field name="issuer_id" string="Поставщик"/>
-        <field name="quantity" string="Выпущено"/>
-        <field name="unit_label" string="Ед."/>
-        <field name="quality" string="Качество"/>
-        <field name="delivery_place" string="Место"/>
-        <field name="delivery_date" string="Срок"/>
-        <field name="price_per_unit" string="Цена"/>
-        <field name="total_price" string="Сумма" sum="Всего"/>
-        <field name="deposit_amount" string="Залог"/>
-        <field name="deposit_paid" string="Внесён" widget="boolean_toggle"/>
-        <field name="holder_count" string="Держателей"/>
-        <field name="state" widget="badge"
+        <field name="resource_id" string="Объявление" class="text-wrap"/>
+        <field name="issuer_id" string="Поставщик" optional="hide"/>
+        <field name="quantity" string="Выпущено" width="85px" options="{'hide_trailing_zeros': true}"/>
+        <field name="unit_label" string="Ед." width="50px" optional="hide"/>
+        <field name="quality" string="Качество" optional="hide"/>
+        <field name="delivery_place" string="Место" optional="hide"/>
+        <field name="delivery_date" string="Срок" width="90px"/>
+        <field name="price_per_unit" string="Цена" width="80px" options="{'hide_trailing_zeros': true}"/>
+        <field name="total_price" string="Сумма" sum="Всего" width="100px" options="{'hide_trailing_zeros': true}"/>
+        <field name="deposit_amount" string="Залог" optional="hide"/>
+        <field name="deposit_paid" string="Внесён" widget="boolean_toggle" optional="hide"/>
+        <field name="holder_count" string="Держателей" width="100px" optional="hide"/>
+        <field name="state" width="115px" widget="badge"
                decoration-info="state == 'trading'"
                decoration-success="state == 'settled'"
                decoration-danger="state == 'defaulted'"

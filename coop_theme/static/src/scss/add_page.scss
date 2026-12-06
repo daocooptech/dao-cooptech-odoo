@@ -533,6 +533,11 @@
 }
 
 // ── Ползунок ──
+// Рядом с полем ввода в одной строке (оргсбор, решение 532) ползунок берёт
+// всё свободное место: по своей ширине он сжимался до 43 px.
+// Ввод рядом — узкий: движок растягивает каждое поле строки поровну.
+.o_form_view .o_row > .o_field_widget.o_field_coop_range { flex: 1 1 auto; min-width: 120px; }
+.o_form_view .o_row:has(> .o_field_coop_range) > .o_field_widget.o_field_coop_inline { flex: 0 0 72px; }
 .coop-range {
   display: flex;
   align-items: center;

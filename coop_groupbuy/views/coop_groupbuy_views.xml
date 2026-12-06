@@ -135,6 +135,7 @@
         <field name="city"/>
         <field name="supplier_price" string="Поставщику" optional="hide"/>
         <field name="org_fee_amount" string="Оргсбор" optional="hide"/>
+        <field name="platform_fee_amount" string="Платформе" optional="hide"/>
         <field name="current_price" string="Цена сейчас"/>
         <field name="unit_label" string="Единица"/>
         <field name="total_quantity" string="Набрано"/>
@@ -229,13 +230,21 @@
                 <field name="unit_label" placeholder="кг, шт." widget="coop_inline" readonly="not coop_can_edit"/>
               </div>
               <field name="base_price" widget="coop_inline" readonly="not coop_can_edit"/>
-              <field name="org_fee_percent" widget="coop_inline" readonly="not coop_can_edit"/>
+              <!-- Решение 532: оргсбор вводом или ползунком, 1–200 %. -->
+              <label for="org_fee_percent"/>
+              <div class="o_row">
+                <field name="org_fee_percent" widget="coop_inline" readonly="not coop_can_edit"/>
+                <field name="org_fee_percent" nolabel="1" widget="coop_range"
+                       options="{'min': 1, 'max': 200, 'step': 1}"
+                       invisible="not coop_can_edit"/>
+              </div>
               <!-- Разбивка цены. Владелец требовал её трижды: решения 70
                    и 76 от 8 сентября и ещё раз 22 сентября. Одно число
                    вместо трёх читается как сокрытие — покупатель не
                    понимает, сколько платит кооперативу. -->
               <field name="supplier_price" readonly="1"/>
               <field name="org_fee_amount" readonly="1"/>
+              <field name="platform_fee_amount" readonly="1"/>
               <field name="current_price" readonly="1" class="fw-bold"/>
               <field name="total_quantity" readonly="1"/>
               <field name="progress" widget="progressbar" readonly="1"/>
@@ -296,6 +305,8 @@
                          optional="show"/>
                   <field name="fee_amount" readonly="1" sum="Оргсбор"
                          optional="show"/>
+                  <field name="platform_fee_amount" readonly="1" sum="Платформе"
+                         optional="hide"/>
                   <field name="amount" readonly="1" sum="Всего"/>
                   <field name="state" widget="badge"/>
                   <button name="action_take" type="object" string="Забран"

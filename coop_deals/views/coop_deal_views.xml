@@ -523,6 +523,13 @@
            покупатели — третьим числом в карточке владельца и строкой-ссылкой
            последней в боковой колонке. У нового объявления покупателей нет,
            и строки не видно. -->
+      <!-- Отклики — рядом с просмотрами (решение 533). -->
+      <xpath expr="//li[hasclass('coop-meta_views')]" position="after">
+        <li class="coop-meta_views" invisible="not inquiry_count">
+          <field name="inquiry_count" invisible="1"/>
+          <field name="inquiry_count_display" readonly="1" nolabel="1"/>
+        </li>
+      </xpath>
       <xpath expr="//dl[hasclass('coop-owner_stats')]" position="inside">
         <div>
           <dt>покупателей</dt>

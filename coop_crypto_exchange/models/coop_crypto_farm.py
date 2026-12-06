@@ -188,11 +188,15 @@ class CoopFarmPool(models.Model):
         return self.asset or ''
 
     def _rub_price(self):
-        """Цена единицы в рублях: у рублёвого — 1; у монеты — последняя
-        сделка пары на DEX, иначе середина стакана. Только справочно."""
+        """Цена единицы в рублях: у рублёвого — 1; у монеты — рыночный
+        курс за последние сутки (решение 531), без него — последняя сделка
+        пары на DEX, иначе середина стакана. Только справочно."""
         self.ensure_one()
         if self.kind == 'rub':
             return 1.0
+        market = self.env['coop.crypto.rate'].coop_market_rate(self.asset)
+        if market and not market[2]:
+            return market[0]
         domain = [('asset', '=', self.asset), ('network_id', '=', self.network_id.id)]
         trade = self.env['coop.crypto.trade'].sudo().search(
             domain + [('state', 'in', ('agreed', 'rub_sent', 'done'))], order='date desc', limit=1)

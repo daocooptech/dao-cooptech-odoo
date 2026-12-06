@@ -191,7 +191,7 @@ export class CoopRange extends Component {
 
 registry.category("fields").add("coop_range", {
     component: CoopRange,
-    supportedTypes: ["integer"],
+    supportedTypes: ["integer", "float"],
     extractProps: ({ options }) => ({
         min: options.min || 0,
         max: options.max || 100,

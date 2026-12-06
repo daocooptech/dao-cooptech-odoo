@@ -287,6 +287,10 @@
         <filter name="offer" string="Предложения" domain="[('listing_type', '=', 'offer')]"/>
         <filter name="request" string="Спрос" domain="[('listing_type', '=', 'request')]"/>
         <separator/>
+        <filter name="last14" string="14 дней"
+                domain="[('event_date', '&gt;=', (context_today() - relativedelta(days=13)).strftime('%Y-%m-%d'))]"/>
+        <filter name="last30" string="30 дней"
+                domain="[('event_date', '&gt;=', (context_today() - relativedelta(days=29)).strftime('%Y-%m-%d'))]"/>
         <filter name="event_date" string="Дата" date="event_date"/>
         <filter name="by_step" string="Шаг воронки" context="{'group_by': 'step'}"/>
         <filter name="by_category" string="Рубрика" context="{'group_by': 'category_id'}"/>
@@ -306,6 +310,50 @@
            eval="[(5, 0, 0),
                   (0, 0, {'view_mode': 'graph', 'view_id': ref('view_coop_an_listings_graph')}),
                   (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_coop_an_listings_pivot')})]"/>
+  </record>
+
+  <!--
+    Статистика одного объявления по дням (решение 533): просмотры, избранное,
+    отклики и сделки столбцами, по умолчанию за 30 дней. Открывается кнопкой
+    «Статистика» на странице объявления у хозяина.
+  -->
+  <record id="view_coop_listing_daily_graph" model="ir.ui.view">
+    <field name="name">coop.listing.funnel.graph.daily</field>
+    <field name="model">coop.listing.funnel</field>
+    <field name="arch" type="xml">
+      <graph string="Статистика объявления" type="bar" stacked="True">
+        <field name="event_date" interval="day"/>
+        <field name="step"/>
+      </graph>
+    </field>
+  </record>
+  <record id="action_coop_listing_daily" model="ir.actions.act_window">
+    <field name="name">Статистика объявления</field>
+    <field name="res_model">coop.listing.funnel</field>
+    <field name="view_mode">graph,pivot</field>
+    <field name="search_view_id" ref="view_coop_an_listings_search"/>
+    <!-- Объявление — из адреса (`…/coop.resource/<id>/action-…`), а не из
+         кнопки: иначе после перезагрузки страницы отбор терялся. -->
+    <field name="domain">[('resource_id', '=', active_id)]</field>
+    <!-- Пустые дни движок дорисовывает группой без шага — в легенде
+         появлялась серия «Нет». Без них столбцы — только дни с событиями. -->
+    <field name="context">{'search_default_last30': 1, 'fill_temporal': False}</field>
+    <field name="view_ids"
+           eval="[(5, 0, 0),
+                  (0, 0, {'view_mode': 'graph', 'view_id': ref('view_coop_listing_daily_graph')}),
+                  (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_coop_an_listings_pivot')})]"/>
+  </record>
+  <record id="view_coop_resource_form_stats" model="ir.ui.view">
+    <field name="name">coop.resource.form.stats</field>
+    <field name="model">coop.resource</field>
+    <field name="inherit_id" ref="coop_resources.view_coop_resource_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//ul[hasclass('coop-show_meta')]" position="inside">
+        <li invisible="not coop_can_edit or not id">
+          <button name="action_coop_listing_stats" type="object" class="btn btn-link p-0">Статистика</button>
+        </li>
+      </xpath>
+    </field>
   </record>
 
   <!--

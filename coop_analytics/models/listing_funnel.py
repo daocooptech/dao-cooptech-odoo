@@ -76,3 +76,18 @@ class CoopListingFunnel(models.Model):
               JOIN coop_resource r ON r.id = ev.resource_id
             )
         """ % self._table)
+
+
+class CoopResource(models.Model):
+    _inherit = 'coop.resource'
+
+    def action_coop_listing_stats(self):
+        """Просмотры и отклики объявления по дням (решение 533): хозяину —
+        график за 30 дней, отбором переключается на 14 и на всю жизнь."""
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id(
+            'coop_analytics.action_coop_listing_daily')
+        # Отбор по объявлению — в самом действии через `active_id`: клиент
+        # кладёт его из записи с кнопкой и держит в адресе.
+        return action
+

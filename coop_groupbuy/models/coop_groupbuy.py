@@ -58,6 +58,9 @@ def _rub(value):
 
 _logger = logging.getLogger(__name__)
 
+# Решение 532: десятая часть оргсбора — комиссия платформы.
+PLATFORM_SHARE = 0.10
+
 
 class CoopGroupBuy(models.Model):
     _name = 'coop.groupbuy'
@@ -143,10 +146,14 @@ class CoopGroupBuy(models.Model):
         string='Цена при минимальном объёме', digits=(16, 2), required=True,
         help='Итоговая цена за единицу: оргсбор уже внутри. Из чего она '
              'сложилась, участник видит разбивкой.')
+    # Решение 532: от 1 до 200 %, вводом или ползунком. Процент — наценка
+    # к цене поставщика (кооперативная наценка и оргсбор — одно и то же,
+    # решение 76), а не доля итоговой цены: при доле 200 % поставщику
+    # досталась бы отрицательная цена.
     org_fee_percent = fields.Float(
         string='Оргсбор, %', default=7.0, digits=(5, 2),
-        help='Доля кооператива внутри цены. Кооперативная наценка и '
-             'оргсбор — одно и то же (решение 76).')
+        help='Наценка организатора к цене поставщика, от 1 до 200 %. '
+             'Десятая часть оргсбора — комиссия платформы.')
 
     stop_date = fields.Date(
         string='Стоп', required=True, index=True, tracking=True,
@@ -173,6 +180,11 @@ class CoopGroupBuy(models.Model):
         help='Отказ без причины участник читает как произвол.')
 
     description = fields.Html(string='Условия')
+
+    _org_fee_range = models.Constraint(
+        'check(org_fee_percent >= 1 and org_fee_percent <= 200)',
+        'Оргсбор — от 1 до 200 %.',
+    )
 
     tier_ids = fields.One2many(
         'coop.groupbuy.tier', 'groupbuy_id', string='Уровни цены')
@@ -213,7 +225,12 @@ class CoopGroupBuy(models.Model):
     org_fee_amount = fields.Float(
         string='Оргсбор, ₽', compute='_compute_price_breakdown',
         store=True, digits=(16, 2),
-        help='Сколько с единицы получает кооператив.')
+        help='Сколько с единицы получает организатор вместе с комиссией '
+             'платформы.')
+    platform_fee_amount = fields.Float(
+        string='Комиссия платформы, ₽', compute='_compute_price_breakdown',
+        store=True, digits=(16, 2),
+        help='Десятая часть оргсбора с единицы (решение 532).')
 
     my_quantity = fields.Float(
         string='Мой заказ', compute='_compute_my_order', digits=(16, 3))
@@ -288,8 +305,10 @@ class CoopGroupBuy(models.Model):
         доли. Округляем составляющие, а не итог.
         """
         for record in self:
-            fee = record.current_price * (record.org_fee_percent or 0.0) / 100.0
+            pct = record.org_fee_percent or 0.0
+            fee = record.current_price * pct / (100.0 + pct)
             record.org_fee_amount = round(fee, 2)
+            record.platform_fee_amount = round(fee * PLATFORM_SHARE, 2)
             record.supplier_price = round(record.current_price - fee, 2)
 
     @api.depends_context('uid')
@@ -612,7 +631,12 @@ class CoopGroupBuyOrder(models.Model):
     fee_amount = fields.Float(
         string='Оргсбор', compute='_compute_amount', store=True,
         digits=(16, 2),
-        help='Сколько из вашей суммы получает кооператив.')
+        help='Сколько из вашей суммы получает организатор вместе с '
+             'комиссией платформы.')
+    platform_fee_amount = fields.Float(
+        string='Комиссия платформы', compute='_compute_amount', store=True,
+        digits=(16, 2),
+        help='Десятая часть оргсбора из вашей суммы.')
 
     state = fields.Selection([
         ('draft', 'В сборе'),
@@ -651,6 +675,7 @@ class CoopGroupBuyOrder(models.Model):
             record.supplier_amount = round(
                 record.quantity * buy.supplier_price, 2)
             record.fee_amount = round(record.quantity * buy.org_fee_amount, 2)
+            record.platform_fee_amount = round(record.fee_amount * PLATFORM_SHARE, 2)
 
     @api.model_create_multi
     def create(self, vals_list):

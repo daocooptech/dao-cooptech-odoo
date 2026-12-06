@@ -1006,9 +1006,13 @@ class CoopResourceCatalogFilters(models.Model):
             node = node.parent_id
         # Числа у вариантов считаются по остальным условиям, без выбора
         # рубрики: иначе у соседнего раздела всегда будет ноль.
-        rest = [leaf for leaf in domain or []
-                if not (isinstance(leaf, (list, tuple)) and len(leaf) == 3
-                        and leaf[0] == 'category_id')]
+        # В том же наборе, что показывает каталог: базовое условие действия
+        # («только опубликованные») браузер передаёт в контексте.
+        base = [tuple(leaf) if isinstance(leaf, list) else leaf
+                for leaf in (self.env.context.get('coop_base_domain') or [])]
+        rest = base + [leaf for leaf in domain or []
+                       if not (isinstance(leaf, (list, tuple)) and len(leaf) == 3
+                               and leaf[0] == 'category_id')]
         totals = {}
         for category, count in self._read_group(
                 rest, ['category_id'], ['__count']):
@@ -1032,6 +1036,10 @@ class CoopResourceCatalogFilters(models.Model):
                         'подразделов.' if level == 0 else None,
                 'widget': 'select', 'field': 'category_id',
                 'operator': 'child_of', 'reload': True,
+                # Числа уже с подразделами — общий подсчёт панели считает
+                # только прямые объявления рубрики и у разделов затирал их
+                # нулём (кусок 4 № 356, замер 06.12: 9 из 10 разделов — «0»).
+                'counted': True,
                 'placeholder': 'Любой' if level == 0 else 'Любой подраздел',
                 'options': [{'value': c.id, 'label': c.name,
                              'count': totals.get(c.id, 0)}

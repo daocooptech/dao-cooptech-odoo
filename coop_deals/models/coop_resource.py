@@ -58,6 +58,32 @@ class CoopResource(models.Model):
             'context': {'create': False},
         }
 
+    # ── Отклики (решение 533) ────────────────────────────────────────────
+    #
+    # Отклик — сделка по объявлению: с обращения она и начинается (решение
+    # 451). Число — открытое, как просмотры: сколько людей откликнулось,
+    # видно всем, а кто и на каких условиях — только сторонам сделки.
+    inquiry_count = fields.Integer(
+        string='Откликов', compute='_compute_inquiry_count')
+    inquiry_count_display = fields.Char(
+        string='Отклики', compute='_compute_inquiry_count')
+
+    def _compute_inquiry_count(self):
+        groups = self.env['coop.deal'].sudo()._read_group(
+            [('resource_id', 'in', self.ids)], ['resource_id'], ['__count'])
+        counts = {resource.id: count for resource, count in groups}
+        for resource in self:
+            n = counts.get(resource.id, 0)
+            if n % 10 == 1 and n % 100 != 11:
+                word = 'отклик'
+            elif 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+                word = 'отклика'
+            else:
+                word = 'откликов'
+            resource.inquiry_count = n
+            resource.inquiry_count_display = '%s %s' % (
+                '{:,}'.format(n).replace(',', ' '), word)
+
     # ── Отзывы о владельце ───────────────────────────────────────────────
     #
     # Эталон `ResourcePage` (решение 625): под описанием — сводка оценок
