@@ -694,6 +694,8 @@
                       <field name="project_scope"/>
                       <field name="project_directions"/>
                       <field name="project_area"/>
+                      <field name="interest_region_ids" widget="many2many_tags"/>
+                      <field name="interest_city_ids" widget="many2many_tags"/>
                       <field name="surcharge"/>
                       <field name="surcharge_amount"/>
                       <field name="free_mode"/>

@@ -10,3 +10,4 @@ from . import coop_resource_uom
 from . import coop_resource_image
 from . import coop_resource_view
 from . import coop_resource_share
+from . import coop_region

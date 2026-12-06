@@ -223,6 +223,20 @@ class CoopProjectContribution(models.Model):
         string='Доли выпущены в сеть', readonly=True, copy=False)
     share_mint_tx = fields.Char(string='Транзакция выпуска', readonly=True, copy=False)
 
+    # Снимок проекта на карточке доли — через саму долю, от имени системы.
+    # Ссылка прямо на проект отдавала серую камеру вместо снимка, когда
+    # проект человеку не виден по правам, а его доля в нём видна (41 из
+    # 403 проектов у dashkevich, владелец 06.12.2026: «не везде есть
+    # картинки»). Название проекта на карточке и так показано.
+    project_image_512 = fields.Image(
+        string='Снимок проекта', compute='_compute_project_image_512',
+        compute_sudo=True)
+
+    @api.depends('project_id')
+    def _compute_project_image_512(self):
+        for record in self:
+            record.project_image_512 = record.project_id.image_512
+
     # Зависимости исходной формулы повторены: декоратор переопределения
     # заменяет их, а проекты без долей считает она.
     @api.depends('share_tokens', 'state', 'project_id.share_total',

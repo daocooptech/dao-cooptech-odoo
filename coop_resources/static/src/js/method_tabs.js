@@ -130,8 +130,10 @@ const LAYOUT = {
             ["loss", "seg", "При утрате", { options: LOSS, when: (t) => t.data.contribution === "use" }],
             ["expect", "seg", "Что жду взамен", { options: EXPECT, request: "Что даём взамен" }],
             ["project_scope", "text", "Какие проекты", { ph: "Названия проектов или «любые»" }],
-            ["project_directions", "text", "Направления", { ph: "Например: фермерство, стройка" }],
-            ["project_area", "seg", "Где", { options: AREA }],
+            // Решение 530, вид — владелец 06.12.2026: две колонки «регионы | города»
+            // и галочки направлений вместо «Где» и направлений текстом.
+            ["interest", "geo", "Где интересны проекты"],
+            ["interest_category_ids", "themes", "Направления проектов", { when: (t, w) => w.geo.themes.length }],
         ],
         // `coop-economist` 27.10.2026: доля — только при «долю»; в пользование —
         // от арендной стоимости, а не от оценки вещи.
@@ -187,10 +189,11 @@ export class CoopMethodTabs extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.ui = proxy({ active: false, menu: false, busy: false, ownUnit: false });
+        this.ui = proxy({ active: false, menu: false, busy: false, ownUnit: false, region: false });
         onWillStart(async () => {
             // Единицы — справочник с модерацией (решение 634).
             this.units = await this.orm.call("coop.resource.uom", "coop_choices", []);
+            this.geo = await this.orm.call("coop.region", "coop_interest_tree", []);
             this.methods = await this.orm.searchRead(
                 "coop.resource.method", [], ["name", "code", "sequence"], { order: "sequence, id" });
         });
@@ -298,6 +301,120 @@ export class CoopMethodTabs extends Component {
         // Порядок — как в списке меток, а не как нажимали.
         const ordered = field.opt.options.filter((v) => next.includes(v));
         await term.update({ [field.name]: ordered.join(", ") || false });
+    }
+
+    // ── Где интересны проекты (решение 530) ──────────────────────────────
+    ids(name) {
+        const list = this.term && this.term.data[name];
+        return (list && list.currentIds) || [];
+    }
+
+    /** Регионы слева: у целиком отмеченного — «все», у частично — число городов. */
+    get geoRegions() {
+        const whole = new Set(this.ids("interest_region_ids"));
+        const cities = new Set(this.ids("interest_city_ids"));
+        return this.geo.regions.map((region) => {
+            const picked = region.cities.filter((c) => cities.has(c.id)).length;
+            return { ...region, whole: whole.has(region.id), picked };
+        });
+    }
+
+    /** Открытый справа регион: выбранный, иначе регион города объявления. */
+    get geoRegion() {
+        const regions = this.geo.regions;
+        const city = this.record.data.city;
+        return regions.find((r) => r.id === this.ui.region)
+            || regions.find((r) => r.cities.some((c) => c.name === city))
+            || regions[0];
+    }
+
+    get geoCities() {
+        const region = this.geoRegion;
+        const whole = this.ids("interest_region_ids").includes(region.id);
+        const cities = new Set(this.ids("interest_city_ids"));
+        return region.cities.map((c) => ({ ...c, on: whole || cities.has(c.id) }));
+    }
+
+    get geoWhole() {
+        return this.ids("interest_region_ids").includes(this.geoRegion.id);
+    }
+
+    /** Выбранное чипами: «Татарстан целиком», «Пермь». */
+    get geoChips() {
+        const whole = new Set(this.ids("interest_region_ids"));
+        const cities = new Set(this.ids("interest_city_ids"));
+        const chips = [];
+        for (const region of this.geo.regions) {
+            if (whole.has(region.id)) {
+                chips.push({ key: "r" + region.id, label: region.name + " целиком", region: region.id });
+            } else {
+                for (const c of region.cities.filter((c) => cities.has(c.id))) {
+                    chips.push({ key: "c" + c.id, label: c.name, city: c.id });
+                }
+            }
+        }
+        return chips;
+    }
+
+    async setGeo(regionIds, cityIds) {
+        const term = await this.ensureTerm();
+        if (term) {
+            // Одним изменением: два `set` подряд — onchange первого затирал второй.
+            await term.update({
+                interest_region_ids: [[6, false, regionIds]],
+                interest_city_ids: [[6, false, cityIds]],
+            });
+        }
+    }
+
+    async toggleRegionWhole() {
+        const region = this.geoRegion;
+        const own = new Set(region.cities.map((c) => c.id));
+        const regions = this.ids("interest_region_ids");
+        const cities = this.ids("interest_city_ids").filter((id) => !own.has(id));
+        await this.setGeo(regions.includes(region.id)
+            ? regions.filter((id) => id !== region.id) : [...regions, region.id], cities);
+    }
+
+    async toggleCity(cityId) {
+        const region = this.geoRegion;
+        const own = region.cities.map((c) => c.id);
+        let regions = this.ids("interest_region_ids");
+        let cities = this.ids("interest_city_ids");
+        if (regions.includes(region.id)) {
+            // Снять город из целого региона — остальные остаются отдельными.
+            regions = regions.filter((id) => id !== region.id);
+            cities = [...cities.filter((id) => !own.includes(id)), ...own.filter((id) => id !== cityId)];
+        } else if (cities.includes(cityId)) {
+            cities = cities.filter((id) => id !== cityId);
+        } else {
+            cities = [...cities, cityId];
+            // Отмечены все города региона — это и есть регион целиком.
+            if (own.length > 1 && own.every((id) => cities.includes(id))) {
+                regions = [...regions, region.id];
+                cities = cities.filter((id) => !own.includes(id));
+            }
+        }
+        await this.setGeo(regions, cities);
+    }
+
+    async removeGeoChip(chip) {
+        await this.setGeo(this.ids("interest_region_ids").filter((id) => id !== chip.region),
+                          this.ids("interest_city_ids").filter((id) => id !== chip.city));
+    }
+
+    get themeChips() {
+        const on = new Set(this.ids("interest_category_ids"));
+        return this.geo.themes.map((t) => ({ ...t, on: on.has(t.id) }));
+    }
+
+    async toggleTheme(id) {
+        const term = await this.ensureTerm();
+        if (term) {
+            const on = this.ids("interest_category_ids");
+            await term.update({ interest_category_ids: [[6, false,
+                on.includes(id) ? on.filter((v) => v !== id) : [...on, id]]] });
+        }
     }
 
     async setChoice(name, choice) {

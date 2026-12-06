@@ -4,6 +4,7 @@ import { NotificationPlugin } from "@web/core/notifications/notification_plugin"
 import { useService } from "@web/core/utils/hooks";
 import { coopSort, coopSortOptionsFor, setCoopSort } from "@coop_theme/js/catalog_sort";
 import { Component, onMounted, onWillStart, proxy, t, usePlugin, useProps } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
 import { router } from "@web/core/browser/router";
 import { CoopIcon } from "@coop_theme/js/icons";
 import { COOP_WIDE_SUBTABS } from "@coop_theme/js/shell";
@@ -30,6 +31,17 @@ import { COOP_WIDE_SUBTABS } from "@coop_theme/js/shell";
  * нижнюю шторку.
  */
 export const coopFiltersUi = proxy({ open: false });
+
+// Свёрнутые панели — по разделам, как свёрнутые полосы «Моей страницы»
+// (`bands.js`). Хранилище недоступно — все панели раскрыты.
+const FOLD_KEY = "coop-filters-folded";
+function readFolded() {
+    try {
+        return new Set(JSON.parse(browser.localStorage.getItem(FOLD_KEY) || "[]"));
+    } catch {
+        return new Set();
+    }
+}
 
 export class CoopFilters extends Component {
     static template = "coop_theme.CatalogFilters";
@@ -63,6 +75,8 @@ export class CoopFilters extends Component {
             // не сразу в общем состоянии вида: порядок — такое же поле
             // панели, как остальные, и применяется той же кнопкой.
             order: null,
+            // Свёрнута ли панель — запоминается по разделу (модели).
+            folded: readFolded().has(this.props.resModel),
         });
         onWillStart(async () => {
             await this.load();
@@ -551,5 +565,24 @@ export class CoopFilters extends Component {
 
     toggleOpen() {
         this.ui.open = !this.ui.open;
+    }
+
+    /** Свернуть или раскрыть панель; крестик шторки сюда не относится. */
+    toggleFold(ev) {
+        if (ev?.target?.closest(".o_coop_filters_close")) {
+            return;
+        }
+        this.state.folded = !this.state.folded;
+        const folded = readFolded();
+        if (this.state.folded) {
+            folded.add(this.props.resModel);
+        } else {
+            folded.delete(this.props.resModel);
+        }
+        try {
+            browser.localStorage.setItem(FOLD_KEY, JSON.stringify([...folded]));
+        } catch {
+            // Не сохранилось — панель всё равно свернулась, просто забудется.
+        }
     }
 }

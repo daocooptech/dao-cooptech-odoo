@@ -2,15 +2,25 @@
 <templates xml:space="preserve">
 
   <t t-name="coop_theme.CatalogFilters">
-    <aside class="o_coop_filters" t-att-class="{ 'o_coop_filters_open': this.ui.open }">
+    <aside class="o_coop_filters" t-att-class="{ 'o_coop_filters_open': this.ui.open, 'o_coop_filters_folded': this.state.folded }">
       <!-- Затемнение нижней шторки. Только на узком экране: на большом
            панель стоит колонкой справа и ничего не перекрывает. -->
       <div class="o_coop_filters_scrim" t-if="this.ui.open"
            t-on-click="() => this.toggleOpen()"/>
 
       <div class="o_coop_filters_body" id="coop_filters_body">
-        <div class="o_coop_filters_title">
+        <!-- Заголовок сворачивает панель, как полосы «Моей страницы»
+             (владелец 06.12.2026: «треугольник справа вверху, что бы можно
+             было свернуть / развернуть»). На узком экране панель —
+             шторка, там вместо стрелки крестик. -->
+        <div class="o_coop_filters_title" t-on-click="(ev) => this.toggleFold(ev)">
           Фильтр
+          <button type="button" class="o_coop_filters_fold"
+                  t-att-aria-expanded="this.state.folded ? 'false' : 'true'"
+                  aria-controls="coop_filters_body"
+                  t-att-aria-label="this.state.folded ? 'Развернуть фильтр' : 'Свернуть фильтр'">
+            <CoopIcon name="this.state.folded ? 'chevron-down' : 'chevron-up'" size="14"/>
+          </button>
           <!-- Закрыть шторку, ничего не применяя. Кнопка видна только
                на узком экране: на большом закрывать нечего. -->
           <button type="button" class="o_coop_filters_close"

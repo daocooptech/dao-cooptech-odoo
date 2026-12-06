@@ -56,6 +56,148 @@
     </field>
   </record>
 
+  <!-- Решение 530, уточнение владельца 07.12.2026: ресурсы и навыки,
+       подобранные под открытые потребности, — отдельным блоком: на
+       карточке проекта (в «Участии в проекте»), в «Управлении проектом»,
+       на страницах ресурса и навыка — ниже описания. -->
+  <record id="view_coop_project_form_offered_resources" model="ir.ui.view">
+    <field name="name">coop.project.form.offered.resources</field>
+    <field name="model">coop.project</field>
+    <field name="inherit_id" ref="coop_projects.view_coop_project_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[hasclass('o_coop_needs')]" position="inside">
+        <field name="coop_offered_count" invisible="1"/>
+        <field name="coop_offered_skill_count" invisible="1"/>
+        <div class="o_coop_needs_group" invisible="not coop_offered_count">
+          <div class="o_coop_needs_title">Предлагают ресурсы к участию ·
+            <field name="coop_offered_count" readonly="1"/></div>
+          <field name="coop_offered_resource_ids" nolabel="1" readonly="1">
+            <list class="o_coop_needs_list" create="false" delete="false">
+              <field name="name" string="Ресурс"/>
+              <field name="owner_id" string="Предлагает" options="{'no_open': True}"/>
+              <field name="city" string="Город"/>
+              <field name="price" string="Оценка" widget="monetary"/>
+              <field name="currency_id" column_invisible="1"/>
+            </list>
+          </field>
+        </div>
+        <div class="o_coop_needs_group" invisible="not coop_offered_skill_count">
+          <div class="o_coop_needs_title">Предлагают навыки и услуги ·
+            <field name="coop_offered_skill_count" readonly="1"/></div>
+          <field name="coop_offered_skill_ids" nolabel="1" readonly="1">
+            <list class="o_coop_needs_list" create="false" delete="false">
+              <field name="name" string="Навык или услуга"/>
+              <field name="partner_id" string="Предлагает" options="{'no_open': True}"/>
+              <field name="city" string="Город"/>
+              <field name="rate_display" string="Ставка"/>
+            </list>
+          </field>
+        </div>
+      </xpath>
+    </field>
+  </record>
+
+  <record id="view_project_manage_offered" model="ir.ui.view">
+    <field name="name">project.project.manage.offered</field>
+    <field name="model">project.project</field>
+    <field name="inherit_id" ref="coop_projects.view_project_project_form_offers"/>
+    <field name="arch" type="xml">
+      <xpath expr="//h3[hasclass('o_coop_pm_title')][text()='Заявки на потребности']/.." position="after">
+        <div class="o_coop_pm_block" invisible="not coop_card_offered_count and not coop_card_offered_skill_count">
+          <h3 class="o_coop_pm_title">Предлагают к участию</h3>
+          <p class="text-muted mb-2">Готовы участвовать и подходят под открытые потребности: ресурсы той же рубрики, навыки и услуги той же специализации.</p>
+          <div class="o_coop_needs o_coop_pm_offered">
+        <field name="coop_card_offered_count" invisible="1"/>
+        <field name="coop_card_offered_skill_count" invisible="1"/>
+        <div class="o_coop_needs_group" invisible="not coop_card_offered_count">
+          <div class="o_coop_needs_title">Предлагают ресурсы к участию ·
+            <field name="coop_card_offered_count" readonly="1"/></div>
+          <field name="coop_card_offered_resource_ids" nolabel="1" readonly="1">
+            <list class="o_coop_needs_list" create="false" delete="false">
+              <field name="name" string="Ресурс"/>
+              <field name="owner_id" string="Предлагает" options="{'no_open': True}"/>
+              <field name="city" string="Город"/>
+              <field name="price" string="Оценка" widget="monetary"/>
+              <field name="currency_id" column_invisible="1"/>
+            </list>
+          </field>
+        </div>
+        <div class="o_coop_needs_group" invisible="not coop_card_offered_skill_count">
+          <div class="o_coop_needs_title">Предлагают навыки и услуги ·
+            <field name="coop_card_offered_skill_count" readonly="1"/></div>
+          <field name="coop_card_offered_skill_ids" nolabel="1" readonly="1">
+            <list class="o_coop_needs_list" create="false" delete="false">
+              <field name="name" string="Навык или услуга"/>
+              <field name="partner_id" string="Предлагает" options="{'no_open': True}"/>
+              <field name="city" string="Город"/>
+              <field name="rate_display" string="Ставка"/>
+            </list>
+          </field>
+        </div>
+          </div>
+        </div>
+      </xpath>
+    </field>
+  </record>
+
+  <record id="view_coop_resource_form_fit_projects" model="ir.ui.view">
+    <field name="name">coop.resource.form.fit.projects</field>
+    <field name="model">coop.resource</field>
+    <field name="inherit_id" ref="coop_resources.view_coop_resource_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//section[hasclass('coop-show_block')][h2='Описание']" position="after">
+        <section class="coop-show_block" invisible="not coop_fit_project_count">
+          <field name="coop_fit_project_count" invisible="1"/>
+          <h2>Подходящие проекты · <field name="coop_fit_project_count" readonly="1" class="d-inline"/></h2>
+          <p class="text-muted">Идущие проекты, которым это нужно сейчас.</p>
+          <field name="coop_fit_project_ids" nolabel="1" readonly="1">
+            <list class="o_coop_needs_list" create="false" delete="false">
+              <field name="name" string="Проект"/>
+              <field name="city" string="Город"/>
+              <field name="state" string="Состояние"/>
+            </list>
+          </field>
+        </section>
+      </xpath>
+    </field>
+  </record>
+
+  <record id="view_coop_skill_form_fit_projects" model="ir.ui.view">
+    <field name="name">coop.skill.offer.form.fit.projects</field>
+    <field name="model">coop.skill.offer</field>
+    <field name="inherit_id" ref="coop_skills.view_coop_skill_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//section[hasclass('coop-show_block')][h2='Чем могу помочь']" position="after">
+        <section class="coop-show_block" invisible="not coop_fit_project_count">
+          <field name="coop_fit_project_count" invisible="1"/>
+          <h2>Подходящие проекты · <field name="coop_fit_project_count" readonly="1" class="d-inline"/></h2>
+          <p class="text-muted">Идущие проекты, которым это нужно сейчас.</p>
+          <field name="coop_fit_project_ids" nolabel="1" readonly="1">
+            <list class="o_coop_needs_list" create="false" delete="false">
+              <field name="name" string="Проект"/>
+              <field name="city" string="Город"/>
+              <field name="state" string="Состояние"/>
+            </list>
+          </field>
+        </section>
+      </xpath>
+    </field>
+  </record>
+
+  <!-- Решение 530: направления интересных проектов — темы каталога проектов,
+       под географией в условиях «Участие в проекте». -->
+  <record id="view_coop_resource_form_interest_categories" model="ir.ui.view">
+    <field name="name">coop.resource.form.interest.categories</field>
+    <field name="model">coop.resource</field>
+    <field name="inherit_id" ref="coop_resources.view_coop_resource_add"/>
+    <field name="arch" type="xml">
+      <field name="interest_city_ids" position="after">
+        <field name="interest_category_ids" widget="many2many_tags"
+               options="{'no_create': True}"/>
+      </field>
+    </field>
+  </record>
+
   <!-- Пометка на карточке каталога. Решение владельца от 2026-09-14:
        потребности стоят в общем спросе, но видно, что это проект.
        Иначе откликнувшийся не понимает, во что входит: частное «ищу

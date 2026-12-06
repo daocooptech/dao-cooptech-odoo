@@ -1038,7 +1038,7 @@
   <!-- Пункт с вложенными — вкладки на странице (`CoopTabs`, `subtabs`). -->
   <menuitem id="menu_coop_my_projects_root" name="Мои проекты"
             parent="menu_coop_projects_root" action="action_coop_my_projects"
-            sequence="12"/>
+            sequence="6"/>
   <menuitem id="menu_coop_my_projects" name="Я инициатор"
             parent="menu_coop_my_projects_root" action="action_coop_my_projects"
             sequence="10"/>

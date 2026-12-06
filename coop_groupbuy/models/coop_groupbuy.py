@@ -58,8 +58,9 @@ def _rub(value):
 
 _logger = logging.getLogger(__name__)
 
-# Решение 532: десятая часть оргсбора — комиссия платформы.
-PLATFORM_SHARE = 0.10
+# Комиссия платформы — 5 % оргсбора: решение 532 (было 10 %), уточнено
+# владельцем 13.11.2026 (решение 674: «загрубил 10% давай сделаем 5%»).
+PLATFORM_SHARE = 0.05
 
 
 class CoopGroupBuy(models.Model):
@@ -153,7 +154,7 @@ class CoopGroupBuy(models.Model):
     org_fee_percent = fields.Float(
         string='Оргсбор, %', default=7.0, digits=(5, 2),
         help='Наценка организатора к цене поставщика, от 1 до 200 %. '
-             'Десятая часть оргсбора — комиссия платформы.')
+             '5 % оргсбора — комиссия платформы.')
 
     stop_date = fields.Date(
         string='Стоп', required=True, index=True, tracking=True,
@@ -230,7 +231,7 @@ class CoopGroupBuy(models.Model):
     platform_fee_amount = fields.Float(
         string='Комиссия платформы, ₽', compute='_compute_price_breakdown',
         store=True, digits=(16, 2),
-        help='Десятая часть оргсбора с единицы (решение 532).')
+        help='5 % оргсбора с единицы (решения 532, 674).')
 
     my_quantity = fields.Float(
         string='Мой заказ', compute='_compute_my_order', digits=(16, 3))
@@ -636,7 +637,7 @@ class CoopGroupBuyOrder(models.Model):
     platform_fee_amount = fields.Float(
         string='Комиссия платформы', compute='_compute_amount', store=True,
         digits=(16, 2),
-        help='Десятая часть оргсбора из вашей суммы.')
+        help='5 % оргсбора из вашей суммы.')
 
     state = fields.Selection([
         ('draft', 'В сборе'),

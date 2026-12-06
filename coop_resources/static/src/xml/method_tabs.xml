@@ -110,7 +110,7 @@
         <div class="coop-add_row coop-mtabs_grid">
           <t t-foreach="this.extraFields" t-as="field" t-key="field.name">
             <div class="coop-add_field"
-                 t-att-class="{ 'coop-mtabs_wide': ['seg', 'chips'].includes(field.kind) }">
+                 t-att-class="{ 'coop-mtabs_wide': ['seg', 'chips', 'geo', 'themes'].includes(field.kind) }">
               <label t-out="field.label"/>
               <div class="coop-seg" t-if="field.kind === 'seg'">
                 <t t-foreach="field.opt.options" t-as="choice" t-key="choice[0]">
@@ -118,6 +118,62 @@
                           t-att-class="{ 'coop-seg_on': this.value(field.name) === choice[0] }"
                           t-att-disabled="this.props.readonly"
                           t-on-click="() => this.setChoice(field.name, choice[0])" t-out="choice[1]"/>
+                </t>
+              </div>
+              <div class="coop-geo" t-elif="field.kind === 'geo'">
+                <div class="coop-geo_cols">
+                  <ul class="coop-geo_regions" role="listbox" aria-label="Регионы">
+                    <t t-foreach="this.geoRegions" t-as="region" t-key="region.id">
+                      <li t-if="region.abroad and !this.geoRegions[region_index - 1].abroad"
+                          class="coop-geo_sep">Другие страны</li>
+                      <li>
+                        <button type="button" class="coop-geo_region"
+                                t-att-class="{ 'coop-geo_region_open': region.id === this.geoRegion.id }"
+                                t-att-aria-selected="region.id === this.geoRegion.id ? 'true' : 'false'"
+                                t-on-click="() => this.ui.region = region.id">
+                          <span t-out="region.name"/>
+                          <span class="coop-geo_count" t-if="region.whole">все</span>
+                          <span class="coop-geo_count" t-elif="region.picked" t-out="region.picked"/>
+                        </button>
+                      </li>
+                    </t>
+                  </ul>
+                  <div class="coop-geo_cities">
+                    <div class="coop-geo_head" t-out="this.geoRegion.name"/>
+                    <label class="coop-geo_check coop-geo_all">
+                      <input type="checkbox" t-att-checked="this.geoWhole"
+                             t-att-disabled="this.props.readonly"
+                             t-on-change="() => this.toggleRegionWhole()"/>
+                      <span>Весь регион</span>
+                    </label>
+                    <label class="coop-geo_check" t-foreach="this.geoCities" t-as="city" t-key="city.id">
+                      <input type="checkbox" t-att-checked="city.on"
+                             t-att-disabled="this.props.readonly"
+                             t-on-change="() => this.toggleCity(city.id)"/>
+                      <span t-out="city.name"/>
+                    </label>
+                  </div>
+                </div>
+                <div class="coop-geo_picked">
+                  <t t-if="this.geoChips.length">
+                    <span class="coop-geo_label">Выбрано:</span>
+                    <span class="coop-geo_chip" t-foreach="this.geoChips" t-as="chip" t-key="chip.key">
+                      <t t-out="chip.label"/>
+                      <button type="button" class="coop-geo_x" t-if="!this.props.readonly"
+                              t-att-aria-label="'Убрать ' + chip.label"
+                              t-on-click="() => this.removeGeoChip(chip)">×</button>
+                    </span>
+                  </t>
+                  <span class="coop-geo_label" t-else="">Ничего не отмечено — интересны проекты везде</span>
+                </div>
+              </div>
+              <div class="coop-mtabs_chips" t-elif="field.kind === 'themes'">
+                <t t-foreach="this.themeChips" t-as="chip" t-key="chip.id">
+                  <button type="button" class="coop-mtabs_chip"
+                          t-att-class="{ 'coop-mtabs_chip_on': chip.on }"
+                          t-att-aria-pressed="chip.on ? 'true' : 'false'"
+                          t-att-disabled="this.props.readonly"
+                          t-on-click="() => this.toggleTheme(chip.id)" t-out="chip.name"/>
                 </t>
               </div>
               <div class="coop-mtabs_chips" t-elif="field.kind === 'chips'">

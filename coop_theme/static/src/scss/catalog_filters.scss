@@ -45,6 +45,44 @@
   text-transform: uppercase;
   color: var(--coop-slate-light, #8f8f88);
   margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+// Стрелка свёртки — как у полос «Моей страницы» (`.o_coop_band_arrow`).
+.o_coop_filters_fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px -4px -4px 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--coop-slate, #4a4a44);
+
+  &:hover {
+    background: var(--coop-paper, #f4f4f0);
+  }
+}
+
+// Свёрнута — остаётся одна строка заголовка. Только на большом окне: до
+// 900 панель — шторка, и свёртка там не действует.
+@media (min-width: 901px) {
+  .o_coop_filters_folded .o_coop_filters_body {
+    > :not(.o_coop_filters_title) {
+      display: none !important;
+    }
+
+    > .o_coop_filters_title {
+      margin-bottom: 0;
+    }
+  }
 }
 
 .o_coop_field {
@@ -359,6 +397,11 @@
 // (`theme.css`: `.filter-panel { position: fixed; bottom: 0;
 // max-height: 82vh; transform: translateY(100%) }`).
 @media (max-width: 900px) {
+  // Шторка: закрывается крестиком, свёртка ей не нужна.
+  .o_coop_filters_fold {
+    display: none;
+  }
+
   // Сама колонка места не занимает вовсе: всё её содержимое либо скрыто,
   // либо выведено из потока.
   .o_coop_filters {

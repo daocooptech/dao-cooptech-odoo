@@ -42,6 +42,16 @@ class CoopProjectProfit(models.Model):
         'coop.project', string='Проект', required=True, index=True,
         ondelete='cascade', tracking=True,
         domain=[('kind', 'in', ['commercial', 'dao'])])
+    # Снимок проекта — от имени системы: прямая ссылка давала серую
+    # камеру там, где проект человеку не виден (см. долю, № 505).
+    project_image_512 = fields.Image(
+        string='Снимок проекта', compute='_compute_project_image_512',
+        compute_sudo=True)
+
+    @api.depends('project_id')
+    def _compute_project_image_512(self):
+        for record in self:
+            record.project_image_512 = record.project_id.image_512
     project_kind = fields.Selection(
         related='project_id.kind', string='Вид проекта', store=True)
     initiator_id = fields.Many2one(

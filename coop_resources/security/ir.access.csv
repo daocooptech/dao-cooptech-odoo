@@ -40,3 +40,7 @@ access_resource_view_system,Просмотры объявлений — адми
 rule_resource_share_read,Совладельцы ресурса — чтение,coop.resource.share,base.group_user,r,
 rule_resource_share_own,Совладельцев и доли ведёт разместивший объявление,coop.resource.share,base.group_user,cud,"[('resource_id.owner_id', 'in', user.coop_publisher_partner_ids.ids)]"
 rule_resource_share_system,Совладельцы ресурса — администратор,coop.resource.share,base.group_system,crud,
+access_region_user,Регионы — чтение,coop.region,base.group_user,r,
+access_region_admin,Регионы — ведение,coop.region,coop_base.group_coop_platform,crud,
+access_city_user,Города — чтение,coop.city,base.group_user,r,
+access_city_admin,Города — ведение,coop.city,coop_base.group_coop_platform,crud,

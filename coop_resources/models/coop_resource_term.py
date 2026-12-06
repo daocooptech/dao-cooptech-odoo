@@ -134,6 +134,18 @@ class CoopResourceTerm(models.Model):
         ('region', 'город и область'),
         ('country', 'по всей стране'),
     ], string='Где')
+    # Решение 530: где интересны проекты — целыми регионами и отдельными
+    # городами (вид — две колонки «регионы | города», владелец 06.12.2026).
+    # Отмеченный регион берёт все свои города; город отмечают, только если
+    # его регион не отмечен целиком.
+    interest_region_ids = fields.Many2many(
+        'coop.region', 'coop_resource_term_region_rel', 'term_id', 'region_id',
+        string='Регионы целиком')
+    interest_city_ids = fields.Many2many(
+        'coop.city', 'coop_resource_term_city_rel', 'term_id', 'city_id',
+        string='Отдельные города')
+    interest_text = fields.Char(string='Где интересны проекты',
+                                compute='_compute_interest_text')
     # В пользование — доля от арендной стоимости: ставка × срок
     # (`coop-economist` 27.10.2026); срок — `months`.
     use_rate = fields.Monetary(string='Ставка в месяц')
@@ -235,9 +247,30 @@ class CoopResourceTerm(models.Model):
                  (self.bulk3_qty, self.bulk3_price)]
         return sorted((q, p) for q, p in tiers if q and p)
 
-    def _coop_area_text(self):
-        """«Бийск и область» — с городом объявления, без него — словами."""
+    @api.depends('interest_region_ids', 'interest_city_ids')
+    def _compute_interest_text(self):
+        for term in self:
+            regions = term.interest_region_ids
+            cities = term.interest_city_ids.filtered(lambda c: c.region_id not in regions)
+            term.interest_text = ', '.join(
+                ['%s целиком' % r.name for r in regions] + cities.mapped('name')) or False
+
+    def _coop_directions_text(self):
+        """Направления интересных проектов; «Проекты» дают отмеченные темы."""
         self.ensure_one()
+        return self.project_directions or ''
+
+    def _coop_interest_cities(self):
+        """Все города, проекты которых интересны: регионы целиком и отдельные."""
+        self.ensure_one()
+        return self.interest_region_ids.city_ids | self.interest_city_ids
+
+    def _coop_area_text(self):
+        """Где интересны проекты: по отмеченным регионам и городам (530),
+        без них — по старому «Где»: «Бийск и область» или словами."""
+        self.ensure_one()
+        if self.interest_text:
+            return self.interest_text
         city = self.resource_id.city
         if city and self.project_area == 'city':
             return 'только %s' % city
@@ -254,7 +287,7 @@ class CoopResourceTerm(models.Model):
                  'max_term', 'operator', 'included', 'available_from', 'long_discount',
                  'down_pct', 'months', 'pay_every', 'markup_pct', 'ownership', 'buyout',
                  'payment_manual', 'lessor', 'lessor_name', 'insurance', 'contribution', 'expect',
-                 'project_scope', 'project_directions', 'project_area', 'surcharge', 'surcharge_amount', 'free_mode', 'free_to',
+                 'project_scope', 'project_directions', 'project_area', 'interest_region_ids', 'interest_city_ids', 'surcharge', 'surcharge_amount', 'free_mode', 'free_to',
                  'vat', 'seller_name', 'use_rate', 'repairs', 'loss')
     def _compute_summary(self):
         for term in self:
@@ -350,9 +383,10 @@ class CoopResourceTerm(models.Model):
                 parts.append('взамен — %s' % term._label('expect'))
             if term.project_scope:
                 parts.append('проекты: %s' % term.project_scope)
-            if term.project_directions:
-                parts.append('направления: %s' % term.project_directions)
-            if term.project_area:
+            directions = term._coop_directions_text()
+            if directions:
+                parts.append('направления: %s' % directions)
+            if term.project_area or term.interest_text:
                 parts.append('где: %s' % term._coop_area_text())
         if code == 'barter' and term.surcharge in ('pay', 'want'):
             parts.append(term._label('surcharge') + (
@@ -464,8 +498,11 @@ class CoopResource(models.Model):
         for resource in self:
             have = resource.term_ids
             wanted = resource.method_ids
-            have.filtered(lambda t: t.method_id not in wanted).sudo().unlink()
-            missing = wanted - have.method_id
+            gone = have.filtered(lambda t: t.method_id not in wanted)
+            kept = have - gone
+            gone.sudo().unlink()
+            # Способы — только у оставшихся: у удалённых строк поле не прочесть.
+            missing = wanted - kept.method_id
             if missing:
                 Term.create([{'resource_id': resource.id, 'method_id': method.id}
                              for method in missing])

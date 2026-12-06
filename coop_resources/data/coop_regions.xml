@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Справочник «регион → город» (решение 530): города всех записей платформы. -->
+<odoo noupdate="1">
+    <record id="region_01" model="coop.region"><field name="name">Москва и Московская область</field><field name="sequence">10</field></record>
+    <record id="city_01_1" model="coop.city"><field name="name">Москва</field><field name="region_id" ref="region_01"/></record>
+    <record id="region_02" model="coop.region"><field name="name">Санкт-Петербург и Ленинградская область</field><field name="sequence">20</field></record>
+    <record id="city_02_1" model="coop.city"><field name="name">Санкт-Петербург</field><field name="region_id" ref="region_02"/></record>
+    <record id="region_03" model="coop.region"><field name="name">Алтайский край</field><field name="sequence">30</field></record>
+    <record id="city_03_1" model="coop.city"><field name="name">Барнаул</field><field name="region_id" ref="region_03"/><field name="aliases">Алтайский край</field></record>
+    <record id="region_04" model="coop.region"><field name="name">Архангельская область</field><field name="sequence">40</field></record>
+    <record id="city_04_1" model="coop.city"><field name="name">Архангельск</field><field name="region_id" ref="region_04"/></record>
+    <record id="region_05" model="coop.region"><field name="name">Астраханская область</field><field name="sequence">50</field></record>
+    <record id="city_05_1" model="coop.city"><field name="name">Астрахань</field><field name="region_id" ref="region_05"/></record>
+    <record id="region_06" model="coop.region"><field name="name">Башкортостан</field><field name="sequence">60</field></record>
+    <record id="city_06_1" model="coop.city"><field name="name">Уфа</field><field name="region_id" ref="region_06"/></record>
+    <record id="region_07" model="coop.region"><field name="name">Волгоградская область</field><field name="sequence">70</field></record>
+    <record id="city_07_1" model="coop.city"><field name="name">Волгоград</field><field name="region_id" ref="region_07"/></record>
+    <record id="region_08" model="coop.region"><field name="name">Вологодская область</field><field name="sequence">80</field></record>
+    <record id="city_08_1" model="coop.city"><field name="name">Вологда</field><field name="region_id" ref="region_08"/></record>
+    <record id="region_09" model="coop.region"><field name="name">Воронежская область</field><field name="sequence">90</field></record>
+    <record id="city_09_1" model="coop.city"><field name="name">Воронеж</field><field name="region_id" ref="region_09"/></record>
+    <record id="region_10" model="coop.region"><field name="name">Дагестан</field><field name="sequence">100</field></record>
+    <record id="city_10_1" model="coop.city"><field name="name">Дербент</field><field name="region_id" ref="region_10"/></record>
+    <record id="region_11" model="coop.region"><field name="name">Иркутская область</field><field name="sequence">110</field></record>
+    <record id="city_11_1" model="coop.city"><field name="name">Иркутск</field><field name="region_id" ref="region_11"/></record>
+    <record id="region_12" model="coop.region"><field name="name">Калининградская область</field><field name="sequence">120</field></record>
+    <record id="city_12_1" model="coop.city"><field name="name">Калининград</field><field name="region_id" ref="region_12"/></record>
+    <record id="region_13" model="coop.region"><field name="name">Калужская область</field><field name="sequence">130</field></record>
+    <record id="city_13_1" model="coop.city"><field name="name">Калуга</field><field name="region_id" ref="region_13"/></record>
+    <record id="region_14" model="coop.region"><field name="name">Кемеровская область — Кузбасс</field><field name="sequence">140</field></record>
+    <record id="city_14_1" model="coop.city"><field name="name">Кемерово</field><field name="region_id" ref="region_14"/></record>
+    <record id="region_15" model="coop.region"><field name="name">Кировская область</field><field name="sequence">150</field></record>
+    <record id="city_15_1" model="coop.city"><field name="name">Киров</field><field name="region_id" ref="region_15"/></record>
+    <record id="region_16" model="coop.region"><field name="name">Костромская область</field><field name="sequence">160</field></record>
+    <record id="city_16_1" model="coop.city"><field name="name">Кострома</field><field name="region_id" ref="region_16"/></record>
+    <record id="region_17" model="coop.region"><field name="name">Краснодарский край</field><field name="sequence">170</field></record>
+    <record id="city_17_1" model="coop.city"><field name="name">Краснодар</field><field name="region_id" ref="region_17"/></record>
+    <record id="city_17_2" model="coop.city"><field name="name">Сочи</field><field name="region_id" ref="region_17"/></record>
+    <record id="region_18" model="coop.region"><field name="name">Красноярский край</field><field name="sequence">180</field></record>
+    <record id="city_18_1" model="coop.city"><field name="name">Красноярск</field><field name="region_id" ref="region_18"/></record>
+    <record id="region_19" model="coop.region"><field name="name">Курская область</field><field name="sequence">190</field></record>
+    <record id="city_19_1" model="coop.city"><field name="name">Курск</field><field name="region_id" ref="region_19"/></record>
+    <record id="region_20" model="coop.region"><field name="name">Мурманская область</field><field name="sequence">200</field></record>
+    <record id="city_20_1" model="coop.city"><field name="name">Мурманск</field><field name="region_id" ref="region_20"/></record>
+    <record id="region_21" model="coop.region"><field name="name">Нижегородская область</field><field name="sequence">210</field></record>
+    <record id="city_21_1" model="coop.city"><field name="name">Нижний Новгород</field><field name="region_id" ref="region_21"/></record>
+    <record id="region_22" model="coop.region"><field name="name">Новосибирская область</field><field name="sequence">220</field></record>
+    <record id="city_22_1" model="coop.city"><field name="name">Новосибирск</field><field name="region_id" ref="region_22"/></record>
+    <record id="region_23" model="coop.region"><field name="name">Омская область</field><field name="sequence">230</field></record>
+    <record id="city_23_1" model="coop.city"><field name="name">Омск</field><field name="region_id" ref="region_23"/></record>
+    <record id="region_24" model="coop.region"><field name="name">Оренбургская область</field><field name="sequence">240</field></record>
+    <record id="city_24_1" model="coop.city"><field name="name">Орск</field><field name="region_id" ref="region_24"/><field name="aliases">Orsk</field></record>
+    <record id="region_25" model="coop.region"><field name="name">Пермский край</field><field name="sequence">250</field></record>
+    <record id="city_25_1" model="coop.city"><field name="name">Пермь</field><field name="region_id" ref="region_25"/></record>
+    <record id="region_26" model="coop.region"><field name="name">Приморский край</field><field name="sequence">260</field></record>
+    <record id="city_26_1" model="coop.city"><field name="name">Владивосток</field><field name="region_id" ref="region_26"/></record>
+    <record id="region_27" model="coop.region"><field name="name">Псковская область</field><field name="sequence">270</field></record>
+    <record id="city_27_1" model="coop.city"><field name="name">Псков</field><field name="region_id" ref="region_27"/></record>
+    <record id="region_28" model="coop.region"><field name="name">Ростовская область</field><field name="sequence">280</field></record>
+    <record id="city_28_1" model="coop.city"><field name="name">Ростов-на-Дону</field><field name="region_id" ref="region_28"/></record>
+    <record id="region_29" model="coop.region"><field name="name">Рязанская область</field><field name="sequence">290</field></record>
+    <record id="city_29_1" model="coop.city"><field name="name">Рязань</field><field name="region_id" ref="region_29"/></record>
+    <record id="region_30" model="coop.region"><field name="name">Самарская область</field><field name="sequence">300</field></record>
+    <record id="city_30_1" model="coop.city"><field name="name">Самара</field><field name="region_id" ref="region_30"/></record>
+    <record id="region_31" model="coop.region"><field name="name">Саратовская область</field><field name="sequence">310</field></record>
+    <record id="city_31_1" model="coop.city"><field name="name">Саратов</field><field name="region_id" ref="region_31"/></record>
+    <record id="region_32" model="coop.region"><field name="name">Свердловская область</field><field name="sequence">320</field></record>
+    <record id="city_32_1" model="coop.city"><field name="name">Екатеринбург</field><field name="region_id" ref="region_32"/></record>
+    <record id="city_32_2" model="coop.city"><field name="name">Нижний Тагил</field><field name="region_id" ref="region_32"/></record>
+    <record id="region_33" model="coop.region"><field name="name">Татарстан</field><field name="sequence">330</field></record>
+    <record id="city_33_1" model="coop.city"><field name="name">Казань</field><field name="region_id" ref="region_33"/></record>
+    <record id="region_34" model="coop.region"><field name="name">Тверская область</field><field name="sequence">340</field></record>
+    <record id="city_34_1" model="coop.city"><field name="name">Тверь</field><field name="region_id" ref="region_34"/></record>
+    <record id="region_35" model="coop.region"><field name="name">Тульская область</field><field name="sequence">350</field></record>
+    <record id="city_35_1" model="coop.city"><field name="name">Тула</field><field name="region_id" ref="region_35"/></record>
+    <record id="region_36" model="coop.region"><field name="name">Тюменская область</field><field name="sequence">360</field></record>
+    <record id="city_36_1" model="coop.city"><field name="name">Тюмень</field><field name="region_id" ref="region_36"/></record>
+    <record id="city_36_2" model="coop.city"><field name="name">Тобольск</field><field name="region_id" ref="region_36"/></record>
+    <record id="city_36_3" model="coop.city"><field name="name">Ишим</field><field name="region_id" ref="region_36"/></record>
+    <record id="region_37" model="coop.region"><field name="name">Удмуртия</field><field name="sequence">370</field></record>
+    <record id="city_37_1" model="coop.city"><field name="name">Ижевск</field><field name="region_id" ref="region_37"/></record>
+    <record id="region_38" model="coop.region"><field name="name">Хабаровский край</field><field name="sequence">380</field></record>
+    <record id="city_38_1" model="coop.city"><field name="name">Хабаровск</field><field name="region_id" ref="region_38"/></record>
+    <record id="region_39" model="coop.region"><field name="name">Челябинская область</field><field name="sequence">390</field></record>
+    <record id="city_39_1" model="coop.city"><field name="name">Челябинск</field><field name="region_id" ref="region_39"/></record>
+    <record id="city_39_2" model="coop.city"><field name="name">Магнитогорск</field><field name="region_id" ref="region_39"/></record>
+    <record id="region_40" model="coop.region"><field name="name">Ярославская область</field><field name="sequence">400</field></record>
+    <record id="city_40_1" model="coop.city"><field name="name">Ярославль</field><field name="region_id" ref="region_40"/></record>
+    <record id="region_41" model="coop.region"><field name="name">Армения</field><field name="sequence">10</field><field name="abroad" eval="True"/></record>
+    <record id="city_41_1" model="coop.city"><field name="name">Ереван</field><field name="region_id" ref="region_41"/></record>
+    <record id="region_42" model="coop.region"><field name="name">Беларусь</field><field name="sequence">20</field><field name="abroad" eval="True"/></record>
+    <record id="city_42_1" model="coop.city"><field name="name">Минск</field><field name="region_id" ref="region_42"/></record>
+    <record id="region_43" model="coop.region"><field name="name">Германия</field><field name="sequence">30</field><field name="abroad" eval="True"/></record>
+    <record id="city_43_1" model="coop.city"><field name="name">Берлин</field><field name="region_id" ref="region_43"/></record>
+    <record id="region_44" model="coop.region"><field name="name">Грузия</field><field name="sequence">40</field><field name="abroad" eval="True"/></record>
+    <record id="city_44_1" model="coop.city"><field name="name">Тбилиси</field><field name="region_id" ref="region_44"/></record>
+    <record id="region_45" model="coop.region"><field name="name">Индия</field><field name="sequence">50</field><field name="abroad" eval="True"/></record>
+    <record id="city_45_1" model="coop.city"><field name="name">Бангалор</field><field name="region_id" ref="region_45"/></record>
+    <record id="region_46" model="coop.region"><field name="name">Казахстан</field><field name="sequence">60</field><field name="abroad" eval="True"/></record>
+    <record id="city_46_1" model="coop.city"><field name="name">Астана</field><field name="region_id" ref="region_46"/></record>
+    <record id="city_46_2" model="coop.city"><field name="name">Алматы</field><field name="region_id" ref="region_46"/></record>
+    <record id="region_47" model="coop.region"><field name="name">Китай</field><field name="sequence">70</field><field name="abroad" eval="True"/></record>
+    <record id="city_47_1" model="coop.city"><field name="name">Шанхай</field><field name="region_id" ref="region_47"/></record>
+    <record id="region_48" model="coop.region"><field name="name">Латвия</field><field name="sequence">80</field><field name="abroad" eval="True"/></record>
+    <record id="city_48_1" model="coop.city"><field name="name">Рига</field><field name="region_id" ref="region_48"/></record>
+    <record id="region_49" model="coop.region"><field name="name">ОАЭ</field><field name="sequence">90</field><field name="abroad" eval="True"/></record>
+    <record id="city_49_1" model="coop.city"><field name="name">Дубай</field><field name="region_id" ref="region_49"/></record>
+    <record id="region_50" model="coop.region"><field name="name">Сербия</field><field name="sequence">100</field><field name="abroad" eval="True"/></record>
+    <record id="city_50_1" model="coop.city"><field name="name">Белград</field><field name="region_id" ref="region_50"/></record>
+    <record id="region_51" model="coop.region"><field name="name">США</field><field name="sequence">110</field><field name="abroad" eval="True"/></record>
+    <record id="city_51_1" model="coop.city"><field name="name">Нью-Йорк</field><field name="region_id" ref="region_51"/></record>
+    <record id="region_52" model="coop.region"><field name="name">Таиланд</field><field name="sequence">120</field><field name="abroad" eval="True"/></record>
+    <record id="city_52_1" model="coop.city"><field name="name">Пхукет</field><field name="region_id" ref="region_52"/></record>
+    <record id="region_53" model="coop.region"><field name="name">Турция</field><field name="sequence">130</field><field name="abroad" eval="True"/></record>
+    <record id="city_53_1" model="coop.city"><field name="name">Стамбул</field><field name="region_id" ref="region_53"/></record>
+    <record id="region_54" model="coop.region"><field name="name">Узбекистан</field><field name="sequence">140</field><field name="abroad" eval="True"/></record>
+    <record id="city_54_1" model="coop.city"><field name="name">Ташкент</field><field name="region_id" ref="region_54"/></record>
+    <record id="region_55" model="coop.region"><field name="name">Финляндия</field><field name="sequence">150</field><field name="abroad" eval="True"/></record>
+    <record id="city_55_1" model="coop.city"><field name="name">Хельсинки</field><field name="region_id" ref="region_55"/></record>
+    <record id="region_56" model="coop.region"><field name="name">Вьетнам</field><field name="sequence">160</field><field name="abroad" eval="True"/></record>
+    <record id="city_56_1" model="coop.city"><field name="name">Хошимин</field><field name="region_id" ref="region_56"/></record>
+</odoo>

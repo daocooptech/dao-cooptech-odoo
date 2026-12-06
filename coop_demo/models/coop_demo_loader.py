@@ -30,6 +30,7 @@ from ..data import load_documents_more
 from ..data import load_favorites
 from ..data import load_co_owners
 from ..data import load_cart
+from ..data import load_project_interest
 from ..data import load_okved
 from ..data import load_accounts
 from ..data import load_vat
@@ -457,6 +458,8 @@ class CoopDemoLoader(models.AbstractModel):
         load_co_owners.load_co_owned_deals(self.env)
         # Корзины и заказы из них (решение 527).
         load_cart.load_cart(self.env)
+        # Интерес к проектам по регионам и городам (решение 530).
+        load_project_interest.load_project_interest(self.env)
         # И ещё раз в самом конце: если какой-то загрузчик по пути завёл
         # организацию-тёзку, она получит своё название тем же правилом.
         load_orgs.unique_org_names(self.env)

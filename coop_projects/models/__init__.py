@@ -12,3 +12,4 @@ from . import coop_contribution_dispute
 from . import coop_contribution_settlement
 from . import coop_project_dao_poll
 from . import coop_project_public
+from . import coop_resource_term
