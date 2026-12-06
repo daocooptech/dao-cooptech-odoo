@@ -1034,7 +1034,7 @@
     там, где у человека свой проект (`coop_pm_section` в контексте).
   -->
   <menuitem id="menu_coop_projects" name="Все проекты"
-            parent="menu_coop_projects_root" action="action_coop_projects" sequence="10"/>
+            parent="menu_coop_projects_root" action="action_coop_projects" sequence="5"/>
   <!-- Пункт с вложенными — вкладки на странице (`CoopTabs`, `subtabs`). -->
   <menuitem id="menu_coop_my_projects_root" name="Мои проекты"
             parent="menu_coop_projects_root" action="action_coop_my_projects"

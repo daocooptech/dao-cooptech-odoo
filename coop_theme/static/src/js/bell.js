@@ -15,10 +15,12 @@ import { ActionPlugin } from "@web/webclient/actions/action_plugin";
  * золотой плашке. Числа нет вовсе, когда считать нечего: нулевая плашка
  * сообщает ровно столько же, сколько её отсутствие, но тянет взгляд.
  *
- * Счётчик обновляется по таймеру, а не по шине сообщений. Шина дала бы
- * мгновенность, но потребовала бы своего канала на каждого участника и
- * живого соединения; минута задержки для извещения о чужом отклике —
- * цена, которой здесь можно заплатить.
+ * Счётчик обновляется по шине: новое или прочитанное извещение шлёт
+ * сигнал в личный канал получателя (`coop.notification._coop_ping`), и
+ * число пересчитывается сразу. Своего канала заводить не нужно — личный
+ * канал и живое соединение у каждого пользователя уже держит движок.
+ * Опрос остаётся запасным, раз в пять минут: на случай обрыва
+ * соединения, пока шина переподключается.
  */
 export class CoopBell extends Component {
     static template = "coop_theme.Bell";
@@ -36,10 +38,15 @@ export class CoopBell extends Component {
 
         // Первое число — из общего запуска: при открытии страницы
         // колокольчик спрашивал сервер отдельно, впереди раздела.
-        // Дальше опрашивает сам, раз в минуту.
+        // Дальше — по сигналу шины, опрос раз в пять минут — запасной.
         onWillStart(() => this.first());
-        this.timer = setInterval(() => this.refresh(), 60000);
-        onWillUnmount(() => clearInterval(this.timer));
+        const stopListening = useService("bus_service").subscribe(
+            "coop.notification/changed", () => this.refresh());
+        this.timer = setInterval(() => this.refresh(), 5 * 60 * 1000);
+        onWillUnmount(() => {
+            clearInterval(this.timer);
+            stopListening();
+        });
     }
 
     async first() {

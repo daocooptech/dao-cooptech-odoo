@@ -266,12 +266,13 @@
     </field>
   </record>
 
+  <!-- В разделе «Проекты» следом за «Долями в проектах» (владелец 06.12.2026, № 505). -->
   <menuitem id="menu_coop_project_profit_lines" name="Выплаты по долям"
-            parent="menu_coop_tokenomics_root"
-            action="action_coop_project_profit_line" sequence="36"/>
+            parent="coop_projects.menu_coop_projects_root"
+            action="action_coop_project_profit_line" sequence="8"/>
 
   <menuitem id="menu_coop_project_profit" name="Прибыль проектов"
-            parent="menu_coop_tokenomics_root"
-            action="action_coop_project_profit" sequence="35"/>
+            parent="coop_projects.menu_coop_projects_root"
+            action="action_coop_project_profit" sequence="7"/>
 
 </odoo>

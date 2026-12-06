@@ -61,7 +61,7 @@
           <div class="page">
             <h2 class="mt-4">Акт приёма-передачи к сделке <span t-field="deal.number"/></h2>
             <p class="text-muted">
-              Город <span t-field="deal.city"/>, дата
+              Город <span t-out="deal._coop_contract_city()"/>, дата
               <span t-field="deal.act_confirmed_on"/>
             </p>
 
@@ -141,7 +141,7 @@
           <div class="page">
             <h2 class="mt-4">Договор <span t-field="deal.number"/></h2>
             <p class="text-muted">
-              Город <span t-field="deal.city"/>, дата <span t-field="deal.signed_on"/>
+              Город <span t-out="deal._coop_contract_city()"/>, дата <span t-field="deal.signed_on"/>
             </p>
 
             <p>

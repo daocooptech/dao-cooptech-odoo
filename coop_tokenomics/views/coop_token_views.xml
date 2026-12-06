@@ -637,9 +637,10 @@
   <menuitem id="menu_coop_token_claim" name="Мои токены"
             parent="menu_coop_tokenomics_root"
             action="action_coop_token_claim" sequence="20"/>
+  <!-- В разделе «Проекты» сразу после «Все проекты» (владелец 06.12.2026, № 505). -->
   <menuitem id="menu_coop_project_share" name="Доли в проектах"
-            parent="menu_coop_tokenomics_root"
-            action="action_coop_project_share" sequence="30"/>
+            parent="coop_projects.menu_coop_projects_root"
+            action="action_coop_project_share" sequence="6"/>
   <!-- В разделе «Кошелёк», а не «Токеномика» (владелец 12.10.2026):
        токены на руках — это то, что у человека есть, рядом с деньгами. -->
   <menuitem id="menu_coop_ton_wallet" name="Кошелёк TON"

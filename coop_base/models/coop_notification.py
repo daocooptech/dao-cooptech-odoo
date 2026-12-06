@@ -110,9 +110,26 @@ class CoopNotification(models.Model):
             if by_letter and partner.email:
                 by_mail.append((partner, line))
         records = self.sudo().create(created_list) if created_list else self.browse()
+        if records:
+            self._coop_ping(records.partner_id)
         for partner, line in by_mail:
             self._coop_send_email(partner, line)
         return records
+
+    @api.model
+    def _coop_ping(self, partners):
+        """Сказать колокольчику по шине: «пересчитай».
+
+        Число не передаём — его считает сам колокольчик от того, от чьего
+        имени человек сейчас действует. Поэтому сигнал получают и те, кто
+        действует от имени организации-получателя: их собственный канал
+        — личный, а не организации.
+        """
+        users = self.env['res.users'].sudo().search([
+            '|', ('partner_id', 'in', partners.ids),
+            ('coop_acting_as_id', 'in', partners.ids)])
+        for user in users:
+            user.partner_id._bus_send('coop.notification/changed', {})
 
     @api.model
     def _coop_send_email(self, partner, line):
@@ -203,6 +220,8 @@ class CoopNotification(models.Model):
                 'is_read': True,
                 'read_on': fields.Datetime.now(),
             })
+            # Прочитано в одной вкладке — число гаснет и в остальных.
+            self._coop_ping(unread.partner_id)
         return True
 
     @api.model

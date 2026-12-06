@@ -495,6 +495,17 @@ class CoopDeal(models.Model):
             ('power_ids.code', '=', 'deal'),
         ], order='joined_on, id').partner_id.user_ids.filtered('active')
 
+    def _coop_contract_city(self):
+        """Город в шапке договора и акта.
+
+        У сделки город заполнен не всегда — сделки заводятся и не из
+        объявлений, — и шапка печаталась «Город , дата» (сделка 1482,
+        03.12.2026). Тогда — город первой стороны, затем второй.
+        """
+        self.ensure_one()
+        return (self.city or self.party_a_id.city or self.party_b_id.city
+                or '—')
+
     @api.depends('party_a_id', 'party_b_id')
     def _compute_responsible_allowed(self):
         for record in self:
