@@ -18,7 +18,7 @@
 """,
     'author': 'ДАО КООПТЕХ',
     'category': 'Cooperative',
-    'version': '20.0.1.3.49',
+    'version': '20.0.1.3.51',
     'license': 'LGPL-3',
     # `mail` в зависимостях не ради моделей, а ради порядка загрузки:
     # ленту в правую колонку уводит сам почтовый модуль, и наша
@@ -39,6 +39,7 @@
         ],
         'web.assets_backend': [
             'coop_theme/static/src/js/dropdown_place.js',
+            'coop_theme/static/src/js/list_columns_toggle.js',
             'coop_theme/static/src/scss/fonts.scss',
             'coop_theme/static/src/scss/palette.scss',
             'coop_theme/static/src/scss/backend.scss',

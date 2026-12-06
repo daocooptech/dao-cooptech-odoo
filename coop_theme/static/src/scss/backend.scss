@@ -763,6 +763,28 @@
   }
 }
 
+// Значок «Настроить столбцы» перенесён в панель над таблицей
+// (`list_columns_toggle.js`) — его пустой «липкий» столбец не нужен.
+.o_list_renderer.o_coop_columns_moved .o_list_table tr > .w-print-0:last-child {
+  display: none;
+}
+
+.o_coop_pagehead > .o_coop_columns_toggle,
+.o_control_panel_navigation > .o_coop_columns_toggle {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+
+  > .btn {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--coop-line);
+    border-radius: 8px;
+    background: var(--coop-white);
+    color: var(--coop-slate);
+  }
+}
+
 // ── Выбор меры у графика и сводной ───────────────────────────────────
 //
 // Движок ставит кнопке мер `btn-primary` — у нас это чёрная залитая плашка
