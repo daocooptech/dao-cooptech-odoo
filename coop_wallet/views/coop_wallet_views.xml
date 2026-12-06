@@ -384,14 +384,51 @@
     </field>
   </record>
 
+  <!-- Заявление: довзнос, доплата обязательного пая, выплата. -->
+  <record id="view_coop_share_move_form" model="ir.ui.view">
+    <field name="name">coop.share.move.form</field>
+    <field name="model">coop.share.move</field>
+    <field name="arch" type="xml">
+      <form string="Движение по паевому счёту">
+        <sheet>
+          <group>
+            <group>
+              <field name="account_id" readonly="1"/>
+              <field name="name"/>
+              <field name="kind" readonly="state == 'requested'"/>
+              <field name="share_kind" readonly="state == 'requested'"/>
+            </group>
+            <group>
+              <field name="date"/>
+              <field name="amount"/>
+              <field name="basis"/>
+              <field name="state" readonly="1"/>
+              <field name="currency_id" invisible="1"/>
+            </group>
+          </group>
+          <div class="o_coop_note" invisible="state != 'requested'">
+            Это заявление: в пай сумма войдёт, когда кооператив проведёт
+            операцию по решению органа управления.
+          </div>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
   <record id="view_coop_share_account_form" model="ir.ui.view">
     <field name="name">coop.share.account.form</field>
     <field name="model">coop.share.account</field>
     <field name="arch" type="xml">
-      <form string="Паевой счёт">
+      <form string="Паевой счёт" class="o_coop_wallet">
         <header>
+          <button name="action_pay_due" type="object"
+                  string="Погасить задолженность" class="btn-primary"
+                  invisible="not share_due"/>
+          <button name="action_request_extra" type="object"
+                  string="Внести довзнос"
+                  invisible="state != 'open'"/>
           <button name="action_request_payout" type="object"
-                  string="Подать заявление на выплату" class="btn-primary"
+                  string="Подать заявление на выплату"
                   invisible="state == 'closed'"/>
           <field name="state" widget="statusbar"/>
         </header>
@@ -427,9 +464,31 @@
               </div>
               <div class="o_coop_kpi_label">Текущий пай</div>
             </div>
+            <div class="o_coop_kpi_cell o_coop_kpi_due" invisible="not share_due">
+              <div class="o_coop_kpi_num">
+                <field name="share_due" widget="monetary" nolabel="1"/>
+              </div>
+              <div class="o_coop_kpi_label">Задолженность по обязательному паю</div>
+            </div>
           </div>
           <field name="currency_id" invisible="1"/>
           <field name="partner_id" invisible="1"/>
+
+          <separator string="Кроме пая при выходе"/>
+          <group>
+            <group>
+              <field name="savings" string="Сбережения — вернут по договору"/>
+              <field name="exit_later" invisible="not exit_later"/>
+            </group>
+            <group>
+              <field name="entry_fee" string="Не вернут: вступительный взнос"/>
+            </group>
+          </group>
+          <div class="o_coop_note">
+            Пай возвращают после прекращения членства — в срок и в порядке
+            из устава кооператива (правило ниже). Сбережения — долг
+            кооператива по договору, а не пай.
+          </div>
           <field name="membership_id" invisible="1"/>
 
           <separator string="Движение по паевому счёту"/>

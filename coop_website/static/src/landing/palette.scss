@@ -1,0 +1,10 @@
+// Палитра лендинга — та же, что в кабинете: токены `--coop-*` из
+// `coop_theme/static/src/scss/palette.scss` (дизайн-система). Сам
+// landing.css собирается из макета и ссылается на них (tools/build_landing.py).
+.root {
+  @include coop-palette-light;
+}
+
+.root.dark {
+  @include coop-palette-dark;
+}

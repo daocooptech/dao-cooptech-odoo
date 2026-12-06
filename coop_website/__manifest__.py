@@ -14,7 +14,7 @@
 """,
     'author': 'ДАО КООПТЕХ',
     'category': 'Cooperative',
-    'version': '20.0.3.0.8',
+    'version': '20.0.3.0.9',
     'license': 'LGPL-3',
     # Лендинг считает живые цифры по участникам, специализациям и
     # правовым формам и ведёт в каталоги людей и организаций.
@@ -44,6 +44,8 @@
         # Лендинг — своя страница без пакета сайта: стили и логика макета
         # (tools/build_landing.py) и отрисовщик к ним.
         'coop_website.landing_assets': [
+            'coop_theme/static/src/scss/palette.scss',
+            'coop_website/static/src/landing/palette.scss',
             'coop_website/static/src/landing/landing.css',
             'coop_website/static/src/landing/runtime.js',
             'coop_website/static/src/landing/landing_page.js',

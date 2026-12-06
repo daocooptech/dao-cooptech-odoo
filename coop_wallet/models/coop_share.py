@@ -127,6 +127,77 @@ class CoopShareAccount(models.Model):
             record.balance = sum(confirmed.filtered(
                 lambda m: m.kind != 'entry').mapped('amount'))
 
+    # Задолженность и приращённый пай «позже» не хранятся: размер
+    # обязательного взноса лежит у кооператива (`coop_orgs`) и меняется
+    # решением общего собрания — сохранённая копия устарела бы молча.
+    share_due = fields.Monetary(
+        string='Задолженность по обязательному паю', currency_field='currency_id',
+        compute='_compute_exit',
+        help='Обязательный паевой взнос кооператива минус проведённые '
+             'взносы в обязательный пай. Ноль — внесено полностью или '
+             'размер задан только уставом.')
+    exit_later = fields.Monetary(
+        string='Из них позже', currency_field='currency_id',
+        compute='_compute_exit',
+        help='Приращённый пай, который кооператив гасит не раньше даты '
+             'из решения общего собрания.')
+
+    @api.depends('move_ids.amount', 'move_ids.state', 'move_ids.share_kind',
+                 'move_ids.redeem_from', 'state', 'cooperative_id')
+    def _compute_exit(self):
+        today = fields.Date.context_today(self)
+        for record in self:
+            done = record.move_ids.filtered(lambda m: m.state == 'confirmed')
+            coop = record.cooperative_id
+            minimum = coop.coop_min_share_fee if 'coop_min_share_fee' in coop._fields else 0.0
+            main = sum(done.filtered(
+                lambda m: m.share_kind == 'main' and m.kind in ('share', 'in_kind')
+            ).mapped('amount'))
+            due = (minimum or 0.0) - main
+            record.share_due = due if record.state == 'open' and due > 0.005 else 0.0
+            record.exit_later = sum(done.filtered(
+                lambda m: m.share_kind == 'increment' and m.redeem_from
+                and m.redeem_from > today).mapped('amount'))
+
+    def _request_move(self, title, kind, basis, amount=0.0, share_kind=False):
+        self.ensure_one()
+        if self.state != 'open':
+            raise UserError(_('Счёт закрывается — новые взносы не принимаются.'))
+        context = {
+            'default_account_id': self.id,
+            'default_kind': kind,
+            'default_state': 'requested',
+            'default_basis': basis,
+            'default_name': title,
+        }
+        if amount:
+            context['default_amount'] = amount
+        if share_kind:
+            context['default_share_kind'] = share_kind
+        return {
+            'type': 'ir.actions.act_window',
+            'name': title,
+            'res_model': 'coop.share.move',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': context,
+        }
+
+    def action_request_extra(self):
+        """Довзнос — дополнительный паевой взнос. Как и выплата, это
+        заявление: в пай входит после проведения кооперативом."""
+        return self._request_move(
+            _('Дополнительный паевой взнос'), 'extra', _('Заявление участника'))
+
+    def action_pay_due(self):
+        """Погасить задолженность по обязательному паю — на всю сумму."""
+        self.ensure_one()
+        if not self.share_due:
+            raise UserError(_('Задолженности по обязательному паю нет.'))
+        return self._request_move(
+            _('Доплата обязательного пая'), 'share', _('Заявление участника'),
+            amount=self.share_due, share_kind='main')
+
     def action_request_payout(self):
         """Подать заявление на выплату.
 

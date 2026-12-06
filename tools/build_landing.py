@@ -55,6 +55,51 @@ CYR = 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'
 LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
 
 
+# Палитра — из дизайн-системы, а не из макета (техдолг № 356, владелец
+# 06.12.2026: «свести»). Цвета макета в `.root{…}` заменяются ссылками на
+# токены `--coop-*`, которые объявляет `coop_theme/static/src/scss/
+# palette.scss` (в пакет лендинга его включает `landing/palette.scss`), а
+# из `.root.dark{…}` убираются: тёмные значения приходят теми же токенами.
+# `--muted` — читаемый второстепенный текст; `coop-slate-light` для него
+# не годится (контраст 3,1:1), поэтому — `coop-slate`.
+PALETTE = {
+    'paper': 'coop-paper', 'white': 'coop-white', 'surface': 'coop-surface',
+    'line': 'coop-line', 'line-strong': 'coop-line-strong', 'ink': 'coop-ink',
+    'slate': 'coop-slate', 'muted': 'coop-slate', 'teal': 'coop-teal',
+    'teal-dark': 'coop-teal-dark', 'teal-tint': 'coop-teal-tint',
+    'gold': 'coop-gold', 'gold-tint': 'coop-gold-tint',
+    'gold-text': 'coop-gold-text', 'btn-bg': 'coop-btn-bg',
+    'btn-fg': 'coop-btn-fg',
+}
+# Планка лендинга: чернильная в светлой теме, подложка — в тёмной.
+RAIL = {'light': 'var(--coop-ink)', 'dark': 'var(--coop-surface)'}
+
+
+def use_palette(css):
+    def block(selector):
+        start = css.index(selector + '{') + len(selector) + 1
+        return start, css.index('}', start)
+
+    def decl(name):
+        return re.compile(r'--%s:[^;}]*;?' % re.escape(name))
+
+    start, end = block('.root.dark')
+    body = css[start:end]
+    for name in PALETTE:
+        body = decl(name).sub('', body)
+    body = decl('rail').sub('--rail:%s;' % RAIL['dark'], body)
+    css = css[:start] + body + css[end:]
+
+    start, end = block('.root')
+    body = css[start:end]
+    for name, token in PALETTE.items():
+        body, found = decl(name).subn('--%s:var(--%s);' % (name, token), body)
+        if not found:
+            sys.exit('В палитре макета нет --%s' % name)
+    body = decl('rail').sub('--rail:%s;' % RAIL['light'], body)
+    return css[:start] + body + css[end:]
+
+
 def font_css():
     out = []
     for family, weight, stem in FONT_FACES:
@@ -127,7 +172,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'landing.css'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('/* Собрано tools/build_landing.py из макета лендинга, руками не править. */\n')
-        fh.write(font_css() + '\n' + localize(css).strip() + '\n' + MARK_CSS + '\n')
+        fh.write(font_css() + '\n' + use_palette(localize(css).strip()) + '\n' + MARK_CSS + '\n')
     with open(os.path.join(OUT, 'landing_page.js'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('/** @odoo-module ignore */\n')
         fh.write('/* Собрано tools/build_landing.py из макета лендинга, руками не править. */\n')
