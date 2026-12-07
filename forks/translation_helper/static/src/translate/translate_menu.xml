@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="web.TranslateMenu">
+        <Dropdown
+            class="'o_translate_manager'"
+            beforeOpen="this.getElements"
+            position="'bottom-end'"
+            menuClass="this.env.inDialog ? 'btn btn-link' : ''"
+        >
+            <button type="button" class="o-dropdown--narrow btn btn-link">
+                <img src="/translation_helper/static/src/images/translate.svg" width="20" height="20" role="img" aria-label="Open translate tools" alt=""/>
+            </button>
+            <t t-set-slot="content">
+                <t t-foreach="this.elements" t-as="element" t-key="element_index">
+                    <DropdownItem t-if="element.type == 'item'" onSelected="element.callback" attrs="element.href ? {href: element.href} : undefined">
+                        <t t-esc="element.description" />
+                    </DropdownItem>
+                    <div t-if="element.type == 'separator'" role="separator" class="dropdown-divider" />
+                    <t t-if="element.type == 'component'" t-component="element.Component" t-props="element.props" />
+                </t>
+            </t>
+        </Dropdown>
+    </t>
+
+</templates>

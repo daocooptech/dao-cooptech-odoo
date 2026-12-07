@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="translation_helper.MenuTranslationButton">
+        <img src="/translation_helper/static/src/images/translate.svg" width="16" height="16" class="translate-middle-y" style="margin-left: 5px; cursor: pointer;" alt="Перевести пункт меню" t-on-click.prevent.stop="this.onClick"/>
+    </t>
+
+</templates>

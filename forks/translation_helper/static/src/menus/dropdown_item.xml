@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="translation_helper.DropdownItem" t-inherit="web.DropdownItem" t-inherit-mode="extension">
+        <xpath expr="//t[@t-call-slot='default']" position="after">
+            <MenuTranslationButton t-if="this.hasTranslation and this.props.attrs and this.props.attrs['data-menu-xmlid']" menuXmlId="this.props.attrs['data-menu-xmlid']" />
+        </xpath>
+    </t>
+
+</templates>

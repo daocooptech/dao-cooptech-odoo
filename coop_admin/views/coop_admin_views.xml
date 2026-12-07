@@ -89,4 +89,15 @@
             parent="base.menu_administration" action="base.action_res_users"
             sequence="0" groups="base.group_erp_manager"/>
 
+  <!-- «Участники узла»: столбец «Роли пользователей» (base_user_role) дублирует «Роль»
+       и почти всегда пуст — убран, роль видна в карточке участника. -->
+  <record id="view_res_users_tree_no_role_ids" model="ir.ui.view">
+    <field name="name">res.users.list.coop_admin.no_role_ids</field>
+    <field name="model">res.users</field>
+    <field name="inherit_id" ref="base_user_role.view_res_users_tree_inherit"/>
+    <field name="arch" type="xml">
+      <field name="role_ids" position="replace"/>
+    </field>
+  </record>
+
 </odoo>
