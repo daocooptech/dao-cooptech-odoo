@@ -78,6 +78,7 @@
             'coop_theme/static/src/js/draft_name.js',
             'coop_theme/static/src/xml/add_page.xml',
             'coop_theme/static/src/scss/showcase.scss',
+            'coop_theme/static/src/scss/narrow_field.scss',
             'coop_theme/static/src/js/media_field.js',
             'coop_theme/static/src/xml/media_field.xml',
             'coop_theme/static/src/js/minimap.js',

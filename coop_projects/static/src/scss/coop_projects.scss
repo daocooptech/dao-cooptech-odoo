@@ -422,7 +422,12 @@
     // когда кнопку прячет состояние проекта), а кнопка из нулевой
     // колонки следом ложится поверх неё. Где есть кнопка, пометка
     // пуста, и наоборот.
-    @media (min-width: 900.02px) {
+    //
+    // Пороги — по ширине листа, а не окна (№ 507, `coop_theme`
+    // `narrow_field.scss`): в окне 1010 с открытыми панелями лист —
+    // 601 px, широкие ширины колонок оставляли названию 67 px, и оно
+    // шло по слогам. Уже 760 px — раскладка телефона ниже.
+    @container coop-sheet (min-width: 760px) {
         th:first-child,
         td:first-child {
             white-space: normal !important;
@@ -492,7 +497,7 @@
     // каждой колонке ширину прямо в `style` (замер на 375 px: 124 + 122 +
     // 117 + 105 + 83 = 551 px при ширине блока 313). Раскладка — снова
     // по содержимому, ширины из разметки перебиты.
-    @media (max-width: 900px) {
+    @container coop-sheet (max-width: 759.98px) {
         table {
             table-layout: auto !important;
             width: 100% !important;
@@ -562,7 +567,7 @@
     // третья, отклики или состояние — четвёртая. Название и «Передаётся» — рядами во
     // всю ширину. Колонки без содержимого (доли нет у некоммерческого
     // проекта) схлопываются сами.
-    @media (max-width: 480px) {
+    @container coop-sheet (max-width: 479.98px) {
         table {
             display: grid !important;
             grid-template-columns: 1fr auto auto auto;
@@ -851,8 +856,8 @@
   }
 }
 
-// Узкий экран: колонки фактов витрины одна под другой.
-@media (max-width: 900px) {
+// Узкое поле (№ 507): колонки фактов витрины одна под другой.
+@container coop-sheet (max-width: 759.98px) {
   .o_form_view.o_coop_show .coop-pj_three {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1222,7 +1227,7 @@
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: var(--space-16, 16px);
   margin: 0 0 var(--space-16, 16px);
-  @media (max-width: 991.98px) { grid-template-columns: minmax(0, 1fr); }
+  // Одна колонка уже 900 px листа — ниже, «Колонки — по ширине листа».
 
   .o_coop_pm_main, .o_coop_pm_side { display: flex; flex-direction: column; gap: var(--space-16, 16px); min-width: 0; }
   .o_coop_pm_block {
@@ -1279,7 +1284,7 @@
 // узком экране — друг под другом (№ 455).
 .o_coop_pm_desc:has(.o_coop_pm_media) {
   display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: start;
-  @media (max-width: 767.98px) { grid-template-columns: minmax(0, 1fr); }
+  @container coop-sheet (max-width: 619.98px) { grid-template-columns: minmax(0, 1fr); }
 }
 // Закладка «в избранное» в шапке — тем же квадратом 30 px, что колёсико
 // (вместо звезды движка, владелец 15.11.2026).
@@ -1407,7 +1412,7 @@ body.o_coop_pm_settings_open .o_form_view .o_coop_pm #coop_pm_settings { display
 }
 .o_coop_rev {
   display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-16, 16px);
-  @media (max-width: 767.98px) { grid-template-columns: minmax(0, 1fr); }
+  @container coop-sheet (max-width: 619.98px) { grid-template-columns: minmax(0, 1fr); }
 
   .o_coop_rev_needs { display: flex; flex-direction: column; gap: 6px; }
   .o_coop_rev_need {
@@ -1497,12 +1502,19 @@ body.o_coop_pm_settings_open .o_form_view .o_coop_pm #coop_pm_settings { display
 // «стадию проекта … поставить в одну строку с навигацией и выровнять по
 // правому краю»). Панель навигации и форма — разные части движка, поэтому
 // строку состояний поднимаем стилями: точка отсчёта — весь вид формы,
-// `.o_content` её больше не перехватывает. Узкий экран (< 768 px) — на
-// своём месте под путём: в строке пути там места нет.
-@media (min-width: 768px) {
+// `.o_content` её больше не перехватывает. Узкий вид — на своём месте
+// под путём: в строке пути там места нет.
+//
+// Узкий — по ширине самого вида, а не окна (№ 507): в окне 1010 с
+// открытыми панелями путь терял 240 px под стадии, шёл в две строки,
+// а название проекта резалось «…» (замер в 820: 112 из 229 px).
+.o_form_view:has(.o_coop_pm) {
+  position: relative;
+  container: coop-pm-view / inline-size;
+}
+@container coop-pm-view (min-width: 860px) {
   .o_form_view:has(.o_coop_pm) {
-    position: relative;
-    > .o_form_view_container > .o_content, .o_content { position: static; }
+    .o_content { position: static; }
     .o_control_panel_breadcrumbs { padding-right: 240px; }
     .o_form_statusbar {
       position: absolute !important; top: 8px; right: 16px; z-index: 2;
