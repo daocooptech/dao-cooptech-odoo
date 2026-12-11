@@ -337,17 +337,26 @@
               <field name="co_owned" invisible="1"/>
               <field name="share_ids" readonly="1">
                 <list>
+                  <!-- Позиция заказа (решение 718): у каждой свои
+                       совладельцы, и в списке видно, из какой позиции
+                       сложилась доля человека. У сделки по одному
+                       объявлению колонка пустая. -->
+                  <field name="line_id" string="Позиция" optional="show"/>
                   <field name="partner_id"/>
-                  <field name="share_pct"/>
+                  <!-- Доля — по желанию: суммы важнее, а лишняя
+                       колонка подрезала итог на больших заказах. -->
+                  <field name="share_pct" optional="hide"/>
                   <field name="amount" sum="Всего"/>
-                  <field name="amount_paid" sum="Получено"/>
+                  <field name="amount_paid" string="Получено" sum="Получено"/>
                   <field name="currency_id" column_invisible="True"/>
                 </list>
               </field>
               <div class="alert alert-info" role="status">
-                Ресурс в совместной собственности. Доли сняты в день
-                заведения сделки: если совладельцы потом их поменяют, эта
-                сделка делится по прежним.
+                Доли сняты в день заведения сделки: если совладельцы потом
+                их поменяют, эта сделка делится по прежним. В заказе у
+                продавца каждая позиция делится между своими
+                совладельцами, а доля человека — сумма по всем его
+                позициям.
               </div>
             </page>
             <page string="Акт приёма-передачи" name="act">

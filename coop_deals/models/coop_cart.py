@@ -163,6 +163,7 @@ class CoopCartLine(models.Model):
             'from_cart': True,
             'state': 'lead',
             'line_ids': [(0, 0, {
+                'resource_id': line.resource_id.id,
                 'name': line.resource_id.name,
                 'quantity': line.quantity,
                 'uom_name': line.uom_name,

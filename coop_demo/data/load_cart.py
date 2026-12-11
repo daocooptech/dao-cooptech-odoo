@@ -46,6 +46,9 @@ def load_cart(env, login='dashkevich'):
     by_city = {}
     for resource in goods:
         by_city.setdefault(resource.city or '', []).append(resource)
+    # Совместные ресурсы — чтобы в заказе было что делить по долям
+    # (решения 529 и 718): без них «Выручка по долям» в демо пуста.
+    shared = goods.filtered('co_owned')
     people = env['res.partner'].sudo().search(
         [('coop_is_participant', '=', True), ('is_company', '=', False)], order='id')
     buyers = [p for p in people if p != showcase]
@@ -56,6 +59,27 @@ def load_cart(env, login='dashkevich'):
         if len(pool) < n:
             pool = list(goods)
         items = [r for r in rng.sample(pool, min(n, len(pool))) if r.owner_id != buyer]
+        # Заказ у продавца — это несколько позиций **одного** продавца
+        # (решение 718). Раньше позиции набирались случайно, и в сделку
+        # попадала одна позиция от каждого владельца: показывать было
+        # нечего. Берём одного продавца и 2–4 его объявления, к ним —
+        # ещё пару чужих, чтобы заказов было несколько.
+        owners = {}
+        for resource in by_city.get(buyer.city or '', []) or goods:
+            if resource.owner_id != buyer:
+                owners.setdefault(resource.owner_id, []).append(resource)
+        if owners:
+            seller = rng.choice(sorted(owners, key=lambda o: -len(owners[o]))[:12])
+            items = rng.sample(owners[seller], min(rng.randint(2, 4), len(owners[seller])))
+            extra = [r for r in rng.sample(pool, min(n, len(pool)))
+                     if r.owner_id not in (buyer, seller)]
+            items += extra[:2]
+        # Хотя бы одна совместная позиция в заказе: иначе «Выручка по
+        # долям» в демо не на чем показать (решение 529).
+        if shared and not any(r.co_owned for r in items):
+            pick = shared.filtered(lambda r: r.owner_id != buyer)
+            if pick:
+                items.append(rng.choice(pick))
         items += [r for r in rng.sample(list(closed), min(gone, len(closed)))
                   if r.owner_id != buyer]
         made = Line.browse()
@@ -125,3 +149,71 @@ def load_cart(env, login='dashkevich'):
                 pay.state = 'overdue'
     _logger.info('Заказы у продавцов: позиций в собранных %s, отправлено %s', count, len(deals))
     return count
+
+
+def add_orders(env, number=13):
+    """Добавить отправленные заказы с совместными позициями — для миграции.
+
+    Путь для уже наполненной базы: `load_cart` второй раз не работает (он
+    выходит, если заказы есть), а показать деление выручки по долям
+    (решения 529 и 718) надо. Берём продавцов, у которых есть совместный
+    продажный ресурс, и заводим заказ из него и соседних его объявлений —
+    одной сделкой, как это делает сам участник.
+
+    Повторяемо: если в заказах уже есть доли, ничего не делает."""
+    if 'coop.cart.line' not in env:
+        return 0
+    Deal = env['coop.deal'].sudo().with_context(tracking_disable=True)
+    if Deal.search_count([('from_cart', '=', True), ('share_ids', '!=', False)], limit=1):
+        return 0
+    rng = random.Random(731)
+    Resource = env['coop.resource'].sudo()
+    Line = env['coop.cart.line'].sudo()
+    sale = env['coop.resource.method'].sudo().search([('code', '=', 'sale')])
+    shared = Resource.search([
+        ('co_owned', '=', True), ('state', '=', 'published'),
+        ('listing_type', '=', 'offer'), ('method_ids', 'in', sale.ids),
+        ('price', '>', 0), ('price', '<=', 300000)], order='id')
+    people = env['res.partner'].sudo().search(
+        [('coop_is_participant', '=', True), ('is_company', '=', False)], order='id')
+    states = ['lead', 'draft', 'agreed', 'active', 'done', 'cancelled', 'disputed']
+    today = fields.Date.context_today(Deal)
+    made = 0
+    for index, resource in enumerate(shared):
+        if made >= number:
+            break
+        seller = resource.owner_id
+        others = Resource.search([
+            ('owner_id', '=', seller.id), ('state', '=', 'published'),
+            ('listing_type', '=', 'offer'), ('method_ids', 'in', sale.ids),
+            ('price', '>', 0), ('id', '!=', resource.id)], order='price desc', limit=3)
+        buyers = [p for p in people if p != seller]
+        if not buyers:
+            continue
+        buyer = buyers[rng.randrange(len(buyers))]
+        lines = Line.browse()
+        for offer in resource | others:
+            lines |= Line.create({'partner_id': buyer.id, 'resource_id': offer.id,
+                                  'quantity': 1})
+        line_set = lines
+        deals = line_set._coop_make_deal(buyer, seller)
+        line_set.sudo().unlink()
+        state = states[index % len(states)]
+        started = today - timedelta(days=rng.randint(2, 90))
+        vals = {'state': state}
+        if state not in ('lead', 'draft', 'cancelled'):
+            vals['signed_on'] = started
+        if state in ('done', 'cancelled'):
+            vals['closed_on'] = min(today, started + timedelta(days=rng.randint(3, 30)))
+        deals.write(vals)
+        for deal in deals:
+            pay = deal.payment_ids[:1]
+            if pay:
+                pay.due_on = started + timedelta(days=7)
+                if state == 'done' or (state == 'active' and rng.random() < 0.5):
+                    pay.write({'state': 'paid', 'paid_on': started + timedelta(days=5)})
+                elif state == 'cancelled':
+                    pay.state = 'cancelled'
+        made += 1
+    _logger.info('Заказы у продавцов: добавлено %s заказов с совместными позициями', made)
+    return made

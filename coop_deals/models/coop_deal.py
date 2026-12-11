@@ -857,6 +857,12 @@ class CoopDealLine(models.Model):
     deal_id = fields.Many2one(
         'coop.deal', string='Сделка', required=True, ondelete='cascade', index=True)
     sequence = fields.Integer(string='Порядок', default=10)
+    # Из какого объявления позиция. У заказа у продавца (решение 718) их
+    # несколько, и у каждой свои совладельцы с долями (решение 529) —
+    # поэтому ссылка хранится у строки, а не у сделки.
+    resource_id = fields.Many2one(
+        'coop.resource', string='Объявление', index=True, ondelete='set null',
+        help='По нему считаются доли совладельцев этой позиции.')
     name = fields.Char(string='Что передаётся', required=True)
     quantity = fields.Float(string='Количество', default=1.0)
     uom_name = fields.Char(string='Единица', default='шт.')
@@ -870,6 +876,14 @@ class CoopDealLine(models.Model):
     def _compute_subtotal(self):
         for record in self:
             record.subtotal = record.quantity * record.price_unit
+
+    def _coop_paid(self):
+        """Сколько из полученного по сделке приходится на эту позицию.
+
+        Полученное делится между позициями по их сумме: платёж один на
+        весь заказ, а позиции — его слагаемые (решения 718 и 529)."""
+        self.ensure_one()
+        return self.deal_id._coop_line_paid(self)
 
 
 class CoopDealPayment(models.Model):
