@@ -67,6 +67,7 @@
             'coop_theme/static/src/js/catalog_map.js',
             'coop_theme/static/src/xml/catalog_map.xml',
             'coop_theme/static/src/js/catalog_filters.js',
+            'coop_theme/static/src/js/scroll_memory.js',
             'coop_theme/static/src/xml/catalog_filters.xml',
             'coop_theme/static/src/scss/catalog_filters.scss',
             'coop_theme/static/src/scss/segmented.scss',

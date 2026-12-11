@@ -32,12 +32,15 @@ import { COOP_WIDE_SUBTABS } from "@coop_theme/js/shell";
  */
 export const coopFiltersUi = proxy({ open: false });
 
-// Свёрнутые панели — по разделам, как свёрнутые полосы «Моей страницы»
-// (`bands.js`). Хранилище недоступно — все панели раскрыты.
-const FOLD_KEY = "coop-filters-folded";
-function readFolded() {
+// Раскрытые панели — по разделам, как раскрытые полосы «Моей страницы»
+// (`bands.js`). Хранится именно раскрытое, а не свёрнутое: панель свёрнута
+// по умолчанию (владелец 06.12.2026: «сделай фильтр во всех каталогах
+// свернутый по умолчанию»), и запоминать надо исключение из этого правила.
+// Хранилище недоступно — все панели свёрнуты, как и положено.
+const OPEN_KEY = "coop-filters-open";
+function readOpened() {
     try {
-        return new Set(JSON.parse(browser.localStorage.getItem(FOLD_KEY) || "[]"));
+        return new Set(JSON.parse(browser.localStorage.getItem(OPEN_KEY) || "[]"));
     } catch {
         return new Set();
     }
@@ -76,7 +79,8 @@ export class CoopFilters extends Component {
             // панели, как остальные, и применяется той же кнопкой.
             order: null,
             // Свёрнута ли панель — запоминается по разделу (модели).
-            folded: readFolded().has(this.props.resModel),
+            // По умолчанию свёрнута: раскрывают её, когда отбирают.
+            folded: !readOpened().has(this.props.resModel),
         });
         onWillStart(async () => {
             await this.load();
@@ -573,14 +577,14 @@ export class CoopFilters extends Component {
             return;
         }
         this.state.folded = !this.state.folded;
-        const folded = readFolded();
+        const opened = readOpened();
         if (this.state.folded) {
-            folded.add(this.props.resModel);
+            opened.delete(this.props.resModel);
         } else {
-            folded.delete(this.props.resModel);
+            opened.add(this.props.resModel);
         }
         try {
-            browser.localStorage.setItem(FOLD_KEY, JSON.stringify([...folded]));
+            browser.localStorage.setItem(OPEN_KEY, JSON.stringify([...opened]));
         } catch {
             // Не сохранилось — панель всё равно свернулась, просто забудется.
         }

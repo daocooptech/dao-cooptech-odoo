@@ -14,6 +14,7 @@ import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 import { WebClient } from "@web/webclient/webclient";
 import { NavBar } from "@web/webclient/navbar/navbar";
 import { CoopIcon } from "@coop_theme/js/icons";
+import { coopPageLeaving, coopPageMounted, coopRememberScroll } from "@coop_theme/js/scroll_memory";
 import { render } from "@web/owl2/utils";
 
 /**
@@ -1556,7 +1557,8 @@ patch(NavBar.prototype, {
 });
 
 /**
- * Новая страница открывается сверху.
+ * Новая страница открывается сверху — а та, куда вернулись, там, где её
+ * оставили.
  *
  * Прокрутка у нас вынесена на общий слой `.o_coop_layout`: полоса стоит у
  * правого края окна, как на обычном сайте, а не внутри рабочей области.
@@ -1569,6 +1571,10 @@ patch(NavBar.prototype, {
  * Сброс повешен на событие, которое движок подаёт после отрисовки нового
  * действия. Диалоги (`mode === "new"`) пропускаются: они рисуются поверх
  * страницы, и та никуда не уходила.
+ *
+ * Возврат вместо сброса — для тех же адресов, откуда ушли: каталог →
+ * карточка → «назад» (владелец 06.12.2026). Помнит положения
+ * `scroll_memory.js`; у нового адреса памяти нет, и лист встаёт наверх.
  */
 patch(WebClient.prototype, {
     setup() {
@@ -1600,6 +1606,11 @@ patch(WebClient.prototype, {
         }, 15000);
         onWillUnmount(() => browser.clearTimeout(this.coopLoaderGuard));
 
+        // Экран уходит — движок объявляет новую страницу ещё до того, как
+        // сместит с экрана прежнюю. Это последний миг, когда прежнее место
+        // видно целиком: дальше лист обрежется под короткую новую страницу.
+        useBus(this.env.bus, "ACTION_MANAGER:UPDATE", () => coopPageLeaving());
+
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", ({ detail: mode }) => {
             if (mode === "new") {
                 return;
@@ -1609,18 +1620,18 @@ patch(WebClient.prototype, {
                 coopBootUi.loading = false;
                 browser.clearTimeout(this.coopLoaderGuard);
             }
-            // Сброс — следующим кадром: в момент события разметка новой
-            // страницы ещё не на месте, и слой короче, чем станет.
-            browser.requestAnimationFrame(() => {
-                // На большом экране прокручивается лист (решение 459),
-                // на узком — весь слой; сбрасываем оба.
-                for (const selector of [".o_coop_layout", ".o_coop_main"]) {
-                    const node = document.querySelector(selector);
-                    if (node) {
-                        node.scrollTop = 0;
-                    }
-                }
-            });
+            // Возврат — там, где человек оставил лист (кнопка «назад» из
+            // карточки в каталог, `scroll_memory.js`); у нового адреса
+            // памяти нет, и лист встаёт наверх. Следующим кадром: в момент
+            // события разметка новой страницы ещё не на месте, и слой
+            // короче, чем станет.
+            browser.requestAnimationFrame(() => coopPageMounted());
         });
+
+        // Прокрутка запоминается и на движении листа: уйти со страницы
+        // можно кнопкой, крошкой или «назад», и последнее движение до
+        // ухода иначе пропало бы.
+        onMounted(() => document.addEventListener("scroll", coopRememberScroll, true));
+        onWillUnmount(() => document.removeEventListener("scroll", coopRememberScroll, true));
     },
 });
