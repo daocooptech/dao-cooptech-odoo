@@ -347,7 +347,10 @@
                        колонка подрезала итог на больших заказах. -->
                   <field name="share_pct" optional="hide"/>
                   <field name="amount" sum="Всего"/>
-                  <field name="amount_paid" string="Получено" sum="Получено"/>
+                  <!-- «Сколько получено» — по желанию: лишняя колонка
+                       подрезала итог на больших заказах, а сам факт
+                       получения виден в «Графике платежей». -->
+                  <field name="amount_paid" string="Получено" sum="Получено" optional="hide"/>
                   <field name="currency_id" column_invisible="True"/>
                 </list>
               </field>
