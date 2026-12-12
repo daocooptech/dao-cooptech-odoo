@@ -258,6 +258,13 @@ class CoopDeal(models.Model):
         'res.partner', string='Спор открыл', readonly=True)
     dispute_reason = fields.Text(string='Существо спора')
     dispute_resolution = fields.Text(string='Решение по спору')
+    # Исход спора: вся сумма уходит одной стороне, деления нет (решение
+    # 488). Стоит рядом с текстом решения: по тексту видно, почему так
+    # вышло, по исходу — кому ушли деньги.
+    dispute_outcome_partner_id = fields.Many2one(
+        'res.partner', string='Кому ушла сумма',
+        help='Сторона сделки, которой уходит вся сумма: спор решается '
+             '«всё или ничего». Деления суммы нет.')
     dispute_resolved_by_id = fields.Many2one(
         'res.users', string='Спор разобрал', readonly=True)
     dispute_resolved_on = fields.Date(string='Спор закрыт', readonly=True)
@@ -272,6 +279,16 @@ class CoopDeal(models.Model):
         'check(party_a_id != party_b_id)',
         'Сделка с самим собой не имеет смысла.',
     )
+
+    @api.constrains('dispute_outcome_partner_id', 'party_a_id', 'party_b_id')
+    def _check_dispute_outcome(self):
+        """Исход спора называет одну из сторон сделки (решение 488)."""
+        for record in self:
+            winner = record.dispute_outcome_partner_id
+            if winner and winner not in (record.party_a_id | record.party_b_id):
+                raise ValidationError(_(
+                    'Сумма уходит одной из сторон сделки: %s в этой сделке '
+                    'не сторона.') % winner.display_name)
 
     @api.depends('number', 'name')
     def _compute_display_name(self):
@@ -461,6 +478,14 @@ class CoopDeal(models.Model):
                             'Ответственного стороны «%s» назначает она сама: '
                             'человек или тот, кому организация поручила '
                             'сделки.') % party.display_name)
+        # Исход спора записывает тот, кто его разбирает: это решение о
+        # чужих деньгах, и сторона себе его не выбирает (решение 488).
+        if 'dispute_outcome_partner_id' in vals \
+                and not self.env.su \
+                and not self.env.user.has_group('base.group_system'):
+            raise UserError(_(
+                'Кому уходит сумма, решает тот, кто разбирает спор, а не '
+                'сторона сделки.'))
         # Сменилась сторона — прежний ответственный ей чужой: снимаем и
         # подбираем заново из её людей.
         for side in 'ab':
@@ -816,6 +841,10 @@ class CoopDeal(models.Model):
         Разбирает администратор платформы — решение владельца для MVP.
         Решение записывается и остаётся в истории: спор, закрытый без
         объяснения, ничем не отличается от замолчанного.
+
+        К решению приписан исход: кому уходит вся сумма (решение 488).
+        Деления нет, поэтому без исхода спор не закрыть — иначе в сделке
+        стояло бы, что деньги ушли, а кому, неизвестно.
         """
         for record in self:
             if not self.env.user.has_group('base.group_system'):
@@ -825,6 +854,10 @@ class CoopDeal(models.Model):
                 raise UserError(_(
                     'Запишите решение по спору. Спор, закрытый без '
                     'объяснения, ничем не отличается от замолчанного.'))
+            if not record.dispute_outcome_partner_id:
+                raise UserError(_(
+                    'Укажите, кому уходит сумма: спор решается «всё или '
+                    'ничего», деления суммы нет.'))
             record.write({
                 'state': 'done',
                 'dispute_resolved_by_id': self.env.user.id,
@@ -834,9 +867,13 @@ class CoopDeal(models.Model):
             # Обеим сторонам: администратор в сделке не сторона, и
             # вычитать из пары некого — извещение уходит и той, и другой.
             (record.party_a_id | record.party_b_id).sudo()                ._coop_recompute_deal_stats()
+            record.message_post(body=_(
+                'Спор разобран: вся сумма уходит стороне «%s».')
+                % record.dispute_outcome_partner_id.display_name)
             record._notify_other(_(
-                'Спор по сделке %s закрыт администратором платформы.')
-                % record._coop_label())
+                'Спор по сделке %s закрыт: вся сумма уходит стороне «%s».')
+                % (record._coop_label(),
+                   record.dispute_outcome_partner_id.display_name))
         return True
 
     def action_cancel(self):

@@ -76,9 +76,11 @@ class CoopDeal(models.Model):
         return result
 
     def action_resolve_dispute(self):
+        """Закрыть спор: исход решает, кому уходит вся сумма (решение 488)."""
         result = super().action_resolve_dispute()
-        self.nominal_hold_ids.sudo().filtered(
-            lambda h: h.state == 'frozen')._unfreeze()
+        for record in self:
+            record.nominal_hold_ids.sudo()._settle_dispute(
+                record.dispute_outcome_partner_id)
         return result
 
     def action_cancel(self):

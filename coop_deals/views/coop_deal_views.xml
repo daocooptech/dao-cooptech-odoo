@@ -407,11 +407,32 @@
                   <field name="dispute_opened_by_id" readonly="1"/>
                   <field name="dispute_resolved_by_id" readonly="1"/>
                   <field name="dispute_resolved_on" readonly="1"/>
+                  <!-- Исход разбора: кому уходит вся сумма, деления нет
+                       (решение 488). В группе, а не под текстом: у поля
+                       прямой внутри страницы подписи не бывает, и выбор
+                       выглядел пустым окошком без названия. -->
+                  <field name="dispute_outcome_partner_id" groups="base.group_system"
+                         domain="[('id', 'in', [party_a_id, party_b_id])]"
+                         readonly="not coop_can_edit"/>
                 </group>
               </group>
-              <field name="dispute_reason" placeholder="Существо спора" widget="coop_block" readonly="not coop_can_edit"/>
-              <field name="dispute_resolution" placeholder="Решение по спору"
-                     groups="base.group_system" widget="coop_block" readonly="not coop_can_edit"/>
+              <!-- Два голоса по одному делу — жалоба стороны и решение
+                   разбирающего. Каждый под своим заголовком и своей
+                   строкой: без подписи два текста подряд читались как
+                   один, и было не понять, где чьи слова (владелец,
+                   12.12.2026). -->
+              <group string="Существо спора" class="o_coop_dispute_text">
+                <field name="dispute_reason" nolabel="1"
+                       placeholder="Что не так по этой сделке"
+                       widget="coop_block" readonly="not coop_can_edit"/>
+              </group>
+              <group string="Решение по спору" groups="base.group_system"
+                     class="o_coop_dispute_text">
+                <field name="dispute_resolution" nolabel="1"
+                       placeholder="Чем спор закончился"
+                       groups="base.group_system" widget="coop_block"
+                       readonly="not coop_can_edit"/>
+              </group>
             </page>
           </notebook>
         </sheet>

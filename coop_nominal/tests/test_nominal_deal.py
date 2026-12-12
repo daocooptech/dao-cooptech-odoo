@@ -53,8 +53,14 @@ class TestNominalDeal(TransactionCase):
                 'payee_id': self.seller.partner_id.id,
             })],
         })
+        # Блокираторы согласования смотрят `coop_level_at_least` («видно,
+        # что мешает согласовать», 01.12.2026), а прежний патч закрывал
+        # только `coop_require_level`: без второго тест падал на отказе
+        # согласования, до самой сделки не доходя.
         with patch.object(type(self.env['res.partner']), 'coop_require_level',
-                          return_value=True):
+                          return_value=True), \
+                patch.object(type(self.env['res.partner']), 'coop_level_at_least',
+                             return_value=True):
             deal.with_user(self.seller).action_agree()
         return deal
 
@@ -92,14 +98,32 @@ class TestNominalDeal(TransactionCase):
         self.assertEqual(hold.state, 'payout_queued')
         self.assertEqual(hold.payout_ids.amount, 49500.0)
 
-    def test_dispute_freezes_and_resolution_unfreezes(self):
+    def test_dispute_outcome_returns_money_to_buyer(self):
+        """Покупатель выиграл спор: вся сумма возвращается ему (488)."""
         deal = self._deal()
         hold = self._credit(deal)
         deal.with_user(self.buyer).action_open_dispute()
         self.assertEqual(hold.state, 'frozen')
-        deal.dispute_resolution = 'Поставка состоялась частично.'
-        deal.with_user(self.env.ref('base.user_admin')).action_resolve_dispute()
-        self.assertEqual(hold.state, 'held_buyer')
+        deal.dispute_resolution = 'Поставка не состоялась.'
+        admin = self.env.ref('base.user_admin')
+        deal.with_user(admin).write({
+            'dispute_outcome_partner_id': self.buyer.partner_id.id})
+        deal.with_user(admin).action_resolve_dispute()
+        self.assertEqual(hold.state, 'refund_queued')
+        self.assertEqual(hold.payout_ids.partner_id, self.buyer.partner_id)
+
+    def test_dispute_outcome_pays_seller(self):
+        """Продавец выиграл спор: акт считается подписанным, деньги ему (488)."""
+        deal = self._deal()
+        hold = self._credit(deal)
+        deal.with_user(self.buyer).action_open_dispute()
+        deal.dispute_resolution = 'Поставка состоялась, стороны согласны.'
+        admin = self.env.ref('base.user_admin')
+        deal.with_user(admin).write({
+            'dispute_outcome_partner_id': self.seller.partner_id.id})
+        deal.with_user(admin).action_resolve_dispute()
+        self.assertEqual(hold.state, 'payout_queued')
+        self.assertEqual(hold.payout_ids.partner_id, self.seller.partner_id)
 
     def test_cancel_refunds_or_cancels(self):
         unpaid = self._deal()

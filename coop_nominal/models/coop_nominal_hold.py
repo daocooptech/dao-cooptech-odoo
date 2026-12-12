@@ -272,12 +272,34 @@ class CoopNominalHold(models.Model):
     def _unfreeze(self):
         """Спор закрыт: удержание возвращается туда, где была.
 
-        Деление суммы по решению спора — отдельное действие, оно ещё не
-        решено владельцем.
+        Куда именно уходят деньги, решает исход спора: `_settle_dispute`.
         """
         self._expect('frozen')
         for record in self:
             record.write({'state': record.frozen_from, 'frozen_from': False})
+        return True
+
+    def _settle_dispute(self, winner):
+        """Спор разобран: вся сумма уходит одной стороне (решение 488).
+
+        Деления суммы нет: разбирающий называет сторону, и удержание идёт
+        обычным путём — получателю выплатой, плательщику возвратом. Деньги,
+        уже принадлежащие продавцу по акту, спор у него не отбирает: возврат
+        идёт по общему правилу, с его согласия.
+        """
+        today = fields.Date.context_today(self)
+        for record in self.filtered(lambda r: r.state == 'frozen'):
+            if winner not in (record.payer_id | record.payee_id):
+                raise UserError(_(
+                    'Удержание %s: стороны платежа не совпадают со сторонами '
+                    'сделки, кому уходит сумма, не определить.') % record.code)
+            record._unfreeze()
+            if winner == record.payee_id:
+                if record.state == 'held_buyer':
+                    record._act(today)
+                record._queue_payout()
+            else:
+                record._queue_refund()
         return True
 
     def _queue_payout(self):
