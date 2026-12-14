@@ -110,18 +110,29 @@ class ResPartner(models.Model):
         'coop.token.transaction', 'partner_id', string='Движения токенов')
     coop_token_balance = fields.Integer(
         string='Баланс, ₽', compute='_compute_coop_token_balance',
-        store=True, help='Сумма всех начислений и списаний.')
+        help='Сумма всех начислений и списаний. Видна только тем, кому '
+             'видны движения этого участника (решение 487): самому '
+             'человеку и держателям казны его организаций. Не хранится в '
+             'карточке участника — иначе чужие деньги читались бы с его '
+             'записи в обход правила доступа.')
 
     @api.depends('coop_token_ids.amount')
     def _compute_coop_token_balance(self):
+        Transaction = self.env['coop.token.transaction']
         totals = {
             partner.id: total
-            for partner, total in self.env['coop.token.transaction'].sudo()._read_group(
+            for partner, total in Transaction.sudo()._read_group(
                 [('partner_id', 'in', self.ids)],
                 groupby=['partner_id'], aggregates=['amount:sum'])
         } if self.ids else {}
+        # Правило доступа у движений одно, и баланс ему не противоречит:
+        # сумму показывает только тому, кто видит хотя бы одно движение
+        # этого участника (казначей своей организации, сам человек, админ).
+        visible = set(Transaction.search(
+            [('partner_id', 'in', self.ids)]).mapped('partner_id').ids)
         for record in self:
-            record.coop_token_balance = totals.get(record.id, 0)
+            record.coop_token_balance = (
+                totals.get(record.id, 0) if record.id in visible else 0)
 
     def coop_token_spend(self, amount, kind, description=None, record=None):
         """Списать токены. Возвращает созданное движение.

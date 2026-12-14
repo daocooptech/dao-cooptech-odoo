@@ -40,6 +40,13 @@
 решением от обеих сторон.
 
 События третьих узлов игнорируются: сторона сделки — только `parties`.
+
+## Деньги сделки
+
+Держателя денег называет предложение полем `custody`: это узел продавца —
+стороны, которая получает оплату (решение 489). Второй узел чужих денег не
+держит. Узел не из `parties` держателем быть не может: его заявление к
+деньгам сделки не относится и не засчитывается.
 """
 import decimal
 
@@ -117,6 +124,18 @@ def _analyse(deal_subject, parties, events):
     facts = {'initiator': first, 'counterparty': second, 'signed': set(),
              'payments': [e for node in parties
                           for e in answering('deal.payment.received', node)]}
+
+    # Держатель денег назван в принятом предложении полем `custody`.
+    # Чужой узел держателем быть не может: его слово не про эту сделку.
+    accepted_refs = {_body(e).get('refs')
+                     for e in answering('deal.accepted', second)}
+    holders = {_body(e).get('custody') for e in mine
+               if e.get('type') == 'deal.proposed' and e['node'] == first
+               and e.get('id') in accepted_refs}
+    facts['custodian'] = next(iter(holders)) if len(holders) == 1 else None
+    if facts['custodian'] not in parties:
+        facts['custodian'] = None
+
     if not accepted:
         if rejected:
             facts['state'] = REJECTED
@@ -179,6 +198,17 @@ def missing_signature(deal_subject, parties, events):
     if facts is None or facts['state'] != AWAITING:
         return None
     return next(node for node in parties if node not in facts['signed'])
+
+
+def custodian(deal_subject, parties, events):
+    """Узел, чей номинальный счёт держит деньги сделки (решение 489).
+
+    Назван в принятом предложении полем `custody`. Держит узел продавца —
+    стороны, которая получает оплату; узел не из `parties` держателем не
+    бывает. Пока предложение не принято или поля нет — None.
+    """
+    facts = _analyse(deal_subject, parties, events)
+    return None if facts is None else facts.get('custodian')
 
 
 def paid(deal_subject, parties, events):

@@ -68,8 +68,9 @@ def load_token_sale(env):
 
     # Кто что может продать: (вид, проект, продавец, свободно).
     stock = []
-    platform = env['res.partner'].sudo().search(
-        [('coop_token_balance', '>=', 100)], order='coop_token_balance desc')
+    platform = env['res.partner'].sudo().search([]).filtered(
+        lambda p: p.coop_token_balance >= 100).sorted(
+        lambda p: p.coop_token_balance, reverse=True)
     for partner in platform:
         stock.append(('platform', env['coop.project'], partner,
                       partner._coop_tokens_free('platform')))
