@@ -18,6 +18,66 @@ class TestInvestmentBasis(TransactionCase):
         self.assertEqual(self._project('commercial', True).contribution_basis, 'investment')
         self.assertEqual(self._project('dao', True).contribution_basis, 'investment')
 
+    def test_default_basis_depends_on_project_kind(self):
+        cases = (
+            ('commercial', True, 'prepay'),
+            ('nonprofit', False, 'donation'),
+            ('cooperative', True, 'share'),
+            ('dao', True, 'investment'),
+        )
+        for kind, company, expected in cases:
+            with self.subTest(kind=kind):
+                partner = self.env['res.partner'].create({
+                    'name': 'Инициатор ' + kind, 'is_company': company})
+                project = self.env['coop.project'].create({
+                    'name': 'Проект ' + kind,
+                    'kind': kind,
+                    'partner_id': partner.id,
+                })
+                self.assertEqual(project.contribution_basis, expected)
+
+    def test_project_form_defaults_basis_after_kind(self):
+        person = self.env['res.partner'].create({'name': 'Инициатор'})
+        organization = self.env['res.partner'].create({
+            'name': 'Кооператив', 'is_company': True})
+        for kind, partner, expected in (
+                ('commercial', person, 'prepay'),
+                ('nonprofit', person, 'donation'),
+                ('cooperative', organization, 'share'),
+                ('dao', person, 'donation')):
+            with self.subTest(kind=kind):
+                defaults = self.env['coop.project'].with_context(
+                    default_kind=kind,
+                    default_partner_id=partner.id,
+                ).default_get(['kind', 'partner_id', 'contribution_basis'])
+                self.assertEqual(defaults['contribution_basis'], expected)
+
+    def test_kind_change_recalculates_automatic_basis(self):
+        partner = self.env['res.partner'].create({
+            'name': 'Кооператив', 'is_company': True})
+        project = self.env['coop.project'].create({
+            'name': 'Проект кооператива',
+            'kind': 'cooperative',
+            'partner_id': partner.id,
+        })
+        self.assertEqual(project.contribution_basis, 'share')
+        project.kind = 'commercial'
+        self.assertEqual(project.contribution_basis, 'prepay')
+        project.kind = 'nonprofit'
+        self.assertEqual(project.contribution_basis, 'donation')
+
+    def test_contribution_form_filters_bases_by_project(self):
+        partner = self.env['res.partner'].create({'name': 'Получатель'})
+        project = self.env['coop.project'].create({
+            'name': 'Некоммерческий проект',
+            'kind': 'nonprofit',
+            'partner_id': partner.id,
+        })
+        selection = self.env['coop.project.contribute'].with_context(
+            default_project_id=project.id)._selection_contribution_basis()
+        self.assertEqual(
+            [basis for basis, _label in selection], ['donation', 'prepay'])
+
     def test_person_refused(self):
         with self.assertRaises(ValidationError):
             self._project('commercial', False)

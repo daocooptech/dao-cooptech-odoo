@@ -197,11 +197,11 @@
                 </div>
                 <div class="coop-add_sec_body">
                   <div class="coop-add_field">
-                    <label for="contribution_basis" string="Основание денежного вклада"/>
+                    <label for="contribution_basis" string="Основание по умолчанию для денежных вкладов"/>
                     <field name="contribution_basis" nolabel="1" widget="coop_choice_cards"
                            options="{'blocked': 'coop_basis_blocked', 'notes': {
                              'donation': 'Возвращать не нужно, но и потратить на другое нельзя',
-                             'prepay': 'Вкладчик получает вознаграждение или деньги назад',
+                             'prepay': 'Аванс за оговорённый товар или результат проекта',
                              'share': 'Возврат — при выходе из кооператива, по уставу',
                              'investment': 'Заём, доля или ЦФА — коммерческому проекту и ДАО организации'}}"/>
                   </div>

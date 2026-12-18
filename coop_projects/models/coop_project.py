@@ -209,7 +209,7 @@ DEFAULT_DAYS = 60
 DRAFT_NAME = 'Новый проект'
 
 CONTRIBUTION_BASIS = [
-    ('donation', 'Пожертвование или целевой взнос'),
+    ('donation', 'Пожертвование'),
     ('prepay', 'Поддержка — предоплата за вознаграждение'),
     ('share', 'Паевой взнос пайщика'),
     ('investment', 'Инвестирование'),
@@ -500,6 +500,9 @@ class CoopProject(models.Model):
                 blocked.append('donation')
             if not record._coop_investment_allowed():
                 blocked.append('investment')
+            if (record.kind != 'cooperative'
+                    or not record.partner_id.is_company):
+                blocked.append('share')
             record.coop_basis_blocked = ','.join(blocked)
 
     # «Управление проектом» — рабочая кухня команды, не витрина: кнопку
@@ -577,10 +580,11 @@ class CoopProject(models.Model):
 
     # ── Правовой каркас ──────────────────────────────────────────────────
     contribution_basis = fields.Selection(
-        CONTRIBUTION_BASIS, string='Основание денежного вклада',
-        default='donation', tracking=True,
-        help='От основания зависит, обязан ли проект вернуть деньги и в '
-             'какой срок. Неденежных вкладов не касается.')
+        CONTRIBUTION_BASIS, string='Основание по умолчанию',
+        default='share', tracking=True,
+        help='По умолчанию выбирается по виду проекта: пай, поддержка с '
+             'вознаграждением, пожертвование или инвестирование. Участник '
+             'может выбрать другое основание для своего денежного предложения.')
     payment_route = fields.Selection(
         PAYMENT_ROUTES, string='Кто держит деньги', default='nominal',
         tracking=True,
@@ -662,9 +666,8 @@ class CoopProject(models.Model):
         sanitize=False)
 
     # Тон клеток графика по основанию денежного вклада (образец
-    # OffersReviewPage): паевой взнос — чернильным, пожертвование —
-    # акцентом. Основание задаёт проект, поэтому у одного проекта обычно
-    # один тон; расшифровка показывает только встреченные.
+    # OffersReviewPage): отдельный тон для каждого основания денежного
+    # вклада; в одном проекте теперь могут быть разные основания.
     _MONEY_BASIS_TONES = {
         'share': ('паевой взнос', 'ink'),
         'donation': ('пожертвование', 'teal'),
@@ -674,7 +677,7 @@ class CoopProject(models.Model):
 
     @api.depends('contribution_ids.state', 'contribution_ids.value',
                  'contribution_ids.kind', 'contribution_ids.accepted_on',
-                 'contribution_basis', 'need_ids.price')
+                 'contribution_ids.contribution_basis', 'need_ids.price')
     def _compute_analytics_money(self):
         """Финансовые вклады: четыре плитки (собрано, вкладчиков, средний,
         возвращено) и поступления по дням за восемь недель клетками
@@ -694,8 +697,8 @@ class CoopProject(models.Model):
                 lambda n: n.resource_type == 'financial').mapped('price'))
             values = sorted(taken.mapped('value'))
             median = values[len(values) // 2] if values else 0
-            word, tone = self._MONEY_BASIS_TONES.get(
-                project.contribution_basis, ('вклад', 'ink'))
+            basis_values = dict(self.env['coop.project.contribution']
+                                ._fields['contribution_basis'].selection)
 
             # Восемь недель до сегодня; если сбор шёл раньше — восемь
             # недель до последнего поступления, иначе график пуст.
@@ -711,8 +714,10 @@ class CoopProject(models.Model):
             for c in taken:
                 day = when(c)
                 if day and first <= day <= end:
-                    days[day] = days.get(day, 0) + c.value
-            peak = max(days.values(), default=0)
+                    basis = c.contribution_basis or project.contribution_basis
+                    days.setdefault(day, {})
+                    days[day][basis] = days[day].get(basis, 0) + c.value
+            peak = max((sum(values.values()) for values in days.values()), default=0)
             # Полная высота — круглое число тысяч, клеток десять: при
             # пике 37 тыс. ось «0 · 20 · 40», клетка — 4 тыс. ₽.
             step, scale = 1000, 1
@@ -727,18 +732,26 @@ class CoopProject(models.Model):
             columns = []
             for i in range(56):
                 day = first + timedelta(days=i)
-                amount = days.get(day, 0)
+                amounts = days.get(day, {})
+                amount = sum(amounts.values())
+                parts = [(value, self._MONEY_BASIS_TONES.get(
+                    basis, ('вклад', 'ink'))[1])
+                    for basis, value in sorted(amounts.items()) if value]
                 columns.append({
-                    'parts': [(amount, tone)],
+                    'parts': parts,
                     'title': '%s · %s ₽' % (day.strftime('%d.%m'), _money(amount)),
                     'now': day == today,
                 })
             groups = [('%d.%02d' % ((first + timedelta(weeks=w)).day, (first + timedelta(weeks=w)).month),
                        7, w == 7 and end == today) for w in range(8)]
+            used_bases = sorted({c.contribution_basis or project.contribution_basis
+                                 for c in taken})
             chart = block_chart_html(
                 columns, rows=10, top=top,
                 ticks=['0', _money(top / 2000), _money(top / 1000)],
-                keys=[(word, tone)], groups=groups,
+                keys=[(basis_values.get(basis, basis),
+                       self._MONEY_BASIS_TONES.get(basis, ('вклад', 'ink'))[1])
+                      for basis in used_bases], groups=groups,
                 label=_('Поступления деньгами по дням, тысячи рублей'),
                 caption=_('Столбец — день, клетка — %s ₽. Наведите на столбец — '
                           'сумма за день.', _money(step)))
@@ -746,7 +759,9 @@ class CoopProject(models.Model):
                 stats=[(_('Собрано деньгами'), '%s ₽' % _money(total),
                         _('из %s ₽ финансовых потребностей', _money(need)) if need else ''),
                        (_('Вкладчиков'), str(people),
-                        _('основание — %s', word) if people else ''),
+                        (_('разные основания') if len(used_bases) > 1 else
+                         _('основание — %s', basis_values.get(used_bases[0], '')))
+                        if people and used_bases else ''),
                        (_('Средний вклад'), '%s ₽' % _money(total / people if people else 0),
                         _('медиана %s ₽', _money(median)) if values else ''),
                        (_('Возвращено'), '%s ₽' % _money(sum(returned.mapped('value'))),
@@ -1035,7 +1050,7 @@ class CoopProject(models.Model):
         }
 
     @api.constrains('contribution_basis', 'kind', 'partner_id')
-    def _check_investment_basis(self):
+    def _check_project_contribution_basis(self):
         """Инвестирование — коммерческому проекту и ДАО организации.
 
         Заём, доля и ЦФА через инвестиционную платформу привлекает
@@ -1044,6 +1059,12 @@ class CoopProject(models.Model):
         бывает только в коммерческом проекте и в ДАО.
         """
         for record in self:
+            if (record.contribution_basis == 'share'
+                    and (record.kind != 'cooperative'
+                         or not record.partner_id.is_company)):
+                raise ValidationError(_(
+                    'Паевой взнос — основание кооперативного проекта '
+                    'организации.'))
             if record.contribution_basis != 'investment':
                 continue
             if record.kind not in ('commercial', 'dao'):
@@ -1069,33 +1090,61 @@ class CoopProject(models.Model):
         return not (org.is_company and org.coop_legal_form_id.code
                     in NO_DONATION_FORMS)
 
+    def _coop_basis_for_kind(self, kind, partner):
+        """Основание по умолчанию для нового проекта данного вида."""
+        basis = {
+            'commercial': 'prepay',
+            'nonprofit': 'donation',
+            'cooperative': 'share',
+            'dao': 'investment',
+        }.get(kind, 'donation')
+        probe = self.new({
+            'kind': kind,
+            'partner_id': partner.id if partner else False,
+        })
+        if basis == 'share' and not probe.partner_id.is_company:
+            basis = 'donation'
+        if basis == 'donation' and not probe._coop_donation_allowed():
+            return 'prepay'
+        if basis == 'investment' and not probe._coop_investment_allowed():
+            return ('donation' if probe._coop_donation_allowed()
+                    else 'prepay')
+        return basis
+
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        if ('contribution_basis' in fields_list
+                and not self.env.context.get('default_contribution_basis')):
+            partner = self.env['res.partner'].browse(
+                values.get('partner_id')
+                or self.env.context.get('default_partner_id')
+                or self.env.user._coop_publishing_partner().id)
+            values['contribution_basis'] = self._coop_basis_for_kind(
+                values.get('kind') or self.env.context.get(
+                    'default_kind', 'cooperative'), partner)
+        return values
+
     @api.model_create_multi
     def create(self, vals_list):
-        """Без явного основания коммерческому — «Поддержка», не пожертвование.
-
-        Умолчание «пожертвование» верно для людей и НКО; проекту ООО оно
-        запрещено (665 п. 3), и создание упиралось бы в проверку.
-        """
+        """У нового проекта основание по умолчанию соответствует его виду."""
         Partner = self.env['res.partner']
         for vals in vals_list:
             if vals.get('contribution_basis'):
                 continue
-            org = Partner.browse(vals.get('partner_id') or [])
-            if (vals.get('kind') == 'commercial'
-                    or (org.is_company and org.coop_legal_form_id.code
-                        in NO_DONATION_FORMS)):
-                vals['contribution_basis'] = 'prepay'
+            partner = Partner.browse(vals.get('partner_id'))
+            if not partner:
+                partner = self.env.user._coop_publishing_partner()
+            vals['contribution_basis'] = self._coop_basis_for_kind(
+                vals.get('kind') or 'cooperative', partner)
         return super().create(vals_list)
 
     @api.onchange('partner_id', 'kind')
-    def _onchange_donation_basis(self):
-        if (self.contribution_basis == 'donation'
-                and not self._coop_donation_allowed()):
-            self.contribution_basis = 'prepay'
-        elif (self.contribution_basis == 'investment'
-                and not self._coop_investment_allowed()):
-            self.contribution_basis = (
-                'donation' if self._coop_donation_allowed() else 'prepay')
+    def _onchange_default_basis(self):
+        for record in self:
+            if record.kind:
+                record.contribution_basis = record._coop_basis_for_kind(
+                    record.kind, record.partner_id)
 
     @api.constrains('contribution_basis', 'kind', 'partner_id')
     def _check_donation_basis(self):
@@ -1109,7 +1158,7 @@ class CoopProject(models.Model):
                     'проекта «%s» выберите «Поддержка — предоплата за '
                     'вознаграждение».') % record.name)
 
-    def _check_investment_allowed(self):
+    def _check_investment_allowed(self, basis=None):
         """Инвестиционный сбор — на узле со статусом оператора.
 
         Решение владельца 294: разрешены все четыре основания, включая
@@ -1120,7 +1169,7 @@ class CoopProject(models.Model):
         `coop.investment_operator` = False.
         """
         self.ensure_one()
-        if self.contribution_basis != 'investment':
+        if (basis or self.contribution_basis) != 'investment':
             return
         allowed = self.env['ir.config_parameter'].sudo().get_str(
             'coop.investment_operator')
@@ -1750,28 +1799,32 @@ class CoopProject(models.Model):
     SILENT_STATES = ('cancelled', 'frozen', 'failed')
 
     def write(self, vals):
-        # Сменили инициатора или вид, а основание не трогали — умолчание
-        # «пожертвование» у коммерческого переходит в «Поддержку» (665 п. 3).
-        # Явно выбранное пожертвование проверка по-прежнему отвергает.
+        # При смене вида/инициатора пересчитываем только автоматическое
+        # основание. Пользовательский выбор сохраняем, пока он допустим.
         if ('partner_id' in vals or 'kind' in vals) \
                 and 'contribution_basis' not in vals:
-            donating = self.filtered(lambda p: p.contribution_basis == 'donation')
-            if donating:
-                rest = self - donating
-                for project in donating:
-                    probe = project.new({
-                        'kind': vals.get('kind', project.kind),
-                        'partner_id': vals.get('partner_id',
-                                               project.partner_id.id),
-                    })
-                    own = dict(vals)
-                    if not probe._coop_donation_allowed():
-                        own['contribution_basis'] = 'prepay'
-                    super(CoopProject, project).write(own)
-                    project._coop_after_write(vals)
-                if rest:
-                    rest.write(vals)
-                return True
+            for project in self:
+                kind = vals.get('kind', project.kind)
+                partner = self.env['res.partner'].browse(
+                    vals.get('partner_id', project.partner_id.id))
+                probe = project.new({'kind': kind, 'partner_id': partner.id})
+                basis = project.contribution_basis
+                old_default = project._coop_basis_for_kind(
+                    project.kind, project.partner_id)
+                invalid = (
+                    (basis == 'donation'
+                     and not probe._coop_donation_allowed())
+                    or (basis == 'investment'
+                        and not probe._coop_investment_allowed())
+                    or (basis == 'share'
+                        and (kind != 'cooperative' or not partner.is_company)))
+                own = dict(vals)
+                if basis == old_default or invalid:
+                    own['contribution_basis'] = project._coop_basis_for_kind(
+                        kind, partner)
+                super(CoopProject, project).write(own)
+                project._coop_after_write(vals)
+            return True
         result = super().write(vals)
         self._coop_after_write(vals)
         return result
@@ -1960,6 +2013,11 @@ class CoopProjectContribution(models.Model):
     partner_id = fields.Many2one(
         'res.partner', string='Вкладчик', required=True, index=True,
         default=lambda self: self.env.user._coop_acting_partner(), tracking=True)
+    contribution_basis = fields.Selection(
+        CONTRIBUTION_BASIS, string='Основание денежного вклада',
+        tracking=True,
+        help='Условия именно этого денежного вклада. По умолчанию взято '
+             'основание проекта; участник может выбрать другое.')
 
     kind = fields.Selection([
         ('money', 'Деньги'),
@@ -1996,6 +2054,58 @@ class CoopProjectContribution(models.Model):
     state = fields.Selection(CONTRIBUTION_STATES,
         string='Состояние', default='offered', required=True, index=True,
         tracking=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Для денег берём основание проекта по умолчанию, но храним отдельно."""
+        projects = self.env['coop.project'].browse(
+            [vals.get('project_id') for vals in vals_list if vals.get('project_id')])
+        by_id = {project.id: project for project in projects}
+        for vals in vals_list:
+            if vals.get('kind', 'money') == 'money':
+                if not vals.get('contribution_basis'):
+                    project = by_id.get(vals.get('project_id'))
+                    vals['contribution_basis'] = (
+                        project.contribution_basis if project else 'donation')
+            else:
+                vals['contribution_basis'] = False
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'contribution_basis' in vals and any(
+                record.contribution_basis != vals['contribution_basis']
+                for record in self):
+            raise UserError(_(
+                'Основание выбирает участник при предложении вклада. '
+                'Изменить уже отправленное предложение нельзя.'))
+        return super().write(vals)
+
+    @api.constrains('contribution_basis', 'kind', 'partner_id', 'project_id')
+    def _check_contribution_basis(self):
+        """Проверить правовые условия выбранного денежного вклада."""
+        for record in self:
+            if record.kind != 'money':
+                continue
+            project = record.project_id
+            basis = record.contribution_basis
+            if not basis:
+                raise ValidationError(_('Выберите основание денежного вклада.'))
+            if basis == 'donation' and not project._coop_donation_allowed():
+                raise ValidationError(_(
+                    'Этот проект не может принять пожертвование. Выберите '
+                    'поддержку с вознаграждением или другое допустимое основание.'))
+            if basis == 'investment':
+                if not project._coop_investment_allowed():
+                    raise ValidationError(_(
+                        'Инвестирование доступно для коммерческого проекта или '
+                        'ДАО, которое ведёт организация.'))
+                if not record.partner_id.is_company:
+                    raise ValidationError(_(
+                        'Инвестиционное предложение подаёт организация.'))
+                project._check_investment_allowed(basis=basis)
+            if basis == 'share' and project.kind != 'cooperative':
+                raise ValidationError(_(
+                    'Паевой взнос можно предложить только кооперативному проекту.'))
 
     # ── Возврат ──────────────────────────────────────────────────────────
     #
@@ -2145,7 +2255,8 @@ class CoopProjectContribution(models.Model):
                     who=record.partner_id.display_name,
                     org=project.partner_id.display_name))
 
-    @api.constrains('state', 'kind', 'partner_id', 'project_id')
+    @api.constrains('state', 'kind', 'partner_id', 'project_id',
+                    'contribution_basis')
     def _check_member_for_share_basis(self):
         """Паевой взнос вносит только пайщик.
 
@@ -2162,7 +2273,7 @@ class CoopProjectContribution(models.Model):
         for record in self:
             project = record.project_id
             if (record.state != 'accepted' or record.kind != 'money'
-                    or project.contribution_basis != 'share'):
+                    or record.contribution_basis != 'share'):
                 continue
             org = project.partner_id
             if not org.is_company:
@@ -2299,7 +2410,7 @@ class CoopProjectContribution(models.Model):
 
     # ── Вычисления возврата ──────────────────────────────────────────────
 
-    @api.depends('kind', 'project_id.contribution_basis')
+    @api.depends('kind', 'contribution_basis')
     def _compute_return_mode(self):
         for record in self:
             if record.kind == 'labour':
@@ -2308,7 +2419,7 @@ class CoopProjectContribution(models.Model):
                 # согласованной оценке, если работа уже сделана.
                 record.return_mode = 'compensation'
             elif record.kind == 'money':
-                basis = record.project_id.contribution_basis
+                basis = record.contribution_basis
                 # Пай по требованию не возвращают: только при выходе из
                 # кооператива и в сроки устава. Исключение — несостоявшийся
                 # сбор: основание отпало, проекта не будет (решение 294).

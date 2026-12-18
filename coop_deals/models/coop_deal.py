@@ -1247,6 +1247,86 @@ class CoopProjectDeals(models.Model):
             payments = deals.mapped('payment_ids').filtered(lambda p: p.state != 'cancelled')
             overdue = payments.filtered(
                 lambda p: p.state == 'overdue' or (p.state == 'planned' and p.due_on < today))
+            months = []
+            month = today.replace(day=1)
+            for offset in range(-5, 7):
+                year, number = month.year, month.month + offset
+                while number < 1:
+                    year, number = year - 1, number + 12
+                while number > 12:
+                    year, number = year + 1, number - 12
+                months.append((year, number))
+            due_by_month = {key: 0.0 for key in months}
+            paid_by_month = {key: 0.0 for key in months}
+            for payment in payments:
+                if payment.due_on:
+                    key = (payment.due_on.year, payment.due_on.month)
+                    if key in due_by_month:
+                        due_by_month[key] += payment.amount
+                if payment.state == 'paid':
+                    paid_on = payment.paid_on or payment.due_on
+                    if paid_on:
+                        key = (paid_on.year, paid_on.month)
+                        if key in paid_by_month:
+                            paid_by_month[key] += payment.amount
+            chart_values = list(due_by_month.values()) + list(paid_by_month.values())
+            chart_top = max(chart_values or [0])
+            chart = False
+            if chart_top:
+                from markupsafe import Markup, escape
+                step, scale = 1000, 1
+                while True:
+                    found = next((m * scale * 1000 for m in (1, 2, 4, 5)
+                                  if m * scale * 1000 * 4 >= chart_top), None)
+                    if found:
+                        step = found
+                        break
+                    scale *= 10
+                top = step * 4
+                width, height = 600, 160
+                points = {}
+                for key, values, tone in (
+                        ('plan', due_by_month, 'o_coop_payment_plan'),
+                        ('paid', paid_by_month, 'o_coop_payment_paid')):
+                    pts = []
+                    for index, month_key in enumerate(months):
+                        x = index * width / 11.0
+                        y = height - values[month_key] * height / float(top)
+                        pts.append((x, y))
+                    path = 'M%.1f %.1f' % pts[0]
+                    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                        middle = (x0 + x1) / 2
+                        path += ' C%.1f %.1f %.1f %.1f %.1f %.1f' % (
+                            middle, y0, middle, y1, x1, y1)
+                    points[key] = '<path d="%s" class="%s" fill="none"/>' % (
+                        path, tone)
+                rules = ''.join(
+                    '<line x1="0" x2="%d" y1="%.1f" y2="%.1f" class="o_coop_payment_rule"/>'
+                    % (width, height * (1 - part), height * (1 - part))
+                    for part in (0.25, 0.5, 0.75, 1))
+                def axis_amount(amount):
+                    if amount >= 1000000:
+                        value = ('%.1f' % (amount / 1000000)).rstrip('0').rstrip('.')
+                        return '%sм' % value.replace('.', ',')
+                    if amount >= 1000:
+                        value = ('%.1f' % (amount / 1000)).rstrip('0').rstrip('.')
+                        return '%sк' % value.replace('.', ',')
+                    return _money(amount)
+
+                ticks = ''.join('<span>%s</span>' % escape(axis_amount(top * part))
+                                for part in (1, .75, .5, .25, 0))
+                month_names = ('янв', 'фев', 'мар', 'апр', 'май', 'июн',
+                               'июл', 'авг', 'сен', 'окт', 'ноя', 'дек')
+                labels = ''.join('<span>%s</span>' % month_names[key[1] - 1]
+                                 for key in months)
+                chart = Markup(
+                    '<figure class="o_coop_payment_chart" role="img" aria-label="График платежей по месяцам">'
+                    '<ul class="o_coop_payment_keys"><li class="plan">По графику</li>'
+                    '<li class="paid">Оплачено</li></ul>'
+                    '<div class="o_coop_payment_plot"><div class="o_coop_payment_ticks">%s</div>'
+                    '<div class="o_coop_payment_area"><svg viewBox="0 0 %d %d" preserveAspectRatio="none">'
+                    '%s%s%s</svg><div class="o_coop_payment_months">%s</div></div></div></figure>'
+                    % (ticks, width, height, rules, points['plan'], points['paid'], labels))
             project.analytics_deals = analytics_html(
                 stats=[(_('Контрактов'), str(len(deals))),
                        (_('Сумма, ₽'), _money(sum(deals.mapped('amount')))),
@@ -1258,6 +1338,7 @@ class CoopProjectDeals(models.Model):
                                                       d.party_b_id.display_name),
                          _money(d.amount), _money(d.amount_paid), _money(d.amount_due),
                          states.get(d.state, '')) for d in deals]),
+                chart=chart,
                 empty=(_('У проекта контрактов: %s. Суммы и условия видны только сторонам '
                          'сделки (решение 487).', hidden) if hidden
                        else _('Контрактов по проекту пока нет.')))

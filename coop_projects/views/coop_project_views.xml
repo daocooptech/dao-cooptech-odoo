@@ -225,6 +225,7 @@
           </div>
           <field name="name" placeholder="Смена экскаваторщика, месяц аренды склада, комплект досок"/>
           <field name="value" readonly="labour_period" force_save="1"/>
+          <field name="contribution_basis" invisible="kind != 'money'"/>
           <field name="note" placeholder="Необязательно"/>
         </group>
         <!-- Чем считается принятый вклад — зависит от вида проекта.
@@ -757,6 +758,8 @@
                   <field name="rate_note" optional="show" class="o_coop_rate_note"
                          column_invisible="not parent.coop_has_rates"/>
                   <field name="value" sum="Собрано"/>
+                  <field name="contribution_basis" optional="show" readonly="1"
+                         invisible="kind != 'money'"/>
                   <field name="share_percent" readonly="1"
                          string="Пай, %" options="{'hide_trailing_zeros': true}"
                          column_invisible="parent.kind != 'cooperative'"/>

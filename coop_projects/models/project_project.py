@@ -154,6 +154,7 @@ class ProjectProject(models.Model):
         счётчиками, справа карточки заявок выбранной."""
         contribution = self.env['coop.project.contribution']
         kinds = dict(contribution._fields['kind']._description_selection(self.env))
+        bases = dict(contribution._fields['contribution_basis']._description_selection(self.env))
         forms = dict(contribution._fields['labour_form']._description_selection(self.env))
         for project in self:
             # Видят все, кто открыл проект (№ 455); разбирает — команда.
@@ -215,6 +216,8 @@ class ProjectProject(models.Model):
                     'diff': c.value_diff,
                     'diff_label': c.value_diff_label or '',
                     'kind': kinds.get(c.kind, ''),
+                    'basis': bases.get(c.contribution_basis, '')
+                    if c.kind == 'money' else '',
                     'name': c.name or '',
                     'rate_note': c.rate_note or '',
                     'countered': bool(c.counter_rate),

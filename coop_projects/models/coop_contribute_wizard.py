@@ -14,6 +14,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .coop_project import CONTRIBUTION_BASIS
+
 
 def _rub(value):
     """Сумма в тексте: «50 000», копейки — только если есть (№ 336).
@@ -73,6 +75,43 @@ class CoopContributeWizard(models.TransientModel):
             wizard.member_state = {
                 'active': 'active', 'leaving': 'active',
                 'applied': 'applied'}.get(state, 'none')
+
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        project_id = values.get('project_id') or self.env.context.get(
+            'default_project_id')
+        if project_id and 'contribution_basis' in fields_list:
+            project = self.env['coop.project'].browse(project_id)
+            values['contribution_basis'] = project.contribution_basis
+        return values
+
+    @api.onchange('project_id')
+    def _onchange_project_basis(self):
+        for wizard in self:
+            if wizard.project_id:
+                wizard.contribution_basis = wizard.project_id.contribution_basis
+
+    @api.model
+    def _selection_contribution_basis(self):
+        """Показать участнику только основания, допустимые для проекта."""
+        project_id = (self.env.context.get('default_project_id')
+                      or self.project_id[:1].id)
+        project = (self.env['coop.project'].sudo().browse(project_id).exists()
+                   if project_id else self.env['coop.project'])
+        if not project:
+            return CONTRIBUTION_BASIS
+
+        allowed = {basis for basis, _label in CONTRIBUTION_BASIS}
+        if not project._coop_donation_allowed():
+            allowed.discard('donation')
+        if project.kind != 'cooperative':
+            allowed.discard('share')
+        if not project._coop_investment_allowed():
+            allowed.discard('investment')
+        return [(basis, label) for basis, label in CONTRIBUTION_BASIS
+                if basis in allowed]
+
     kind = fields.Selection([
         ('money', 'Деньги'),
         ('labour', 'Труд'),
@@ -81,6 +120,11 @@ class CoopContributeWizard(models.TransientModel):
         ('space', 'Помещение'),
         ('knowledge', 'Знания и документация'),
     ], string='Чем', required=True, default='money')
+    contribution_basis = fields.Selection(
+        selection='_selection_contribution_basis',
+        string='Основание денежного вклада',
+        help='Предварительно выбрано основание проекта. Выберите условия '
+             'именно вашего денежного вклада; организатор решит, принять ли предложение.')
     name = fields.Char(
         string='Что именно', required=True,
         help='Смена экскаваторщика, месяц аренды склада, комплект досок.')
@@ -199,6 +243,8 @@ class CoopContributeWizard(models.TransientModel):
             'ownership_kind': self.ownership_kind,
             'partner_id': me.id,
             'kind': self.kind,
+            'contribution_basis': (self.contribution_basis
+                                   if self.kind == 'money' else False),
             'name': self.name,
             'value': self.value,
             'note': self.note,

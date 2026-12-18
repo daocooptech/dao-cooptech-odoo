@@ -85,6 +85,7 @@
               </div>
               <div class="o_coop_offer_value">
                 <b t-out="this.money(offer.value, offer.currency)"/>
+                <span t-if="offer.basis" class="o_coop_offer_basis" t-out="offer.basis"/>
                 <span class="o_coop_offer_diff" t-att-class="this.diffClass(offer)" t-out="this.diffText(offer)"/>
               </div>
             </div>
