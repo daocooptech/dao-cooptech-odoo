@@ -4,7 +4,7 @@
     <t t-call="website.layout">
       <div id="wrap" class="container py-5">
         <h1>Практические лабораторные</h1>
-        <p class="text-muted">Выберите работу. Сейчас можно изучить задание и сохранить решение. Автоматическая проверка кода пока не подключена.</p>
+        <p class="text-muted">Выберите работу. Сейчас можно изучить задание и сохранить решение. После подключения Runner решения будут проверяться по критериям лабораторной, а баллы начисляться автоматически.</p>
         <div t-if="not labs" class="alert alert-info">Опубликованных лабораторных пока нет.</div>
         <div class="list-group">
           <a t-foreach="labs" t-as="lab" t-att-href="'/my/labs/%s' % lab.id" class="list-group-item list-group-item-action">
@@ -26,7 +26,7 @@
         <a href="/my/labs" class="text-muted">← Все лабораторные</a>
         <h1 class="mt-3"><t t-esc="lab.name"/></h1>
         <p class="text-muted"><t t-esc="lab.channel_id.name"/> · <t t-esc="lab.code"/> · <t t-esc="lab.points"/> баллов</p>
-        <div t-if="request.params.get('submitted')" class="alert alert-success">Решение сохранено в истории попыток. Автоматическая проверка пока не подключена: результат выполнения и баллы не выставляются.</div>
+        <div t-if="request.params.get('submitted')" class="alert alert-success">Решение сохранено. После проверки доверенным набором тестов здесь появятся результат и начисленные баллы.</div>
         <div t-if="submission_error" class="alert alert-danger"><t t-esc="submission_error"/></div>
         <section class="card mb-4">
           <div class="card-body">
@@ -48,7 +48,7 @@
             <form t-att-action="'/my/labs/%s/submit' % lab.id" method="post">
               <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
               <textarea name="source_code" class="form-control font-monospace" rows="18" maxlength="100000" required="required"><t t-esc="lab.starter_code or lab.solution_template or ''"/></textarea>
-              <p class="text-muted small mt-2">Сейчас код только сохраняется в Odoo и не исполняется. После подключения отдельной защищённой среды здесь появится автоматическая проверка. До этого момента отправка решения не влияет на баллы и статус прохождения.</p>
+              <p class="text-muted small mt-2">Сейчас код только сохраняется в Odoo и не исполняется. После подключения отдельной защищённой среды Runner выполнит решение, проверит его доверенными тестами и начислит баллы. До подключения Runner баллы не начисляются.</p>
               <button type="submit" class="btn btn-primary">Отправить решение</button>
             </form>
           </div>
@@ -64,6 +64,11 @@
               </div>
               <small class="text-muted"><t t-esc="attempt.submitted_at"/></small>
               <div t-if="attempt.feedback" class="mt-2" t-field="attempt.feedback"/>
+              <div t-if="attempt.evaluation_status == 'graded'" class="mt-2">
+                <strong>Баллы: <t t-esc="attempt.score"/> / <t t-esc="attempt.lab_id.points"/></strong>
+                <span class="text-muted"> · Проверки: <t t-esc="attempt.checks_passed"/> / <t t-esc="attempt.checks_total"/></span>
+                <div t-if="attempt.evaluation_details" t-field="attempt.evaluation_details" class="mt-2"/>
+              </div>
               <pre t-if="attempt.stdout" class="bg-light p-3 mt-2 mb-0"><t t-esc="attempt.stdout"/></pre>
               <pre t-if="attempt.stderr" class="bg-light p-3 mt-2 mb-0 text-danger"><t t-esc="attempt.stderr"/></pre>
               <details class="mt-2"><summary>Посмотреть отправленный код</summary><pre class="bg-light p-3 mt-2 mb-0"><t t-esc="attempt.source_code"/></pre></details>
