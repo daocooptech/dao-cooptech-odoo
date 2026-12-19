@@ -117,11 +117,16 @@ class CoopEducationAttempt(models.Model):
     def create(self, vals_list):
         """Студент может только отправить новую попытку, а не подделать результат."""
         prepared = []
+        labs_by_id = {}
         for incoming in vals_list:
             vals = dict(incoming)
             lab = self.env['coop.education.lab'].browse(vals.get('lab_id')).exists()
             if not lab or not lab.active or lab.state != 'published' or not lab.channel_id.is_published:
                 raise ValidationError(_('Эта лабораторная сейчас недоступна для сдачи.'))
+            source_code = vals.get('source_code') or ''
+            if not isinstance(source_code, str) or len(source_code.encode('utf-8')) > 100_000:
+                raise ValidationError(_('Решение слишком большое: максимум 100 000 байт.'))
+            labs_by_id[lab.id] = lab
             vals.update({
                 'user_id': self.env.user.id,
                 'state': 'submitted',
@@ -134,12 +139,30 @@ class CoopEducationAttempt(models.Model):
                 'submitted_at': fields.Datetime.now(),
                 'finished_at': False,
             })
-            if lab.max_attempts:
-                count = self.search_count([
-                    ('lab_id', '=', lab.id), ('user_id', '=', self.env.user.id)])
-                if count >= lab.max_attempts:
-                    raise ValidationError(_('Вы использовали все попытки для этой лабораторной.'))
             prepared.append(vals)
+
+        # Serialize submissions per lab. Without a row lock, two simultaneous
+        # requests can both observe the same remaining-attempt count.
+        for lab_id in sorted(labs_by_id):
+            self.env.cr.execute(
+                "SELECT id FROM coop_education_lab WHERE id = %s FOR UPDATE",
+                [lab_id],
+            )
+
+        requested_by_lab = {}
+        for vals in prepared:
+            lab_id = vals['lab_id']
+            requested_by_lab[lab_id] = requested_by_lab.get(lab_id, 0) + 1
+
+        for lab_id, requested_count in requested_by_lab.items():
+            lab = labs_by_id[lab_id]
+            if not lab.max_attempts:
+                continue
+            existing_count = self.search_count([
+                ('lab_id', '=', lab_id), ('user_id', '=', self.env.user.id)])
+            if existing_count + requested_count > lab.max_attempts:
+                raise ValidationError(_('Вы использовали все попытки для этой лабораторной.'))
+
         return super().create(prepared)
 
 
@@ -181,17 +204,34 @@ class CoopEducationAttempt(models.Model):
             )
             try:
                 with urlopen(request, timeout=min(max(lab.time_limit_seconds, 1), 15) + 8) as response:
-                    result = json.loads(response.read(70_000).decode('utf-8'))
+                    response_body = response.read(200_001)
+                if len(response_body) > 200_000:
+                    raise ValueError('Runner response is too large')
+                result = json.loads(response_body.decode('utf-8'))
                 if not isinstance(result, dict):
                     raise ValueError('Invalid Runner response')
-                exit_code = int(result.get('exit_code', 1))
-                state = 'executed' if result.get('status') == 'completed' and exit_code == 0 else 'failed'
+                status_value = result.get('status')
+                exit_code = result.get('exit_code')
+                stdout = result.get('stdout', '')
+                stderr = result.get('stderr', '')
+                execution_time_ms = result.get('execution_time_ms', 0)
+                if (
+                    status_value not in ('completed', 'failed')
+                    or isinstance(exit_code, bool) or not isinstance(exit_code, int)
+                    or not isinstance(stdout, str) or len(stdout.encode('utf-8')) > 32_000
+                    or not isinstance(stderr, str) or len(stderr.encode('utf-8')) > 32_000
+                    or isinstance(execution_time_ms, bool)
+                    or not isinstance(execution_time_ms, int)
+                    or not 0 <= execution_time_ms <= 60_000
+                ):
+                    raise ValueError('Invalid Runner response fields')
+                state = 'executed' if status_value == 'completed' and exit_code == 0 else 'failed'
                 attempt.write({
                     'state': state,
                     'finished_at': fields.Datetime.now(),
-                    'stdout': result.get('stdout', ''),
-                    'stderr': result.get('stderr', ''),
-                    'execution_time_ms': max(0, int(result.get('execution_time_ms', 0))),
+                    'stdout': stdout,
+                    'stderr': stderr,
+                    'execution_time_ms': execution_time_ms,
                     'feedback': (
                         '<p>Код выполнен. Автоматическая проверка критериев лабораторной '
                         'ещё не подключена.</p>' if state == 'executed'
@@ -209,7 +249,7 @@ class CoopEducationAttempt(models.Model):
                     'stderr': 'Runner недоступен или вернул некорректный ответ.',
                     'feedback': '<p>%s</p>' % html.escape(type(error).__name__),
                 })
-            except (URLError, TimeoutError, ValueError, OSError) as error:
+            except (URLError, TimeoutError, ValueError, TypeError, KeyError, OverflowError, OSError) as error:
                 # Do not expose the token or internal Runner URL to students.
                 attempt.write({
                     'state': 'error',
@@ -228,9 +268,9 @@ class CoopEducationAttempt(models.Model):
     @api.constrains('source_code')
     def _check_source_code_size(self):
         for attempt in self:
-            if len(attempt.source_code or '') > 100_000:
+            if len((attempt.source_code or '').encode('utf-8')) > 100_000:
                 raise ValidationError(
-                    _('Решение слишком большое: максимум 100 000 символов.'))
+                    _('Решение слишком большое: максимум 100 000 байт.'))
 
     @api.constrains('lab_id', 'score')
     def _check_score_limit(self):
