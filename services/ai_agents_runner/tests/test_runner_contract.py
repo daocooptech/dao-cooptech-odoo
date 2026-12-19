@@ -1,6 +1,10 @@
 """Contract-level tests that do not execute untrusted code or require Docker."""
 import json
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from unittest.mock import patch
 
 import runner
