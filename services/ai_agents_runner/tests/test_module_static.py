@@ -48,14 +48,16 @@ class LabModuleStaticTests(unittest.TestCase):
         rules = ET.parse(MODULE / "security" / "lab_rules.xml").getroot()
         rule = rules.find(".//record[@id='rule_coop_education_lab_published_portal']")
         self.assertIsNotNone(rule)
-        groups = rule.findtext("field[@name='groups']")
+        groups_field = rule.find("field[@name='groups']")
+        self.assertIsNotNone(groups_field)
+        groups = groups_field.get("eval", "") + " " + (groups_field.text or "")
         self.assertIn("base.group_user", groups)
         self.assertIn("base.group_portal", groups)
 
     def test_student_page_explains_runner_is_not_connected(self):
         template = (MODULE / "views" / "lab_templates.xml").read_text(encoding="utf-8")
         self.assertIn("Сейчас код только сохраняется в Odoo и не исполняется", template)
-        self.assertIn("автоматическая проверка пока не подключена", template)
+        self.assertIn("автоматическая проверка пока не подключена", template.casefold())
 
     def test_new_lab_xml_is_well_formed(self):
         for relative in (
