@@ -44,6 +44,14 @@ class LabModuleStaticTests(unittest.TestCase):
             migration.read_text(encoding="utf-8"),
         )
 
+    def test_lab_visibility_rule_covers_internal_and_portal_users(self):
+        rules = ET.parse(MODULE / "security" / "lab_rules.xml").getroot()
+        rule = rules.find(".//record[@id='rule_coop_education_lab_published_portal']")
+        self.assertIsNotNone(rule)
+        groups = rule.findtext("field[@name='groups']")
+        self.assertIn("base.group_user", groups)
+        self.assertIn("base.group_portal", groups)
+
     def test_student_page_explains_runner_is_not_connected(self):
         template = (MODULE / "views" / "lab_templates.xml").read_text(encoding="utf-8")
         self.assertIn("Сейчас код только сохраняется в Odoo и не исполняется", template)
