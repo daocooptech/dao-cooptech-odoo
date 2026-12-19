@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Small, fail-closed HTTP front end for an isolated Python execution container.
+
+This service must run on a dedicated runner VM. It requires Docker's runsc
+(gVisor) runtime and refuses to execute code if that runtime is unavailable.
+It accepts source code only; callers cannot select images, commands, mounts,
+environment variables, or test suites.
+"""
+import hmac
+import json
+import os
+import re
+import selectors
+import subprocess
+import tempfile
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+TOKEN = os.environ.get("RUNNER_TOKEN", "")
+IMAGE = os.environ.get("RUNNER_IMAGE", "coop-python-runner:3.12")
+HOST = os.environ.get("RUNNER_HOST", "127.0.0.1")
+PORT = int(os.environ.get("RUNNER_PORT", "8088"))
+MAX_CODE_BYTES = 100_000
+MAX_OUTPUT_BYTES = 32_000
+DEFAULT_TIMEOUT = 5
+MAX_TIMEOUT = 15
+MAX_MEMORY_MB = 128
+DOCKER = os.environ.get("DOCKER_BIN", "docker")
+
+
+class RequestError(Exception):
+    def __init__(self, status, message):
+        self.status = status
+        self.message = message
+
+
+def docker_runtime_available():
+    try:
+        result = subprocess.run(
+            [DOCKER, "info", "--format", "{{json .Runtimes}}"],
+            check=True, capture_output=True, text=True, timeout=3,
+        )
+        runtimes = json.loads(result.stdout or "{}")
+        return "runsc" in runtimes
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return False
+
+
+def _read_limited(process, timeout_seconds):
+    selector = selectors.DefaultSelector()
+    streams = {"stdout": process.stdout, "stderr": process.stderr}
+    buffers = {"stdout": bytearray(), "stderr": bytearray()}
+    for name, stream in streams.items():
+        os.set_blocking(stream.fileno(), False)
+        selector.register(stream, selectors.EVENT_READ, name)
+    deadline = time.monotonic() + timeout_seconds
+    overflow = False
+    while selector.get_map():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            process.kill()
+            raise RequestError(408, "Превышено время выполнения.")
+        events = selector.select(min(remaining, 0.1))
+        for key, _ in events:
+            chunk = os.read(key.fileobj.fileno(), 4096)
+            if not chunk:
+                selector.unregister(key.fileobj)
+                continue
+            target = buffers[key.data]
+            room = MAX_OUTPUT_BYTES - len(target)
+            if room > 0:
+                target.extend(chunk[:room])
+            if len(chunk) > room:
+                overflow = True
+                process.kill()
+    process.wait(timeout=2)
+    if overflow:
+        raise RequestError(413, "Превышен лимит объёма вывода.")
+    return (
+        buffers["stdout"].decode("utf-8", "replace"),
+        buffers["stderr"].decode("utf-8", "replace"),
+    )
+
+
+def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY_MB):
+    if not docker_runtime_available():
+        raise RequestError(503, "Изолированный runtime runsc недоступен; запуск запрещён.")
+    with tempfile.TemporaryDirectory(prefix="coop-lab-") as workdir:
+        code_path = Path(workdir) / "main.py"
+        code_path.write_text(source, encoding="utf-8")
+        code_path.chmod(0o444)
+        command = [
+            DOCKER, "run", "--rm", "--runtime=runsc",
+            "--network=none", "--read-only",
+            "--pids-limit=64", f"--memory={memory_mb}m",
+            "--memory-swap", f"{memory_mb}m", "--cpus=0.5",
+            "--security-opt=no-new-privileges", "--cap-drop=ALL",
+            "--user=65534:65534",
+            "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16m",
+            "--mount", f"type=bind,src={workdir},dst=/workspace,readonly",
+            "--workdir=/workspace",
+            "--env=PYTHONDONTWRITEBYTECODE=1",
+            "--env=PYTHONUNBUFFERED=1",
+            IMAGE, "python", "-I", "/workspace/main.py",
+        ]
+        started = time.monotonic()
+        process = subprocess.Popen(
+            command, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            close_fds=True,
+        )
+        try:
+            stdout, stderr = _read_limited(process, timeout_seconds + 3)
+        except RequestError:
+            try:
+                process.kill()
+            except OSError:
+                pass
+            raise
+        return {
+            "status": "completed" if process.returncode == 0 else "failed",
+            "exit_code": process.returncode,
+            "stdout": stdout,
+            "stderr": stderr,
+            "execution_time_ms": int((time.monotonic() - started) * 1000),
+        }
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "CoopLabRunner/1.0"
+
+    def _json(self, status, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path != "/health":
+            return self._json(404, {"error": "not_found"})
+        healthy = bool(TOKEN) and docker_runtime_available()
+        return self._json(200 if healthy else 503, {
+            "status": "ok" if healthy else "not_ready",
+            "sandbox": "runsc" if healthy else "unavailable",
+        })
+
+    def do_POST(self):
+        if self.path != "/v1/execute":
+            return self._json(404, {"error": "not_found"})
+        supplied = self.headers.get("Authorization", "")
+        expected = "Bearer " + TOKEN
+        if not TOKEN or not hmac.compare_digest(supplied, expected):
+            return self._json(401, {"error": "unauthorized"})
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return self._json(400, {"error": "invalid_content_length"})
+        if length < 2 or length > MAX_CODE_BYTES + 1024:
+            return self._json(413, {"error": "request_too_large"})
+        try:
+            payload = json.loads(self.rfile.read(length))
+            if not isinstance(payload, dict) or set(payload) - {"source_code", "time_limit_seconds", "memory_limit_mb"}:
+                raise RequestError(400, "Недопустимые поля запроса.")
+            source = payload.get("source_code")
+            if not isinstance(source, str) or not source.strip():
+                raise RequestError(400, "Поле source_code обязательно.")
+            if len(source.encode("utf-8")) > MAX_CODE_BYTES:
+                raise RequestError(413, "Исходный код слишком большой.")
+            timeout = int(payload.get("time_limit_seconds", DEFAULT_TIMEOUT))
+            memory = int(payload.get("memory_limit_mb", MAX_MEMORY_MB))
+            if not 1 <= timeout <= MAX_TIMEOUT or not 32 <= memory <= MAX_MEMORY_MB:
+                raise RequestError(400, "Лимиты выполнения вне разрешённого диапазона.")
+            result = execute_python(source, timeout, memory)
+            return self._json(200, result)
+        except RequestError as error:
+            return self._json(error.status, {"error": error.message})
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            return self._json(400, {"error": "invalid_json"})
+        except Exception:
+            # Do not expose host paths, Docker diagnostics, or environment data.
+            return self._json(500, {"error": "runner_internal_error"})
+
+    def log_message(self, fmt, *args):
+        # Do not log request bodies, tokens, or student source code.
+        print("runner", self.client_address[0], fmt % args, flush=True)
+
+
+if __name__ == "__main__":
+    if not TOKEN:
+        raise SystemExit("RUNNER_TOKEN is required")
+    if not docker_runtime_available():
+        raise SystemExit("Docker runsc runtime is required; refusing unsafe startup")
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
