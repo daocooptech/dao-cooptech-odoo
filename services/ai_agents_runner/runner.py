@@ -87,6 +87,7 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
     if not docker_runtime_available():
         raise RequestError(503, "Изолированный runtime runsc недоступен; запуск запрещён.")
     with tempfile.TemporaryDirectory(prefix="coop-lab-") as workdir:
+        os.chmod(workdir, 0o755)
         code_path = Path(workdir) / "main.py"
         code_path.write_text(source, encoding="utf-8")
         code_path.chmod(0o444)
