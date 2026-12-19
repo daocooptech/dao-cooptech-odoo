@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_coop_education_lab_list" model="ir.ui.view">
+    <field name="name">coop.education.lab.list</field>
+    <field name="model">coop.education.lab</field>
+    <field name="arch" type="xml">
+      <list string="Лабораторные работы" default_order="sequence, id">
+        <field name="sequence" widget="handle"/>
+        <field name="code"/>
+        <field name="name"/>
+        <field name="channel_id"/>
+        <field name="slide_id"/>
+        <field name="state"/>
+        <field name="attempt_count"/>
+        <field name="completed_count"/>
+        <field name="active" widget="boolean_toggle"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_coop_education_lab_form" model="ir.ui.view">
+    <field name="name">coop.education.lab.form</field>
+    <field name="model">coop.education.lab</field>
+    <field name="arch" type="xml">
+      <form string="Лабораторная работа">
+        <header>
+          <field name="state" widget="statusbar" statusbar_visible="draft,published,archived"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <label for="name"/>
+            <h1><field name="name" placeholder="Название лабораторной"/></h1>
+          </div>
+          <group>
+            <group>
+              <field name="code"/>
+              <field name="sequence"/>
+              <field name="channel_id"/>
+              <field name="slide_id" domain="[('channel_id', '=', channel_id)]"/>
+            </group>
+            <group>
+              <field name="active"/>
+              <field name="points"/>
+              <field name="max_attempts"/>
+              <field name="time_limit_seconds"/>
+              <field name="memory_limit_mb"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Задание">
+              <field name="summary" placeholder="Краткое описание"/>
+              <field name="instructions" widget="html"/>
+              <field name="expected_result"/>
+              <field name="hint" widget="html"/>
+            </page>
+            <page string="Шаблон кода">
+              <field name="starter_code" placeholder="# Начните решение здесь..." />
+              <field name="solution_template" placeholder="# Необязательный шаблон решения"/>
+            </page>
+            <page string="История попыток">
+              <field name="attempt_ids" readonly="1">
+                <list create="false" delete="false" default_order="create_date desc">
+                  <field name="submitted_at"/>
+                  <field name="user_id"/>
+                  <field name="state"/>
+                  <field name="score"/>
+                  <field name="execution_time_ms"/>
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_coop_education_attempt_list" model="ir.ui.view">
+    <field name="name">coop.education.attempt.list</field>
+    <field name="model">coop.education.attempt</field>
+    <field name="arch" type="xml">
+      <list string="Попытки студентов" create="false" delete="false">
+        <field name="submitted_at"/>
+        <field name="lab_id"/>
+        <field name="user_id"/>
+        <field name="state"/>
+        <field name="score"/>
+        <field name="execution_time_ms"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_coop_education_attempt_form" model="ir.ui.view">
+    <field name="name">coop.education.attempt.form</field>
+    <field name="model">coop.education.attempt</field>
+    <field name="arch" type="xml">
+      <form string="Попытка выполнения">
+        <sheet>
+          <group>
+            <field name="lab_id"/>
+            <field name="user_id"/>
+            <field name="submitted_at"/>
+            <field name="finished_at"/>
+            <field name="state"/>
+            <field name="score"/>
+            <field name="execution_time_ms"/>
+            <field name="runner_job_id"/>
+          </group>
+          <notebook>
+            <page string="Решение"><field name="source_code" widget="text"/></page>
+            <page string="Результат">
+              <field name="feedback" widget="html"/>
+              <field name="stdout"/>
+              <field name="stderr"/>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_coop_education_labs" model="ir.actions.act_window">
+    <field name="name">Лабораторные работы</field>
+    <field name="res_model">coop.education.lab</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_coop_education_attempts" model="ir.actions.act_window">
+    <field name="name">Попытки студентов</field>
+    <field name="res_model">coop.education.attempt</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <menuitem id="menu_coop_education_labs" name="Лабораторные работы"
+            parent="menu_coop_education_root" action="action_coop_education_labs"
+            sequence="30" groups="base.group_system"/>
+  <menuitem id="menu_coop_education_attempts" name="Попытки студентов"
+            parent="menu_coop_education_root" action="action_coop_education_attempts"
+            sequence="40" groups="base.group_system"/>
+</odoo>
