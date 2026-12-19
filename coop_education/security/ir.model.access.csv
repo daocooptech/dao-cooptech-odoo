@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_coop_education_lab_user,coop.education.lab user,model_coop_education_lab,base.group_user,1,0,0,0
+access_coop_education_lab_portal,coop.education.lab portal,model_coop_education_lab,base.group_portal,1,0,0,0
+access_coop_education_lab_system,coop.education.lab system,model_coop_education_lab,base.group_system,1,1,1,1
+access_coop_education_attempt_user,coop.education.attempt user,model_coop_education_attempt,base.group_user,1,1,1,0
+access_coop_education_attempt_portal,coop.education.attempt portal,model_coop_education_attempt,base.group_portal,1,1,1,0
+access_coop_education_attempt_system,coop.education.attempt system,model_coop_education_attempt,base.group_system,1,1,1,1
