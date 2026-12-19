@@ -64,6 +64,9 @@
                   <field name="user_id"/>
                   <field name="state"/>
                   <field name="score"/>
+                  <field name="evaluation_status"/>
+                  <field name="checks_passed"/>
+                  <field name="checks_total"/>
                   <field name="execution_time_ms"/>
                 </list>
               </field>
@@ -84,6 +87,9 @@
         <field name="user_id"/>
         <field name="state"/>
         <field name="score"/>
+        <field name="evaluation_status"/>
+        <field name="checks_passed"/>
+        <field name="checks_total"/>
         <field name="execution_time_ms"/>
       </list>
     </field>
@@ -102,6 +108,9 @@
             <field name="finished_at"/>
             <field name="state"/>
             <field name="score"/>
+            <field name="evaluation_status"/>
+            <field name="checks_passed"/>
+            <field name="checks_total"/>
             <field name="execution_time_ms"/>
             <field name="runner_job_id"/>
           </group>
@@ -109,6 +118,10 @@
             <page string="Решение"><field name="source_code" widget="text"/></page>
             <page string="Результат">
               <field name="feedback" widget="html"/>
+              <field name="evaluation_details" widget="html"/>
+              <field name="checks_passed"/>
+              <field name="checks_total"/>
+              <field name="evaluation_status"/>
               <field name="stdout"/>
               <field name="stderr"/>
             </page>
