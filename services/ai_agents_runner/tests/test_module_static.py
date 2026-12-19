@@ -44,6 +44,11 @@ class LabModuleStaticTests(unittest.TestCase):
             migration.read_text(encoding="utf-8"),
         )
 
+    def test_student_page_explains_runner_is_not_connected(self):
+        template = (MODULE / "views" / "lab_templates.xml").read_text(encoding="utf-8")
+        self.assertIn("Сейчас код только сохраняется в Odoo и не исполняется", template)
+        self.assertIn("автоматическая проверка пока не подключена", template)
+
     def test_new_lab_xml_is_well_formed(self):
         for relative in (
             "data/ai_agents_labs.xml",
