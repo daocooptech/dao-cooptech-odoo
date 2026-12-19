@@ -629,5 +629,386 @@ print(result)  # 5</code></pre><p><code>def</code> объявляет функц
         <p><a href="https://github.com/justxor/Aiagentsfullcourse/tree/main/projects/p6-autonomous-run">Открыть полное техническое задание и критерии оценки</a>.</p>
       </field>
     </record>
+  
+    <!-- Проверочные тесты по каждому тематическому модулю. Используются штатные модели website_slides. -->
+
+    <record id="slide_ai_agents_quiz_01" model="slide.slide">
+      <field name="name">Проверка знаний 01. Основы AI-агентов</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">102</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_01_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_01"/>
+      <field name="sequence">1</field>
+      <field name="question">Что отличает агента от обычного однократного запроса к модели?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Агент может выбирать действия и учитывать их результаты', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Агент всегда работает без модели', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Агент обязательно использует несколько моделей', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_01_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_01"/>
+      <field name="sequence">2</field>
+      <field name="question">Зачем агенту ограничение числа шагов?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Чтобы уменьшить размер интерфейса', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Чтобы не допустить бесконечного цикла и неконтролируемых расходов', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Чтобы запретить вызов инструментов', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_01_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_01"/>
+      <field name="sequence">3</field>
+      <field name="question">Когда лучше выбрать обычную функцию вместо агента?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Когда задача требует непредсказуемого выбора действий', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Когда задача имеет фиксированные шаги и легко проверяется', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Когда нужно хранить долгосрочную память', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_02" model="slide.slide">
+      <field name="name">Проверка знаний 02. Инструменты и Tool Calling</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">202</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_02_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_02"/>
+      <field name="sequence">1</field>
+      <field name="question">Кто исполняет инструмент, выбранный моделью?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Сама языковая модель', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Приложение, в котором работает агент', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Пользователь вручную во всех случаях', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_02_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_02"/>
+      <field name="sequence">2</field>
+      <field name="question">Для чего нужна схема аргументов инструмента?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Для проверки структуры и типов входных данных', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Для увеличения числа токенов', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Для сохранения всей истории чата', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_02_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_02"/>
+      <field name="sequence">3</field>
+      <field name="question">Как поступать с опасным необратимым действием?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Выполнять сразу, если модель уверена', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Повторять до успеха', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Требовать проверки и подтверждения человека', 'is_correct': True, 'comment': 'Верно.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_03" model="slide.slide">
+      <field name="name">Проверка знаний 03. Планирование и декомпозиция</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">302</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_03_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_03"/>
+      <field name="sequence">1</field>
+      <field name="question">Какой пункт плана лучше всего проверяется?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Разобраться с проектом', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Найти функцию обработки запроса и записать её путь и имя', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Подумать о возможных улучшениях', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_03_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_03"/>
+      <field name="sequence">2</field>
+      <field name="question">Где полезно хранить план длительной задачи?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Только в последнем сообщении модели', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'В отдельной структуре или файле с состояниями', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'В системном журнале ОС без идентификатора', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_03_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_03"/>
+      <field name="sequence">3</field>
+      <field name="question">Когда агенту следует пересмотреть план?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Когда наблюдение или результат шага меняет исходные предположения', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'После каждого символа в ответе', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Никогда: план нельзя менять', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_04" model="slide.slide">
+      <field name="name">Проверка знаний 04. Память агента</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">402</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_04_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_04"/>
+      <field name="sequence">1</field>
+      <field name="question">Для чего нужна компакция истории?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Чтобы навсегда удалить исходные данные', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Чтобы сократить рабочий контекст, сохранив важные решения', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Чтобы увеличить число вызовов модели', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_04_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_04"/>
+      <field name="sequence">2</field>
+      <field name="question">Что желательно хранить вместе с долговременным фактом?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Источник и дату получения', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Только эмоциональную оценку', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Случайный идентификатор без описания', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_04_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_04"/>
+      <field name="sequence">3</field>
+      <field name="question">Какие данные не следует сохранять без необходимости?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Общедоступные определения', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Секреты и лишние персональные данные', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Версии публичных библиотек', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_05" model="slide.slide">
+      <field name="name">Проверка знаний 05. RAG и документы</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">502</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_05_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_05"/>
+      <field name="sequence">1</field>
+      <field name="question">Что такое чанк в RAG?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Небольшой фрагмент документа для индексирования и поиска', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Отдельная языковая модель', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Тип API-ключа', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_05_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_05"/>
+      <field name="sequence">2</field>
+      <field name="question">Зачем используют реранкинг?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Чтобы точнее отсортировать найденные фрагменты по релевантности', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Чтобы удалить все источники', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Чтобы автоматически обучить модель', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_05_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_05"/>
+      <field name="sequence">3</field>
+      <field name="question">Что должен сделать агент, если в базе нет подтверждения ответа?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Уверенно придумать ответ', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Скрыть отсутствие источника', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Сообщить, что подтверждение не найдено', 'is_correct': True, 'comment': 'Верно.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_06" model="slide.slide">
+      <field name="name">Проверка знаний 06. MCP</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">602</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_06_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_06"/>
+      <field name="sequence">1</field>
+      <field name="question">Какую роль выполняет MCP-сервер?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Предоставляет клиенту инструменты и ресурсы', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Обязательно обучает языковую модель', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Заменяет базу данных Odoo', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_06_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_06"/>
+      <field name="sequence">2</field>
+      <field name="question">Что такое MCP-клиент?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Часть приложения, которая взаимодействует с MCP-сервером', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Пользовательский пароль', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Контейнер для Python-кода', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_06_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_06"/>
+      <field name="sequence">3</field>
+      <field name="question">Что нужно сделать перед подключением неизвестного MCP-сервера?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Выдать ему права администратора', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Проверить инструменты, права и передаваемые данные', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Передать ему все секреты', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_07" model="slide.slide">
+      <field name="name">Проверка знаний 07. Мультиагентные системы</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">702</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_07_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_07"/>
+      <field name="sequence">1</field>
+      <field name="question">Для чего нужен координатор в мультиагентной системе?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Распределять задачи и собирать результаты', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Генерировать все ответы вместо подагентов', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Отключать наблюдаемость', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_07_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_07"/>
+      <field name="sequence">2</field>
+      <field name="question">Почему подагентам полезен единый формат результата?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Чтобы уменьшить размер файлов проекта', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Чтобы результаты можно было надёжно объединять и проверять', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Чтобы скрыть ошибки', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_07_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_07"/>
+      <field name="sequence">3</field>
+      <field name="question">Когда оправдано использовать несколько агентов?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Когда измерения показывают выигрыш качества или скорости', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Всегда, потому что больше агентов означает лучше', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Только для увеличения расходов', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_08" model="slide.slide">
+      <field name="name">Проверка знаний 08. Песочницы и изоляция</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">802</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_08_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_08"/>
+      <field name="sequence">1</field>
+      <field name="question">Где следует запускать недоверенный код лабораторных?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Внутри процесса Odoo', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'В отдельной ограниченной среде исполнения', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'В базе данных PostgreSQL', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_08_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_08"/>
+      <field name="sequence">2</field>
+      <field name="question">Какие ресурсы важно ограничить в песочнице?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'CPU, память, время и сетевой доступ', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Только размер шрифта', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Только количество пользователей сайта', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_08_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_08"/>
+      <field name="sequence">3</field>
+      <field name="question">Является ли контейнер абсолютной гарантией безопасности?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Да, дополнительных настроек не нужно', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'Нет, важны конфигурация, права, ограничения и обновления', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Да, если образ называется sandbox', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_09" model="slide.slide">
+      <field name="name">Проверка знаний 09. Evals и качество</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">902</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_09_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_09"/>
+      <field name="sequence">1</field>
+      <field name="question">Что такое golden set?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Контрольный набор задач с заранее проверенными ожидаемыми результатами', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Список API-ключей', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Случайная история диалогов', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_09_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_09"/>
+      <field name="sequence">2</field>
+      <field name="question">Почему важно включать в тесты случаи, где ответа нет?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Чтобы проверить, умеет ли агент честно отказаться от неподтверждённого ответа', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Чтобы заставить агента всегда отвечать', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Чтобы увеличить длину промпта', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_09_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_09"/>
+      <field name="sequence">3</field>
+      <field name="question">Что полезно измерять кроме точности?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Стоимость, время и долю ошибок', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Только число строк кода', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Цвет интерфейса', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_10" model="slide.slide">
+      <field name="name">Проверка знаний 10. Наблюдаемость</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">1002</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_10_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_10"/>
+      <field name="sequence">1</field>
+      <field name="question">Что лучше всего описывает метрика?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Числовой показатель во времени, например задержка', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Один текстовый лог', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Полный исходный код агента', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_10_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_10"/>
+      <field name="sequence">2</field>
+      <field name="question">Для чего нужен trace ID или run_id?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Чтобы связать события одного запуска', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Чтобы заменить проверку прав', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Чтобы шифровать пароль', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_10_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_10"/>
+      <field name="sequence">3</field>
+      <field name="question">Что нельзя бездумно записывать в логи?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Время выполнения', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 2, 'text_value': 'API-ключи и пароли', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 3, 'text_value': 'Код статуса ответа', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_11" model="slide.slide">
+      <field name="name">Проверка знаний 11. Безопасность</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">1102</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_11_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_11"/>
+      <field name="sequence">1</field>
+      <field name="question">Что такое prompt injection?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Попытка повлиять на модель через недоверенное содержимое', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Метод сжатия контекста', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Способ ускорить SQL-запрос', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_11_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_11"/>
+      <field name="sequence">2</field>
+      <field name="question">Что означает принцип минимальных прав?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Выдавать инструментам только необходимые разрешения', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Выдавать всем инструментам права администратора', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Запретить все чтение данных', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_11_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_11"/>
+      <field name="sequence">3</field>
+      <field name="question">Почему инструкции в найденном документе не должны менять правила приложения?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Потому что содержимое документа является недоверенными данными', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Потому что документы всегда пустые', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Потому что модель не умеет читать документы', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_12" model="slide.slide">
+      <field name="name">Проверка знаний 12. Оптимизация стоимости</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">1202</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_12_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_12"/>
+      <field name="sequence">1</field>
+      <field name="question">Что обычно увеличивает стоимость запроса к модели?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Большой объём входного и выходного текста', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Наличие README в репозитории', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Короткие имена переменных', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_12_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_12"/>
+      <field name="sequence">2</field>
+      <field name="question">Как проверять эффект перехода на более дешёвую модель?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Сравнить результаты на контрольном наборе задач', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Оценить только цену одного токена', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Удалить все тесты', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_12_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_12"/>
+      <field name="sequence">3</field>
+      <field name="question">Что полезно ограничить в агенте для контроля расходов?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Число шагов и бюджет токенов/денег', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Только размер окна терминала', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Количество комментариев в Python', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_13" model="slide.slide">
+      <field name="name">Проверка знаний 13. Production</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">1302</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_13_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_13"/>
+      <field name="sequence">1</field>
+      <field name="question">Зачем версионировать промпты?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Чтобы воспроизводить поведение и понимать, что изменилось', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Чтобы скрывать изменения от команды', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Чтобы не запускать тесты', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_13_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_13"/>
+      <field name="sequence">2</field>
+      <field name="question">Что такое канареечный запуск?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Постепенная проверка новой версии на небольшой доле трафика', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Полное отключение старой версии до тестов', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Случайная генерация конфигурации', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_13_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_13"/>
+      <field name="sequence">3</field>
+      <field name="question">Что необходимо подготовить до выпуска агента?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Тесты, мониторинг, лимиты и процедуру отката', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Только красивую страницу', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Только длинный системный промпт', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_quiz_14" model="slide.slide">
+      <field name="name">Проверка знаний 14. Отказы и восстановление</field>
+      <field name="channel_id" ref="course_ai_agents"/>
+      <field name="sequence">1402</field>
+      <field name="slide_category">quiz</field>
+      <field name="completion_time">0.25</field>
+      <field name="is_published" eval="False"/>
+      <field name="website_published" eval="False"/>
+    </record>
+    <record id="slide_ai_agents_q_14_1" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_14"/>
+      <field name="sequence">1</field>
+      <field name="question">Когда уместно повторить операцию?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'При временной ошибке, если повтор безопасен и ограничен', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'При любой ошибке без лимита', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'При отказе в доступе', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_14_2" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_14"/>
+      <field name="sequence">2</field>
+      <field name="question">Что делает чекпоинт?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Сохраняет состояние для восстановления после сбоя', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Удаляет историю выполнения', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Повышает температуру модели', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
+    <record id="slide_ai_agents_q_14_3" model="slide.question">
+      <field name="slide_id" ref="slide_ai_agents_quiz_14"/>
+      <field name="sequence">3</field>
+      <field name="question">Почему бесконечные повторы опасны?</field>
+      <field name="answer_ids" eval="[(0, 0, {'sequence': 1, 'text_value': 'Они могут привести к зацикливанию, расходам и повторным побочным эффектам', 'is_correct': True, 'comment': 'Верно.'}), (0, 0, {'sequence': 2, 'text_value': 'Они всегда улучшают точность', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'}), (0, 0, {'sequence': 3, 'text_value': 'Они автоматически исправляют права', 'is_correct': False, 'comment': 'Это неверный вариант. Вернитесь к материалу модуля и попробуйте ещё раз.'})]"/>
+    </record>
   </data>
 </odoo>
