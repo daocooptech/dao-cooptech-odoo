@@ -78,6 +78,25 @@ class LabModuleStaticTests(unittest.TestCase):
             with self.subTest(check=required_check):
                 self.assertIn(required_check, model)
 
+    def test_lab_attempts_support_server_side_partial_grading(self):
+        model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
+        for required in (
+            "TRUSTED_SUITES",
+            "'lab-01-v1'",
+            "evaluation.get('suite_version')",
+            "set(by_id) != set(expected_ids)",
+            "round(lab.points * passed_count / total_count, 2)",
+            "'state': 'passed' if all_passed else 'failed'",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, model)
+
+    def test_student_portal_displays_points_and_test_breakdown(self):
+        template = (MODULE / "views" / "lab_templates.xml").read_text(encoding="utf-8")
+        self.assertIn("attempt.score", template)
+        self.assertIn("attempt.checks_passed", template)
+        self.assertIn("attempt.evaluation_details", template)
+
     def test_new_lab_xml_is_well_formed(self):
         for relative in (
             "data/ai_agents_labs.xml",
