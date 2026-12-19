@@ -4,7 +4,7 @@
 The controller stores source code only. It never executes student code.
 Execution is delegated to a separate sandboxed Runner in a later stage.
 """
-from odoo import http, _
+from odoo import http
 from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
 
@@ -32,6 +32,7 @@ class CoopEducationLabController(http.Controller):
         return request.render('coop_education.portal_lab_detail', {
             'lab': lab,
             'attempts': attempts,
+            'submission_error': False,
         })
 
     @http.route('/my/labs/<int:lab_id>/submit', type='http', auth='user',
