@@ -7,6 +7,12 @@
       <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
       <field name="domain_force">[('state', '=', 'published'), ('active', '=', True), ('channel_id.is_published', '=', True)]</field>
     </record>
+    <record id="rule_coop_education_attempt_system" model="ir.rule">
+      <field name="name">Администратор видит все попытки</field>
+      <field name="model_id" ref="model_coop_education_attempt"/>
+      <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
     <record id="rule_coop_education_attempt_own_user" model="ir.rule">
       <field name="name">Студент видит только свои попытки</field>
       <field name="model_id" ref="model_coop_education_attempt"/>
