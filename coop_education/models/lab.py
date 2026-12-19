@@ -181,7 +181,9 @@ class CoopEducationAttempt(models.Model):
             )
             try:
                 with urlopen(request, timeout=min(max(lab.time_limit_seconds, 1), 15) + 8) as response:
-                    result = json.loads(response.read(40_000).decode('utf-8'))
+                    result = json.loads(response.read(70_000).decode('utf-8'))
+                if not isinstance(result, dict):
+                    raise ValueError('Invalid Runner response')
                 exit_code = int(result.get('exit_code', 1))
                 state = 'executed' if result.get('status') == 'completed' and exit_code == 0 else 'failed'
                 attempt.write({
@@ -196,7 +198,18 @@ class CoopEducationAttempt(models.Model):
                         else '<p>Программа завершилась с ошибкой. Проверьте вывод и исправьте решение.</p>'
                     ),
                 })
-            except (HTTPError, URLError, TimeoutError, ValueError, OSError) as error:
+            except HTTPError as error:
+                # A full Runner queue is transient: keep the submission pending.
+                if error.code == 429:
+                    attempt.write({'state': 'submitted'})
+                    continue
+                attempt.write({
+                    'state': 'error',
+                    'finished_at': fields.Datetime.now(),
+                    'stderr': 'Runner недоступен или вернул некорректный ответ.',
+                    'feedback': '<p>%s</p>' % html.escape(type(error).__name__),
+                })
+            except (URLError, TimeoutError, ValueError, OSError) as error:
                 # Do not expose the token or internal Runner URL to students.
                 attempt.write({
                     'state': 'error',
