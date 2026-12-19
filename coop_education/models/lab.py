@@ -108,6 +108,35 @@ class CoopEducationAttempt(models.Model):
     execution_time_ms = fields.Integer(string='Время выполнения, мс')
     runner_job_id = fields.Char(string='Идентификатор задания Runner', index=True)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Студент может только отправить новую попытку, а не подделать результат."""
+        prepared = []
+        for incoming in vals_list:
+            vals = dict(incoming)
+            lab = self.env['coop.education.lab'].browse(vals.get('lab_id')).exists()
+            if not lab or not lab.active or lab.state != 'published' or not lab.channel_id.is_published:
+                raise ValidationError(_('Эта лабораторная сейчас недоступна для сдачи.'))
+            vals.update({
+                'user_id': self.env.user.id,
+                'state': 'submitted',
+                'score': 0,
+                'feedback': False,
+                'stdout': False,
+                'stderr': False,
+                'execution_time_ms': 0,
+                'runner_job_id': False,
+                'submitted_at': fields.Datetime.now(),
+                'finished_at': False,
+            })
+            if lab.max_attempts:
+                count = self.search_count([
+                    ('lab_id', '=', lab.id), ('user_id', '=', self.env.user.id)])
+                if count >= lab.max_attempts:
+                    raise ValidationError(_('Вы использовали все попытки для этой лабораторной.'))
+            prepared.append(vals)
+        return super().create(prepared)
+
     _sql_constraints = [
         ('attempt_score_nonnegative', 'CHECK(score >= 0)',
          'Баллы не могут быть отрицательными.'),
