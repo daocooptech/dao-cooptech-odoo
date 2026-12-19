@@ -17,23 +17,25 @@ class RunnerContractTests(unittest.TestCase):
         self.server = runner.ThreadingHTTPServer(("127.0.0.1", 0), runner.Handler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
-        self.connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port)
 
     def tearDown(self):
-        self.connection.close()
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(timeout=2)
 
     def post(self, payload, token="test-token"):
         body = json.dumps(payload).encode("utf-8")
-        self.connection.request(
-            "POST", "/v1/execute", body=body,
-            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
-        )
-        response = self.connection.getresponse()
-        data = json.loads(response.read().decode("utf-8"))
-        return response.status, data
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port)
+        try:
+            connection.request(
+                "POST", "/v1/execute", body=body,
+                headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+            )
+            response = connection.getresponse()
+            data = json.loads(response.read().decode("utf-8"))
+            return response.status, data
+        finally:
+            connection.close()
 
     def test_request_limits_are_bounded(self):
         self.assertEqual(runner.MAX_CODE_BYTES, 100_000)
