@@ -12,6 +12,7 @@ on:
       - feature/ai-agents-labs
     paths:
       - "services/ai_agents_runner/**"
+      - "coop_education/**"
       - ".github/workflows/runner-tests.yml"
 
 jobs:
