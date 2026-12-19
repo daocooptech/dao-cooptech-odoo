@@ -1,19 +1,45 @@
 """Contract-level tests that do not execute untrusted code or require Docker."""
+import http.client
 import json
 import sys
+import threading
 import unittest
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import runner
 
 
 class RunnerContractTests(unittest.TestCase):
-    def test_requires_token_at_startup_contract(self):
+    def setUp(self):
+        runner.TOKEN = "test-token"
+        self.server = runner.ThreadingHTTPServer(("127.0.0.1", 0), runner.Handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port)
+
+    def tearDown(self):
+        self.connection.close()
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+
+    def post(self, payload, token="test-token"):
+        body = json.dumps(payload).encode("utf-8")
+        self.connection.request(
+            "POST", "/v1/execute", body=body,
+            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+        )
+        response = self.connection.getresponse()
+        data = json.loads(response.read().decode("utf-8"))
+        return response.status, data
+
+    def test_request_limits_are_bounded(self):
         self.assertEqual(runner.MAX_CODE_BYTES, 100_000)
         self.assertEqual(runner.MAX_OUTPUT_BYTES, 32_000)
+        self.assertEqual(runner.MAX_TIMEOUT, 15)
+        self.assertEqual(runner.MAX_MEMORY_MB, 128)
 
     def test_runtime_check_fails_closed(self):
         with patch("runner.subprocess.run", side_effect=FileNotFoundError):
@@ -26,6 +52,27 @@ class RunnerContractTests(unittest.TestCase):
         fake.stdout = json.dumps({"runc": {}})
         with patch("runner.subprocess.run", return_value=fake):
             self.assertFalse(runner.docker_runtime_available())
+
+    def test_rejects_missing_or_wrong_token(self):
+        status, result = self.post({"source_code": "print(1)"}, token="wrong")
+        self.assertEqual(status, 401)
+        self.assertEqual(result["error"], "unauthorized")
+
+    def test_rejects_caller_supplied_test_or_command_fields(self):
+        status, result = self.post({"source_code": "print(1)", "test_code": "assert True"})
+        self.assertEqual(status, 400)
+        self.assertIn("error", result)
+
+    def test_accepts_source_only_and_returns_execution_result(self):
+        expected = {
+            "status": "completed", "exit_code": 0, "stdout": "2\\n",
+            "stderr": "", "execution_time_ms": 3,
+        }
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({"source_code": "print(1 + 1)"})
+        self.assertEqual(status, 200)
+        self.assertEqual(result, expected)
+        execute.assert_called_once_with("print(1 + 1)", runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB)
 
 
 if __name__ == "__main__":
