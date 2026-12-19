@@ -1,0 +1,46 @@
+"""Static checks for the Odoo lab XML shipped with this change."""
+import ast
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+MODULE = ROOT / "coop_education"
+
+
+class LabModuleStaticTests(unittest.TestCase):
+    def test_manifest_references_existing_data_files(self):
+        manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["version"], "20.0.1.0.5")
+        for relative in manifest["data"]:
+            self.assertTrue((MODULE / relative).is_file(), relative)
+
+    def test_lab_seed_contains_twenty_published_unique_assignments(self):
+        root = ET.parse(MODULE / "data" / "ai_agents_labs.xml").getroot()
+        records = root.findall(".//record[@model='coop.education.lab']")
+        self.assertEqual(len(records), 20)
+        codes = [
+            record.findtext("field[@name='code']")
+            for record in records
+        ]
+        self.assertEqual(len(set(codes)), 20)
+        self.assertTrue(all(code.startswith("LAB-") for code in codes))
+        self.assertTrue(all(
+            record.findtext("field[@name='state']") == "published"
+            for record in records
+        ))
+
+    def test_new_lab_xml_is_well_formed(self):
+        for relative in (
+            "data/ai_agents_labs.xml",
+            "data/lab_runner_cron.xml",
+            "security/lab_rules.xml",
+            "views/lab_views.xml",
+            "views/lab_templates.xml",
+        ):
+            with self.subTest(path=relative):
+                ET.parse(MODULE / relative)
+
+
+if __name__ == "__main__":
+    unittest.main()
