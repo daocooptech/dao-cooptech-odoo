@@ -16,7 +16,7 @@
     'author': 'ДАО КООПТЕХ',
     'website': 'https://daocooptech.ru',
     'category': 'Cooperative',
-    'version': '20.0.1.0.3',
+    'version': '20.0.1.0.4',
     'license': 'LGPL-3',
     'depends': ['website_slides', 'coop_base', 'coop_theme'],
     'data': [
@@ -25,6 +25,7 @@
         'data/ai_agents_course.xml',
         'views/coop_education_views.xml',
         'views/lab_views.xml',
+        'views/lab_templates.xml',
     ],
     'assets': {
         'web.assets_backend': [
