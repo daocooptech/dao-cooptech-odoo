@@ -9,7 +9,6 @@ environment variables, or test suites.
 import hmac
 import json
 import os
-import re
 import selectors
 import subprocess
 import tempfile
@@ -91,8 +90,9 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
         code_path = Path(workdir) / "main.py"
         code_path.write_text(source, encoding="utf-8")
         code_path.chmod(0o444)
+        cidfile = str(Path(workdir) / "container.cid")
         command = [
-            DOCKER, "run", "--rm", "--runtime=runsc",
+            DOCKER, "run", "--rm", "--cidfile", cidfile, "--runtime=runsc",
             "--network=none", "--read-only",
             "--pids-limit=64", f"--memory={memory_mb}m",
             "--memory-swap", f"{memory_mb}m", "--cpus=0.5",
@@ -115,8 +115,15 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
             stdout, stderr = _read_limited(process, timeout_seconds + 3)
         except RequestError:
             try:
+                container_id = Path(cidfile).read_text(encoding="ascii").strip()
+                if container_id:
+                    subprocess.run([DOCKER, "kill", container_id], capture_output=True, timeout=3)
+            except (OSError, subprocess.SubprocessError):
+                pass
+            try:
                 process.kill()
-            except OSError:
+                process.wait(timeout=2)
+            except (OSError, subprocess.SubprocessError):
                 pass
             raise
         return {
