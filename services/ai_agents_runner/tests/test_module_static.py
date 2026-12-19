@@ -30,6 +30,20 @@ class LabModuleStaticTests(unittest.TestCase):
             for record in records
         ))
 
+    def test_course_has_ascii_slug_and_upgrade_migration(self):
+        course_xml = ET.parse(MODULE / "data" / "ai_agents_course.xml").getroot()
+        course = course_xml.find(".//record[@id='course_ai_agents']")
+        self.assertIsNotNone(course)
+        self.assertEqual(
+            course.findtext("field[@name='seo_name']"),
+            "ai-agents-from-basics-to-production",
+        )
+        migration = MODULE / "migrations" / "20.0.1.0.4" / "post-migrate.py"
+        self.assertIn(
+            "ai-agents-from-basics-to-production",
+            migration.read_text(encoding="utf-8"),
+        )
+
     def test_new_lab_xml_is_well_formed(self):
         for relative in (
             "data/ai_agents_labs.xml",
