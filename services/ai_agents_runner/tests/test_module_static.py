@@ -57,7 +57,7 @@ class LabModuleStaticTests(unittest.TestCase):
     def test_student_page_explains_runner_is_not_connected(self):
         template = (MODULE / "views" / "lab_templates.xml").read_text(encoding="utf-8")
         self.assertIn("Сейчас код только сохраняется в Odoo и не исполняется", template)
-        self.assertIn("автоматическая проверка пока не подключена", template.casefold())
+        self.assertIn("после подключения runner", template.casefold())
 
     def test_attempt_limits_are_locked_and_batch_aware(self):
         model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
