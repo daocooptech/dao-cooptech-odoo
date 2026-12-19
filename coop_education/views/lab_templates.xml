@@ -26,7 +26,7 @@
         <a href="/my/labs" class="text-muted">← Все лабораторные</a>
         <h1 class="mt-3"><t t-esc="lab.name"/></h1>
         <p class="text-muted"><t t-esc="lab.channel_id.name"/> · <t t-esc="lab.code"/> · <t t-esc="lab.points"/> баллов</p>
-        <div t-if="request.params.get('submitted')" class="alert alert-success">Решение сохранено. Автоматический запуск и проверка пока не подключены.</div>
+        <div t-if="request.params.get('submitted')" class="alert alert-success">Решение сохранено. Оно будет передано в изолированную среду выполнения, если Runner настроен.</div>
         <div t-if="submission_error" class="alert alert-danger"><t t-esc="submission_error"/></div>
         <section class="card mb-4">
           <div class="card-body">
@@ -48,7 +48,7 @@
             <form t-att-action="'/my/labs/%s/submit' % lab.id" method="post">
               <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
               <textarea name="source_code" class="form-control font-monospace" rows="18" maxlength="100000" required="required"><t t-esc="lab.starter_code or lab.solution_template or ''"/></textarea>
-              <p class="text-muted small mt-2">Сейчас код только сохраняется. Он не запускается на сервере платформы.</p>
+              <p class="text-muted small mt-2">Код отправляется в отдельную песочницу, а не исполняется внутри Odoo. Успешный запуск программы сам по себе ещё не означает, что лабораторная зачтена.</p>
               <button type="submit" class="btn btn-primary">Отправить решение</button>
             </form>
           </div>
@@ -63,7 +63,10 @@
                 <span><t t-esc="dict(attempt._fields['state'].selection).get(attempt.state)"/></span>
               </div>
               <small class="text-muted"><t t-esc="attempt.submitted_at"/></small>
-              <pre class="bg-light p-3 mt-2 mb-0"><t t-esc="attempt.source_code"/></pre>
+              <div t-if="attempt.feedback" class="mt-2" t-field="attempt.feedback"/>
+              <pre t-if="attempt.stdout" class="bg-light p-3 mt-2 mb-0"><t t-esc="attempt.stdout"/></pre>
+              <pre t-if="attempt.stderr" class="bg-light p-3 mt-2 mb-0 text-danger"><t t-esc="attempt.stderr"/></pre>
+              <details class="mt-2"><summary>Посмотреть отправленный код</summary><pre class="bg-light p-3 mt-2 mb-0"><t t-esc="attempt.source_code"/></pre></details>
             </div>
           </div>
         </section>
