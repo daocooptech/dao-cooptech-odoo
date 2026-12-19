@@ -12,6 +12,18 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
+# Suite identifiers are an allowlist shared with the separately hosted Runner.
+TRUSTED_SUITES = {
+    'LAB-01': {
+        'version': 'lab-01-v1',
+        'check_ids': (
+            'interface', 'successful_completion', 'step_budget', 'time_budget',
+            'token_budget', 'cost_budget', 'zero_steps', 'invalid_results',
+        ),
+    },
+}
+
+
 class CoopEducationLab(models.Model):
     _name = 'coop.education.lab'
     _description = 'Лабораторная работа'
@@ -112,6 +124,14 @@ class CoopEducationAttempt(models.Model):
     stderr = fields.Text(string='Сообщение об ошибке')
     execution_time_ms = fields.Integer(string='Время выполнения, мс')
     runner_job_id = fields.Char(string='Идентификатор задания Runner', index=True)
+    evaluation_status = fields.Selection([
+        ('pending', 'Ожидает автоматической проверки'),
+        ('graded', 'Оценено'),
+        ('not_available', 'Набор тестов пока не подключён'),
+    ], string='Статус оценки', default='pending', required=True, index=True)
+    checks_passed = fields.Integer(string='Пройдено проверок', default=0)
+    checks_total = fields.Integer(string='Всего проверок', default=0)
+    evaluation_details = fields.Html(string='Результаты проверок', sanitize=True)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -136,6 +156,10 @@ class CoopEducationAttempt(models.Model):
                 'stderr': False,
                 'execution_time_ms': 0,
                 'runner_job_id': False,
+                'evaluation_status': 'pending',
+                'checks_passed': 0,
+                'checks_total': 0,
+                'evaluation_details': False,
                 'submitted_at': fields.Datetime.now(),
                 'finished_at': False,
             })
@@ -187,8 +211,11 @@ class CoopEducationAttempt(models.Model):
         for attempt in pending:
             attempt.write({'state': 'running'})
             lab = attempt.lab_id
+            suite = TRUSTED_SUITES.get(lab.code)
             payload = json.dumps({
                 'source_code': attempt.source_code,
+                'lab_code': lab.code,
+                'suite_version': suite['version'] if suite else None,
                 'time_limit_seconds': min(max(lab.time_limit_seconds, 1), 15),
                 'memory_limit_mb': min(max(lab.memory_limit_mb, 32), 128),
             }).encode('utf-8')
@@ -226,18 +253,79 @@ class CoopEducationAttempt(models.Model):
                 ):
                     raise ValueError('Invalid Runner response fields')
                 state = 'executed' if status_value == 'completed' and exit_code == 0 else 'failed'
-                attempt.write({
+                write_values = {
                     'state': state,
                     'finished_at': fields.Datetime.now(),
                     'stdout': stdout,
                     'stderr': stderr,
                     'execution_time_ms': execution_time_ms,
+                    'score': 0,
+                    'evaluation_status': 'not_available' if state == 'executed' else 'pending',
+                    'checks_passed': 0,
+                    'checks_total': 0,
+                    'evaluation_details': False,
                     'feedback': (
-                        '<p>Код выполнен. Автоматическая проверка критериев лабораторной '
-                        'ещё не подключена.</p>' if state == 'executed'
+                        '<p>Код выполнен, но для этой лабораторной ещё не подключён '
+                        'доверенный набор приёмочных тестов. Баллы пока не начислены.</p>'
+                        if state == 'executed'
                         else '<p>Программа завершилась с ошибкой. Проверьте вывод и исправьте решение.</p>'
                     ),
-                })
+                }
+
+                # Never award points from exit_code/stdout. Only a complete, trusted
+                # suite result for a server-allowlisted lab can produce a grade.
+                evaluation = result.get('evaluation')
+                if state == 'executed' and evaluation is not None:
+                    if not suite or not isinstance(evaluation, dict):
+                        raise ValueError('Unexpected evaluation payload')
+                    if evaluation.get('suite_version') != suite['version']:
+                        raise ValueError('Unknown acceptance suite version')
+                    checks = evaluation.get('checks')
+                    expected_ids = suite['check_ids']
+                    if not isinstance(checks, list) or len(checks) != len(expected_ids):
+                        raise ValueError('Invalid acceptance checks')
+                    by_id = {}
+                    for check in checks:
+                        if not isinstance(check, dict):
+                            raise ValueError('Invalid acceptance check')
+                        check_id = check.get('id')
+                        passed = check.get('passed')
+                        message = check.get('message', '')
+                        if (
+                            check_id not in expected_ids or check_id in by_id
+                            or not isinstance(passed, bool)
+                            or not isinstance(message, str) or len(message) > 500
+                        ):
+                            raise ValueError('Invalid acceptance check fields')
+                        by_id[check_id] = (passed, message)
+                    if set(by_id) != set(expected_ids):
+                        raise ValueError('Acceptance suite returned an incomplete check set')
+
+                    passed_count = sum(1 for check_id in expected_ids if by_id[check_id][0])
+                    total_count = len(expected_ids)
+                    awarded = round(lab.points * passed_count / total_count, 2)
+                    all_passed = passed_count == total_count
+                    rows = ''.join(
+                        '<li>%s — %s%s</li>' % (
+                            html.escape(check_id),
+                            'пройдено' if by_id[check_id][0] else 'не пройдено',
+                            ': ' + html.escape(by_id[check_id][1]) if by_id[check_id][1] else '',
+                        )
+                        for check_id in expected_ids
+                    )
+                    write_values.update({
+                        'state': 'passed' if all_passed else 'failed',
+                        'score': awarded,
+                        'evaluation_status': 'graded',
+                        'checks_passed': passed_count,
+                        'checks_total': total_count,
+                        'evaluation_details': '<ul>%s</ul>' % rows,
+                        'feedback': (
+                            '<p>Проверка завершена: %s из %s. Начислено %s из %s баллов.</p>'
+                            % (passed_count, total_count, awarded, lab.points)
+                        ),
+                    })
+                attempt.write(write_values)
             except HTTPError as error:
                 # A full Runner queue is transient: keep the submission pending.
                 if error.code == 429:
