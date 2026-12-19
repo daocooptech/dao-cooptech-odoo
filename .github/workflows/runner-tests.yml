@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "services/ai_agents_runner/**"
+      - "coop_education/**"
       - ".github/workflows/runner-tests.yml"
   push:
     branches:
