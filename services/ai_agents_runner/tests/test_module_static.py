@@ -59,6 +59,25 @@ class LabModuleStaticTests(unittest.TestCase):
         self.assertIn("Сейчас код только сохраняется в Odoo и не исполняется", template)
         self.assertIn("автоматическая проверка пока не подключена", template.casefold())
 
+    def test_attempt_limits_are_locked_and_batch_aware(self):
+        model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
+        self.assertIn("FOR UPDATE", model)
+        self.assertIn("requested_by_lab", model)
+        self.assertIn("existing_count + requested_count > lab.max_attempts", model)
+        self.assertIn("len(source_code.encode('utf-8'))", model)
+
+    def test_runner_response_is_validated_before_storing(self):
+        model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
+        for required_check in (
+            "len(response_body) > 200_000",
+            "not isinstance(stdout, str)",
+            "not isinstance(stderr, str)",
+            "not isinstance(execution_time_ms, int)",
+            "not 0 <= execution_time_ms <= 60_000",
+        ):
+            with self.subTest(check=required_check):
+                self.assertIn(required_check, model)
+
     def test_new_lab_xml_is_well_formed(self):
         for relative in (
             "data/ai_agents_labs.xml",
