@@ -16,7 +16,7 @@
     'author': 'ДАО КООПТЕХ',
     'website': 'https://daocooptech.ru',
     'category': 'Cooperative',
-    'version': '20.0.1.0.5',
+    'version': '20.0.1.0.6',
     'license': 'LGPL-3',
     'depends': ['website_slides', 'coop_base', 'coop_theme'],
     'data': [
