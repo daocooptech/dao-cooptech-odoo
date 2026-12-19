@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 """Student-facing laboratory pages and submission endpoint.
 
-The controller stores source code only. It never executes student code.
-Execution is delegated to a separate sandboxed Runner in a later stage.
+The controller stores submissions. A scheduled Odoo job forwards them to the separately hosted sandbox Runner.
 """
 from odoo import http
 from odoo.exceptions import AccessError, ValidationError
