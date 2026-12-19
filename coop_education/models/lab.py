@@ -1,0 +1,130 @@
+# -*- coding: utf-8 -*-
+"""Практические лабораторные и попытки их выполнения.
+
+Исполнение кода здесь намеренно отсутствует: Odoo хранит задания и результаты,
+а запуск пользовательского Python будет вынесен в отдельный изолированный Runner.
+"""
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
+
+
+class CoopEducationLab(models.Model):
+    _name = 'coop.education.lab'
+    _description = 'Лабораторная работа'
+    _order = 'sequence, id'
+
+    name = fields.Char(string='Название', required=True, translate=True)
+    code = fields.Char(string='Код лабораторной', required=True, index=True)
+    sequence = fields.Integer(default=10, index=True)
+    active = fields.Boolean(default=True)
+    state = fields.Selection([
+        ('draft', 'Черновик'),
+        ('published', 'Опубликована'),
+        ('archived', 'В архиве'),
+    ], string='Состояние', default='draft', required=True, index=True)
+
+    channel_id = fields.Many2one(
+        'slide.channel', string='Курс', required=True, ondelete='cascade', index=True)
+    slide_id = fields.Many2one(
+        'slide.slide', string='Урок курса', ondelete='set null', index=True,
+        domain="[('channel_id', '=', channel_id)]")
+
+    summary = fields.Text(string='Краткое описание', translate=True)
+    instructions = fields.Html(string='Условие и требования', sanitize=True, translate=True)
+    starter_code = fields.Text(string='Стартовый код')
+    solution_template = fields.Text(string='Шаблон решения')
+    expected_result = fields.Text(string='Ожидаемый результат', translate=True)
+    hint = fields.Html(string='Подсказка', sanitize=True, translate=True)
+
+    points = fields.Integer(string='Баллы', default=100)
+    max_attempts = fields.Integer(string='Максимум попыток', default=0,
+                                  help='0 — без ограничения.')
+    time_limit_seconds = fields.Integer(string='Лимит времени, секунд', default=5)
+    memory_limit_mb = fields.Integer(string='Лимит памяти, МБ', default=128)
+
+    attempt_ids = fields.One2many(
+        'coop.education.attempt', 'lab_id', string='Попытки')
+    attempt_count = fields.Integer(
+        string='Всего попыток', compute='_compute_attempt_stats')
+    completed_count = fields.Integer(
+        string='Успешных решений', compute='_compute_attempt_stats')
+
+    _sql_constraints = [
+        ('lab_code_channel_uniq', 'unique(channel_id, code)',
+         'Код лабораторной должен быть уникальным внутри курса.'),
+        ('lab_points_nonnegative', 'CHECK(points >= 0)',
+         'Количество баллов не может быть отрицательным.'),
+        ('lab_attempts_nonnegative', 'CHECK(max_attempts >= 0)',
+         'Количество попыток не может быть отрицательным.'),
+        ('lab_time_positive', 'CHECK(time_limit_seconds > 0)',
+         'Лимит времени должен быть больше нуля.'),
+        ('lab_memory_positive', 'CHECK(memory_limit_mb > 0)',
+         'Лимит памяти должен быть больше нуля.'),
+    ]
+
+    @api.depends('attempt_ids.state')
+    def _compute_attempt_stats(self):
+        for lab in self:
+            lab.attempt_count = len(lab.attempt_ids)
+            lab.completed_count = len(
+                lab.attempt_ids.filtered(lambda attempt: attempt.state == 'passed'))
+
+    @api.constrains('slide_id', 'channel_id')
+    def _check_slide_channel(self):
+        for lab in self:
+            if lab.slide_id and lab.slide_id.channel_id != lab.channel_id:
+                raise ValidationError(
+                    _('Урок должен принадлежать тому же курсу, что и лабораторная.'))
+
+
+class CoopEducationAttempt(models.Model):
+    _name = 'coop.education.attempt'
+    _description = 'Попытка выполнения лабораторной'
+    _order = 'create_date desc, id desc'
+
+    lab_id = fields.Many2one(
+        'coop.education.lab', string='Лабораторная', required=True,
+        ondelete='restrict', index=True)
+    user_id = fields.Many2one(
+        'res.users', string='Студент', required=True,
+        default=lambda self: self.env.user, index=True, ondelete='restrict')
+    source_code = fields.Text(string='Код решения', required=True)
+    state = fields.Selection([
+        ('submitted', 'Отправлено'),
+        ('queued', 'В очереди'),
+        ('running', 'Проверяется'),
+        ('passed', 'Пройдено'),
+        ('failed', 'Не пройдено'),
+        ('error', 'Ошибка проверки'),
+    ], string='Статус', default='submitted', required=True, index=True)
+
+    submitted_at = fields.Datetime(
+        string='Отправлено', default=fields.Datetime.now, required=True, index=True)
+    finished_at = fields.Datetime(string='Проверено')
+    score = fields.Float(string='Баллы', default=0)
+    feedback = fields.Html(string='Обратная связь', sanitize=True)
+    stdout = fields.Text(string='Вывод программы')
+    stderr = fields.Text(string='Сообщение об ошибке')
+    execution_time_ms = fields.Integer(string='Время выполнения, мс')
+    runner_job_id = fields.Char(string='Идентификатор задания Runner', index=True)
+
+    _sql_constraints = [
+        ('attempt_score_nonnegative', 'CHECK(score >= 0)',
+         'Баллы не могут быть отрицательными.'),
+        ('attempt_runtime_nonnegative', 'CHECK(execution_time_ms >= 0)',
+         'Время выполнения не может быть отрицательным.'),
+    ]
+
+    @api.constrains('source_code')
+    def _check_source_code_size(self):
+        for attempt in self:
+            if len(attempt.source_code or '') > 100_000:
+                raise ValidationError(
+                    _('Решение слишком большое: максимум 100 000 символов.'))
+
+    @api.constrains('lab_id', 'score')
+    def _check_score_limit(self):
+        for attempt in self:
+            if attempt.lab_id and attempt.score > attempt.lab_id.points:
+                raise ValidationError(
+                    _('Баллы за попытку не могут превышать баллы лабораторной.'))
