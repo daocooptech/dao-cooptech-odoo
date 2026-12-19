@@ -12,6 +12,7 @@ import os
 import selectors
 import subprocess
 import tempfile
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,6 +27,7 @@ DEFAULT_TIMEOUT = 5
 MAX_TIMEOUT = 15
 MAX_MEMORY_MB = 128
 DOCKER = os.environ.get("DOCKER_BIN", "docker")
+EXECUTION_SLOTS = threading.BoundedSemaphore(2)
 
 
 class RequestError(Exception):
@@ -93,8 +95,8 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
         cidfile = str(Path(workdir) / "container.cid")
         command = [
             DOCKER, "run", "--rm", "--cidfile", cidfile, "--runtime=runsc",
-            "--network=none", "--read-only",
-            "--pids-limit=64", f"--memory={memory_mb}m",
+            "--network=none", "--read-only", "--shm-size=8m",
+            "--ulimit=nofile=64:64", "--pids-limit=64", f"--memory={memory_mb}m",
             "--memory-swap", f"{memory_mb}m", "--cpus=0.5",
             "--security-opt=no-new-privileges", "--cap-drop=ALL",
             "--user=65534:65534",
@@ -103,7 +105,7 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
             "--workdir=/workspace",
             "--env=PYTHONDONTWRITEBYTECODE=1",
             "--env=PYTHONUNBUFFERED=1",
-            IMAGE, "python", "-I", "/workspace/main.py",
+            IMAGE, "python", "-I", "-B", "/workspace/main.py",
         ]
         started = time.monotonic()
         process = subprocess.Popen(
@@ -182,8 +184,13 @@ class Handler(BaseHTTPRequestHandler):
             memory = int(payload.get("memory_limit_mb", MAX_MEMORY_MB))
             if not 1 <= timeout <= MAX_TIMEOUT or not 32 <= memory <= MAX_MEMORY_MB:
                 raise RequestError(400, "Лимиты выполнения вне разрешённого диапазона.")
-            result = execute_python(source, timeout, memory)
-            return self._json(200, result)
+            if not EXECUTION_SLOTS.acquire(blocking=False):
+                return self._json(429, {"error": "runner_busy"})
+            try:
+                result = execute_python(source, timeout, memory)
+                return self._json(200, result)
+            finally:
+                EXECUTION_SLOTS.release()
         except RequestError as error:
             return self._json(error.status, {"error": error.message})
         except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
