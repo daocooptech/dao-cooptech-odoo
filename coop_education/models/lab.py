@@ -6,6 +6,10 @@
 """
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
+import html
+import json
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 
 class CoopEducationLab(models.Model):
@@ -93,6 +97,7 @@ class CoopEducationAttempt(models.Model):
         ('submitted', 'Отправлено'),
         ('queued', 'В очереди'),
         ('running', 'Проверяется'),
+        ('executed', 'Код выполнен — ожидает оценки'),
         ('passed', 'Пройдено'),
         ('failed', 'Не пройдено'),
         ('error', 'Ошибка проверки'),
@@ -136,6 +141,69 @@ class CoopEducationAttempt(models.Model):
                     raise ValidationError(_('Вы использовали все попытки для этой лабораторной.'))
             prepared.append(vals)
         return super().create(prepared)
+
+
+    @api.model
+    def _cron_run_pending_attempts(self):
+        """Dispatch a small batch to the separately hosted, authenticated Runner.
+
+        Successful execution is deliberately NOT marked as a passed lab:
+        lab-specific trusted acceptance tests are a separate next step.
+        """
+        params = self.env['ir.config_parameter'].sudo()
+        runner_url = (params.get_param('coop_education.runner_url') or '').strip().rstrip('/')
+        runner_token = (params.get_param('coop_education.runner_token') or '').strip()
+        if not runner_url or not runner_token:
+            return
+
+        pending = self.sudo().search(
+            [('state', '=', 'submitted')],
+            order='submitted_at, id',
+            limit=3,
+        )
+        for attempt in pending:
+            attempt.write({'state': 'running'})
+            lab = attempt.lab_id
+            payload = json.dumps({
+                'source_code': attempt.source_code,
+                'time_limit_seconds': min(max(lab.time_limit_seconds, 1), 15),
+                'memory_limit_mb': min(max(lab.memory_limit_mb, 32), 128),
+            }).encode('utf-8')
+            request = Request(
+                runner_url + '/v1/execute',
+                data=payload,
+                headers={
+                    'Authorization': 'Bearer ' + runner_token,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                },
+                method='POST',
+            )
+            try:
+                with urlopen(request, timeout=min(max(lab.time_limit_seconds, 1), 15) + 8) as response:
+                    result = json.loads(response.read(40_000).decode('utf-8'))
+                exit_code = int(result.get('exit_code', 1))
+                state = 'executed' if result.get('status') == 'completed' and exit_code == 0 else 'failed'
+                attempt.write({
+                    'state': state,
+                    'finished_at': fields.Datetime.now(),
+                    'stdout': result.get('stdout', ''),
+                    'stderr': result.get('stderr', ''),
+                    'execution_time_ms': max(0, int(result.get('execution_time_ms', 0))),
+                    'feedback': (
+                        '<p>Код выполнен. Автоматическая проверка критериев лабораторной '
+                        'ещё не подключена.</p>' if state == 'executed'
+                        else '<p>Программа завершилась с ошибкой. Проверьте вывод и исправьте решение.</p>'
+                    ),
+                })
+            except (HTTPError, URLError, TimeoutError, ValueError, OSError) as error:
+                # Do not expose the token or internal Runner URL to students.
+                attempt.write({
+                    'state': 'error',
+                    'finished_at': fields.Datetime.now(),
+                    'stderr': 'Runner недоступен или вернул некорректный ответ.',
+                    'feedback': '<p>%s</p>' % html.escape(type(error).__name__),
+                })
 
     _sql_constraints = [
         ('attempt_score_nonnegative', 'CHECK(score >= 0)',
