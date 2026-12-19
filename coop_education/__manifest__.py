@@ -23,6 +23,7 @@
         'security/ir.model.access.csv',
         'security/lab_rules.xml',
         'data/ai_agents_course.xml',
+        'data/ai_agents_labs.xml',
         'views/coop_education_views.xml',
         'views/lab_views.xml',
         'views/lab_templates.xml',
