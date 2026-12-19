@@ -20,6 +20,8 @@
     'license': 'LGPL-3',
     'depends': ['website_slides', 'coop_base', 'coop_theme'],
     'data': [
+        'security/ir.model.access.csv',
+        'security/lab_rules.xml',
         'data/ai_agents_course.xml',
         'views/coop_education_views.xml',
     ],
