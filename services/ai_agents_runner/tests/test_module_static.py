@@ -1,5 +1,6 @@
 """Static checks for the Odoo lab XML shipped with this change."""
 import ast
+import csv
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -11,7 +12,7 @@ MODULE = ROOT / "coop_education"
 class LabModuleStaticTests(unittest.TestCase):
     def test_manifest_references_existing_data_files(self):
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "20.0.1.0.18")
+        self.assertEqual(manifest["version"], "20.0.1.0.19")
         for relative in manifest["data"]:
             self.assertTrue((MODULE / relative).is_file(), relative)
 
@@ -132,15 +133,22 @@ class LabModuleStaticTests(unittest.TestCase):
             migration.read_text(encoding="utf-8"),
         )
 
-    def test_lab_visibility_rule_covers_internal_and_portal_users(self):
-        rules = ET.parse(MODULE / "security" / "lab_rules.xml").getroot()
-        rule = rules.find(".//record[@id='rule_coop_education_lab_published_portal']")
-        self.assertIsNotNone(rule)
-        groups_field = rule.find("field[@name='groups']")
-        self.assertIsNotNone(groups_field)
-        groups = groups_field.get("eval", "") + " " + (groups_field.text or "")
-        self.assertIn("base.group_user", groups)
-        self.assertIn("base.group_portal", groups)
+    def test_odoo20_ir_access_csv_enforces_lab_and_attempt_domains(self):
+        with (MODULE / "security" / "ir.access.csv").open(encoding="utf-8", newline="") as stream:
+            rows = {row["id"]: row for row in csv.DictReader(stream)}
+        self.assertEqual(len(rows), 6)
+        for access_id in ("access_coop_education_lab_user", "access_coop_education_lab_portal"):
+            row = rows[access_id]
+            self.assertEqual(row["operation"], "r")
+            self.assertIn("published", row["domain"])
+            self.assertIn("channel_id.is_published", row["domain"])
+        for access_id in ("access_coop_education_attempt_user", "access_coop_education_attempt_portal"):
+            row = rows[access_id]
+            self.assertEqual(row["operation"], "cr")
+            self.assertIn("user.id", row["domain"])
+        self.assertEqual(rows["access_coop_education_lab_system"]["operation"], "crud")
+        self.assertEqual(rows["access_coop_education_attempt_system"]["operation"], "crud")
+        self.assertFalse((MODULE / "security" / "lab_rules.xml").exists())
 
     def test_student_page_explains_runner_is_not_connected(self):
         template = (MODULE / "views" / "lab_templates.xml").read_text(encoding="utf-8")
@@ -194,7 +202,6 @@ class LabModuleStaticTests(unittest.TestCase):
         for relative in (
             "data/ai_agents_labs.xml",
             "data/lab_runner_cron.xml",
-            "security/lab_rules.xml",
             "views/lab_views.xml",
             "views/lab_templates.xml",
         ):
