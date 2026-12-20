@@ -29,7 +29,7 @@ blocks release.
 - [x] Versioned, server-controlled suite registry; student input cannot provide test code.
 - [x] LAB-01 suite with eight deterministic checks.
 - [x] Odoo validates suite response and calculates score.
-- [ ] LAB-02 suite: registered tool routing, typed argument forwarding, observation return, unknown tool rejection, and 9/10 fixture selection.
+- [x] LAB-02 suite: registered tool routing, typed argument forwarding, observation return, unknown tool rejection, and 9/10 fixture selection.
 - [ ] LAB-03 suite: reject unknown fields, enforce required fields/types/business rules, and prove invalid calls never reach the tool.
 - [ ] LAB-04 suite: classify errors, retry transient failures only, enforce retry ceiling, idempotency, and recovery threshold.
 - [ ] Remaining labs: add suites in curriculum order, grouped by common interfaces; no suite may be enabled until its assignment contract and deterministic tests agree.
