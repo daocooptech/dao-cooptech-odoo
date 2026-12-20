@@ -85,6 +85,27 @@ def _read_limited(process, timeout_seconds):
     )
 
 
+def _terminate_container(process, cidfile):
+    """Best-effort cleanup for the Docker CLI and the actual sandbox container."""
+    try:
+        container_id = Path(cidfile).read_text(encoding="ascii").strip()
+        if container_id:
+            subprocess.run(
+                [DOCKER, "kill", container_id],
+                capture_output=True,
+                timeout=3,
+                check=False,
+            )
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        if process.poll() is None:
+            process.kill()
+        process.wait(timeout=2)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY_MB,
                    lab_code=None, suite_version=None):
     if not docker_runtime_available():
@@ -149,18 +170,10 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
         )
         try:
             stdout, stderr = _read_limited(process, timeout_seconds + 3)
-        except RequestError:
-            try:
-                container_id = Path(cidfile).read_text(encoding="ascii").strip()
-                if container_id:
-                    subprocess.run([DOCKER, "kill", container_id], capture_output=True, timeout=3)
-            except (OSError, subprocess.SubprocessError):
-                pass
-            try:
-                process.kill()
-                process.wait(timeout=2)
-            except (OSError, subprocess.SubprocessError):
-                pass
+        except Exception:
+            # Also clean up on unexpected selector/read/wait errors, not only
+            # explicit timeout/output-limit RequestErrors.
+            _terminate_container(process, cidfile)
             raise
         execution = {
             "status": "completed" if process.returncode == 0 else "failed",
