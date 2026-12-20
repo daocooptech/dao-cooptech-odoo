@@ -28,6 +28,13 @@ TRUSTED_SUITES = {
             'observation_returned', 'unknown_tool_rejected',
         ),
     },
+    'LAB-03': {
+        'version': 'lab-03-v1',
+        'check_ids': (
+            'interface', 'unknown_fields', 'required_and_types',
+            'business_constraints', 'permissions', 'invalid_never_executes',
+        ),
+    },
 }
 
 
