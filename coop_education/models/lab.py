@@ -52,6 +52,8 @@ TRUSTED_SUITES = {
         ),
     },
     'LAB-06': {'version': 'lab-06-v1', 'check_ids': ('interface', 'machine_first', 'critic_context', 'structured_findings', 'iteration_limit', 'machine_gate')},
+    'LAB-07': {'version': 'lab-07-v1', 'check_ids': ('interface', 'preserve_state', 'budget', 'decision_loss', 'no_unneeded_compaction')},
+    'LAB-08': {'version': 'lab-08-v1', 'check_ids': ('interface', 'completed_only', 'relevance', 'bounded_context', 'step_effect')},
 }
 
 
