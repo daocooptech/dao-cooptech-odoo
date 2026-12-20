@@ -60,7 +60,8 @@ blocks release.
 - [x] Odoo cron integration and bounded concurrency.
 - [x] LAB-01 harness invocation contract.
 - [x] Add recovery for attempts left in running state for over 10 minutes; close as error without automatic re-execution.
-- [ ] Finish live process/output lifecycle verification on the dedicated Runner VM.
+- [x] Harden container cleanup on timeout, output overflow and unexpected pipe/read/wait errors; add unit tests.
+- [ ] Verify actual Docker/gVisor timeout and output-limit cleanup on the dedicated Runner VM.
 - [ ] Deploy Runner to a separate VPS (not the Odoo host) when available.
 - [ ] Configure private connectivity and secrets outside Git.
 - [ ] Run live gVisor integration tests and verify timeout/output-limit cleanup.
