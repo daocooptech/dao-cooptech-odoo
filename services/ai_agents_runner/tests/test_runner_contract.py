@@ -100,7 +100,9 @@ class RunnerContractTests(unittest.TestCase):
             status, result = self.post({"source_code": "print(1 + 1)"})
         self.assertEqual(status, 200)
         self.assertEqual(result, expected)
-        execute.assert_called_once_with("print(1 + 1)", runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB)
+        execute.assert_called_once_with(
+                "print(1 + 1)", runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB, None, None
+            )
 
 
 if __name__ == "__main__":
