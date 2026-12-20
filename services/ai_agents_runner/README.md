@@ -62,14 +62,14 @@ Execution: `POST /v1/execute` with `Authorization: Bearer <token>` and JSON:
 ```
 
 For ordinary script requests the service returns stdout, stderr, exit code,
-execution time, and completed / failed status. For allowlisted LAB-01, LAB-02 and LAB-03 suites it additionally returns the versioned evaluation checks. Odoo validates the
+execution time, and completed / failed status. For allowlisted LAB-01 through LAB-04 suites it additionally returns the versioned evaluation checks. Odoo validates the
 complete check set and calculates the score itself. Student input never
 contains or selects test code.
 
 ## Current integration status
 
 This service is not yet connected to Odoo and is not deployed. The API supports allowlisted `LAB-01` / `lab-01-v1` and
-`LAB-02` / `lab-02-v1`, and `LAB-03` / `lab-03-v1` trusted harnesses
+`LAB-02` / `lab-02-v1`, and `LAB-03` / `lab-03-v1`, and `LAB-04` / `lab-04-v1` trusted harnesses
 inside the sandbox. Other labs currently receive execution-only results. The
 first rollout should be on an isolated test VM after an operator provisions
 gVisor and verifies the negative isolation tests.
