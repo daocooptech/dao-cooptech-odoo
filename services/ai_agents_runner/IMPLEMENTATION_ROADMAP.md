@@ -13,7 +13,7 @@ blocks release.
 | 2 | Course structure and learning design | Done | 14 modules, 20 labs, 6 projects mapped |
 | 3 | Adapt learning materials | Done for initial course content | Course materials and lab briefs loaded |
 | 4 | Integrate course into coop_education | Done, deployed in PR #1 | Course visible in public catalogue; 14 quizzes / 42 questions |
-| 5 | Student labs, submissions, attempts and grading | In progress | Students submit work; each published lab has a trusted acceptance suite; scores and pass state are computed server-side |
+| 5 | Student labs, submissions, attempts and grading | Done in branch; awaiting Odoo runtime QA | Students submit work; each published lab has a trusted acceptance suite; scores and pass state are computed server-side |
 | 6 | Isolated Python Runner | Implemented, not deployed | Runner runs only in dedicated VM with gVisor; end-to-end Odoo → Runner → trusted suite → score test passes |
 | 7 | End-to-end course QA and release | Not started | Fresh install/update, all labs, quiz/progress, permissions, URLs, backup/rollback verified |
 
@@ -25,7 +25,7 @@ blocks release.
 - [x] Server-side score calculation and detailed acceptance-check results.
 - [x] A successful process exit alone does not award points or mark a lab passed.
 
-### 5.2 Trusted grading framework — in progress (LAB-01–20 harnesses implemented; full QA next)
+### 5.2 Trusted grading framework — implemented in branch (20/20 harnesses; full QA next)
 - [x] Versioned, server-controlled suite registry; student input cannot provide test code.
 - [x] LAB-01 suite with eight deterministic checks.
 - [x] Odoo validates suite response and calculates score.
@@ -59,7 +59,8 @@ blocks release.
 - [x] Network-disabled, read-only, non-root sandbox with resource limits.
 - [x] Odoo cron integration and bounded concurrency.
 - [x] LAB-01 harness invocation contract.
-- [ ] Finish security review of process/output lifecycle and stale-attempt recovery.
+- [x] Add recovery for attempts left in running state for over 10 minutes; close as error without automatic re-execution.
+- [ ] Finish live process/output lifecycle verification on the dedicated Runner VM.
 - [ ] Deploy Runner to a separate VPS (not the Odoo host) when available.
 - [ ] Configure private connectivity and secrets outside Git.
 - [ ] Run live gVisor integration tests and verify timeout/output-limit cleanup.
