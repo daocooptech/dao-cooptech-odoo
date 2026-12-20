@@ -25,13 +25,15 @@ blocks release.
 - [x] Server-side score calculation and detailed acceptance-check results.
 - [x] A successful process exit alone does not award points or mark a lab passed.
 
-### 5.2 Trusted grading framework — in progress
+### 5.2 Trusted grading framework — in progress (LAB-01–06 implemented; LAB-07–20 next)
 - [x] Versioned, server-controlled suite registry; student input cannot provide test code.
 - [x] LAB-01 suite with eight deterministic checks.
 - [x] Odoo validates suite response and calculates score.
 - [x] LAB-02 suite: registered tool routing, typed argument forwarding, observation return, unknown tool rejection, and 9/10 fixture selection.
 - [x] LAB-03 suite: reject unknown fields, enforce required fields/types/business rules, and prove invalid calls never reach the tool.
 - [x] LAB-04 suite: classify errors, retry transient failures only, enforce retry ceiling, idempotency, and recovery threshold.
+- [x] LAB-05 suite: persisted JSON plan, immutable goal, bounded in-progress tasks, completed-result validation, malformed-plan rejection.
+- [x] LAB-06 suite: machine-first validation, critic input boundary, structured findings, two-iteration cap, machine gate.
 - [ ] Remaining labs: add suites in curriculum order, grouped by common interfaces; no suite may be enabled until its assignment contract and deterministic tests agree.
 
 **Definition of done for each lab:** assignment states exact student interface; suite runs in sandbox from a fixed allowlist; positive and negative cases are deterministic; Odoo validates every check ID and score; passing all required checks awards the configured points; partial scores follow the declared rubric; a passing process without acceptance checks earns zero.
