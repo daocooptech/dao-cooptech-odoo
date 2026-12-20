@@ -1,0 +1,25 @@
+name: AI Agents Runner contract tests
+# Keep contract tests runnable on each integration update.
+
+on:
+  push:
+    branches:
+      - feature/ai-agents-labs
+    paths:
+      - "services/ai_agents_runner/**"
+      - "coop_education/**"
+      - ".github/workflows/runner-tests.yml"
+concurrency:
+  group: runner-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runner-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run contract tests
+        run: python -m unittest discover -s services/ai_agents_runner/tests -v

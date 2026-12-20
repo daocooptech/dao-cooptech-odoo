@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="portal_lab_list" name="Laboratory works">
+    <t t-call="website.layout">
+      <div id="wrap" class="container py-5">
+        <h1>Практические лабораторные</h1>
+        <p class="text-muted">Выберите работу. Сейчас можно изучить задание и сохранить решение. После подключения Runner решения будут проверяться по критериям лабораторной, а баллы начисляться автоматически.</p>
+        <div t-if="not labs" class="alert alert-info">Опубликованных лабораторных пока нет.</div>
+        <div class="list-group">
+          <a t-foreach="labs" t-as="lab" t-att-href="'/my/labs/%s' % lab.id" class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between">
+              <strong><t t-esc="lab.name"/></strong>
+              <span class="badge bg-secondary"><t t-esc="lab.points"/> баллов</span>
+            </div>
+            <div class="text-muted small"><t t-esc="lab.channel_id.name"/> · <t t-esc="lab.code"/></div>
+            <p t-if="lab.summary" class="mb-0 mt-2"><t t-esc="lab.summary"/></p>
+          </a>
+        </div>
+      </div>
+    </t>
+  </template>
+
+  <template id="portal_lab_detail" name="Laboratory work">
+    <t t-call="website.layout">
+      <div id="wrap" class="container py-5">
+        <a href="/my/labs" class="text-muted">← Все лабораторные</a>
+        <h1 class="mt-3"><t t-esc="lab.name"/></h1>
+        <p class="text-muted"><t t-esc="lab.channel_id.name"/> · <t t-esc="lab.code"/> · <t t-esc="lab.points"/> баллов</p>
+        <div t-if="request.params.get('submitted')" class="alert alert-success">Решение сохранено. После проверки доверенным набором тестов здесь появятся результат и начисленные баллы.</div>
+        <div t-if="submission_error" class="alert alert-danger"><t t-esc="submission_error"/></div>
+        <section class="card mb-4">
+          <div class="card-body">
+            <h2 class="h4">Задание</h2>
+            <div t-field="lab.instructions"/>
+            <div t-if="lab.expected_result" class="mt-3">
+              <h3 class="h6">Ожидаемый результат</h3>
+              <pre class="bg-light p-3"><t t-esc="lab.expected_result"/></pre>
+            </div>
+            <div t-if="lab.hint" class="mt-3">
+              <h3 class="h6">Подсказка</h3>
+              <div t-field="lab.hint"/>
+            </div>
+          </div>
+        </section>
+        <section class="card mb-4">
+          <div class="card-body">
+            <h2 class="h4">Ваше решение на Python</h2>
+            <form t-att-action="'/my/labs/%s/submit' % lab.id" method="post">
+              <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+              <textarea name="source_code" class="form-control font-monospace" rows="18" maxlength="100000" required="required"><t t-esc="lab.starter_code or lab.solution_template or ''"/></textarea>
+              <p class="text-muted small mt-2">Сейчас код только сохраняется в Odoo и не исполняется. После подключения отдельной защищённой среды Runner выполнит решение, проверит его доверенными тестами и начислит баллы. До подключения Runner баллы не начисляются.</p>
+              <button type="submit" class="btn btn-primary">Отправить решение</button>
+            </form>
+          </div>
+        </section>
+        <section>
+          <h2 class="h4">История попыток</h2>
+          <div t-if="not attempts" class="text-muted">Вы ещё не отправляли решения.</div>
+          <div t-foreach="attempts" t-as="attempt" class="card mb-2">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <strong>Попытка #<t t-esc="attempt.id"/></strong>
+                <span><t t-esc="dict(attempt._fields['state'].selection).get(attempt.state)"/></span>
+              </div>
+              <small class="text-muted"><t t-esc="attempt.submitted_at"/></small>
+              <div t-if="attempt.feedback" class="mt-2" t-field="attempt.feedback"/>
+              <div t-if="attempt.evaluation_status == 'graded'" class="mt-2">
+                <strong>Баллы: <t t-esc="attempt.score"/> / <t t-esc="attempt.lab_id.points"/></strong>
+                <span class="text-muted"> · Проверки: <t t-esc="attempt.checks_passed"/> / <t t-esc="attempt.checks_total"/></span>
+                <div t-if="attempt.evaluation_details" t-field="attempt.evaluation_details" class="mt-2"/>
+              </div>
+              <pre t-if="attempt.stdout" class="bg-light p-3 mt-2 mb-0"><t t-esc="attempt.stdout"/></pre>
+              <pre t-if="attempt.stderr" class="bg-light p-3 mt-2 mb-0 text-danger"><t t-esc="attempt.stderr"/></pre>
+              <details class="mt-2"><summary>Посмотреть отправленный код</summary><pre class="bg-light p-3 mt-2 mb-0"><t t-esc="attempt.source_code"/></pre></details>
+            </div>
+          </div>
+        </section>
+      </div>
+    </t>
+  </template>
+</odoo>
