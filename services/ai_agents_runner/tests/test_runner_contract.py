@@ -91,6 +91,24 @@ class RunnerContractTests(unittest.TestCase):
             runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB, "LAB-01", "lab-01-v1",
         )
 
+    def test_accepts_lab02_suite_and_returns_evaluation(self):
+        expected = {
+            "status": "completed", "exit_code": 0, "stdout": "",
+            "stderr": "", "execution_time_ms": 3,
+            "evaluation": {"suite_version": "lab-02-v1", "checks": []},
+        }
+        source = "def select_tool(*args): pass\\ndef execute_tool_call(*args): pass"
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({
+                "source_code": source, "lab_code": "LAB-02",
+                "suite_version": "lab-02-v1",
+            })
+        self.assertEqual(status, 200)
+        self.assertEqual(result, expected)
+        execute.assert_called_once_with(
+            source, runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB, "LAB-02", "lab-02-v1",
+        )
+
     def test_rejects_boolean_and_fractional_resource_limits(self):
         for field, value in (
             ("time_limit_seconds", True),
