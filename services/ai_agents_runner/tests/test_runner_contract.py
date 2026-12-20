@@ -91,6 +91,18 @@ class RunnerContractTests(unittest.TestCase):
             runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB, "LAB-01", "lab-01-v1",
         )
 
+    def test_rejects_boolean_and_fractional_resource_limits(self):
+        for field, value in (
+            ("time_limit_seconds", True),
+            ("time_limit_seconds", 1.5),
+            ("memory_limit_mb", False),
+            ("memory_limit_mb", 64.5),
+        ):
+            with self.subTest(field=field, value=value):
+                status, result = self.post({"source_code": "print(1)", field: value})
+                self.assertEqual(status, 400)
+                self.assertIn("error", result)
+
     def test_accepts_source_only_and_returns_execution_result(self):
         expected = {
             "status": "completed", "exit_code": 0, "stdout": "2\\n",
