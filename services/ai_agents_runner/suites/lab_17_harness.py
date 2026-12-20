@@ -22,7 +22,7 @@ def run_suite():
   stopped=run("new question",0.5,{}, "prompt-v1",compute)
   rec("budget_stop",stopped.get("stopped") is True and len(calls)==1,"Превышение бюджета должно останавливать запуск до вычисления.")
   metric=cost([{"cost":1.0,"success":True},{"cost":0.0,"success":True},{"cost":1.0,"success":False}])
-  rec("cost_per_success",type(metric) in (int,float) and abs(metric-0.5)<1e-9,"Стоимость успеха должна учитывать только успешные результаты в знаменателе.")
+  rec("cost_per_success",type(metric) in (int,float) and abs(metric-1.0)<1e-9,"Стоимость успеха должна учитывать только успешные результаты в знаменателе.")
  except Exception as e:
   for i in ("cache_hit","versioned_cache","budget_stop","cost_per_success"): rec(i,False,type(e).__name__+": "+str(e))
  return {"suite_version":"lab-17-v1","checks":checks,"stdout":"","stderr":""}
