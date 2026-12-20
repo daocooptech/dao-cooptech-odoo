@@ -1,14 +1,23 @@
 name: AI Agents Runner contract tests
-# Keep contract tests runnable on each integration update.
 
 on:
   push:
     branches:
       - feature/ai-agents-labs
+      - fix/**
     paths:
       - "services/ai_agents_runner/**"
       - "coop_education/**"
       - ".github/workflows/runner-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "services/ai_agents_runner/**"
+      - "coop_education/**"
+      - ".github/workflows/runner-tests.yml"
+  workflow_dispatch:
+
 concurrency:
   group: runner-tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
