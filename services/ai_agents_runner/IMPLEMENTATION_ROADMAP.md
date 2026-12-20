@@ -31,7 +31,7 @@ blocks release.
 - [x] Odoo validates suite response and calculates score.
 - [x] LAB-02 suite: registered tool routing, typed argument forwarding, observation return, unknown tool rejection, and 9/10 fixture selection.
 - [x] LAB-03 suite: reject unknown fields, enforce required fields/types/business rules, and prove invalid calls never reach the tool.
-- [ ] LAB-04 suite: classify errors, retry transient failures only, enforce retry ceiling, idempotency, and recovery threshold.
+- [x] LAB-04 suite: classify errors, retry transient failures only, enforce retry ceiling, idempotency, and recovery threshold.
 - [ ] Remaining labs: add suites in curriculum order, grouped by common interfaces; no suite may be enabled until its assignment contract and deterministic tests agree.
 
 **Definition of done for each lab:** assignment states exact student interface; suite runs in sandbox from a fixed allowlist; positive and negative cases are deterministic; Odoo validates every check ID and score; passing all required checks awards the configured points; partial scores follow the declared rubric; a passing process without acceptance checks earns zero.
