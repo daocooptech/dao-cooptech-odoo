@@ -84,14 +84,24 @@ def _read_limited(process, timeout_seconds):
     )
 
 
-def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY_MB):
+def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY_MB,
+                   lab_code=None, suite_version=None):
     if not docker_runtime_available():
         raise RequestError(503, "Изолированный runtime runsc недоступен; запуск запрещён.")
     with tempfile.TemporaryDirectory(prefix="coop-lab-") as workdir:
         os.chmod(workdir, 0o755)
-        code_path = Path(workdir) / "main.py"
+        code_path = Path(workdir) / ("solution.py" if lab_code else "main.py")
         code_path.write_text(source, encoding="utf-8")
         code_path.chmod(0o444)
+        entrypoint = code_path.name
+        if lab_code:
+            if (lab_code, suite_version) != ("LAB-01", "lab-01-v1"):
+                raise RequestError(400, "Неизвестный набор приёмочных тестов.")
+            harness_source = Path(__file__).parent / "suites" / "lab_01_harness.py"
+            harness_path = Path(workdir) / "harness.py"
+            harness_path.write_text(harness_source.read_text(encoding="utf-8"), encoding="utf-8")
+            harness_path.chmod(0o444)
+            entrypoint = "harness.py"
         cidfile = str(Path(workdir) / "container.cid")
         command = [
             DOCKER, "run", "--rm", "--cidfile", cidfile, "--runtime=runsc",
@@ -105,7 +115,7 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
             "--workdir=/workspace",
             "--env=PYTHONDONTWRITEBYTECODE=1",
             "--env=PYTHONUNBUFFERED=1",
-            IMAGE, "python", "-I", "-B", "/workspace/main.py",
+            IMAGE, "python", "-I", "-B", "/workspace/" + entrypoint,
         ]
         started = time.monotonic()
         process = subprocess.Popen(
@@ -128,13 +138,26 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
             except (OSError, subprocess.SubprocessError):
                 pass
             raise
-        return {
+        execution = {
             "status": "completed" if process.returncode == 0 else "failed",
             "exit_code": process.returncode,
             "stdout": stdout,
             "stderr": stderr,
             "execution_time_ms": int((time.monotonic() - started) * 1000),
         }
+        if lab_code and process.returncode == 0:
+            try:
+                harness_result = json.loads(stdout.splitlines()[-1])
+                evaluation = {
+                    "suite_version": harness_result["suite_version"],
+                    "checks": harness_result["checks"],
+                }
+                execution["stdout"] = harness_result.get("stdout", "")
+                execution["stderr"] = harness_result.get("stderr", "")
+                execution["evaluation"] = evaluation
+            except (IndexError, KeyError, TypeError, ValueError):
+                raise RequestError(500, "Не удалось получить результат доверенных тестов.")
+        return execution
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -173,8 +196,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(413, {"error": "request_too_large"})
         try:
             payload = json.loads(self.rfile.read(length))
-            if not isinstance(payload, dict) or set(payload) - {"source_code", "time_limit_seconds", "memory_limit_mb"}:
+            allowed = {"source_code", "time_limit_seconds", "memory_limit_mb",
+                       "lab_code", "suite_version"}
+            if not isinstance(payload, dict) or set(payload) - allowed:
                 raise RequestError(400, "Недопустимые поля запроса.")
+            lab_code = payload.get("lab_code")
+            suite_version = payload.get("suite_version")
+            if (lab_code is None) != (suite_version is None):
+                raise RequestError(400, "Код лабораторной и версия набора должны передаваться вместе.")
+            if lab_code is not None and (lab_code, suite_version) != ("LAB-01", "lab-01-v1"):
+                raise RequestError(400, "Неизвестный набор приёмочных тестов.")
             source = payload.get("source_code")
             if not isinstance(source, str) or not source.strip():
                 raise RequestError(400, "Поле source_code обязательно.")
@@ -187,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
             if not EXECUTION_SLOTS.acquire(blocking=False):
                 return self._json(429, {"error": "runner_busy"})
             try:
-                result = execute_python(source, timeout, memory)
+                result = execute_python(source, timeout, memory, lab_code, suite_version)
                 return self._json(200, result)
             finally:
                 EXECUTION_SLOTS.release()
