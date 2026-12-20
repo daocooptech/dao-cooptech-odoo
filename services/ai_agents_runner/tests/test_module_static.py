@@ -11,7 +11,7 @@ MODULE = ROOT / "coop_education"
 class LabModuleStaticTests(unittest.TestCase):
     def test_manifest_references_existing_data_files(self):
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "20.0.1.0.8")
+        self.assertEqual(manifest["version"], "20.0.1.0.9")
         for relative in manifest["data"]:
             self.assertTrue((MODULE / relative).is_file(), relative)
 
@@ -36,6 +36,13 @@ class LabModuleStaticTests(unittest.TestCase):
         self.assertIn("'LAB-02':", model)
         self.assertIn('("LAB-02", "lab-02-v1")', runner)
         self.assertTrue((ROOT / "services" / "ai_agents_runner" / "suites" / "lab_02_harness.py").is_file())
+
+    def test_lab03_has_registered_runner_suite(self):
+        model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
+        runner = (ROOT / "services" / "ai_agents_runner" / "runner.py").read_text(encoding="utf-8")
+        self.assertIn("'LAB-03':", model)
+        self.assertIn('("LAB-03", "lab-03-v1")', runner)
+        self.assertTrue((ROOT / "services" / "ai_agents_runner" / "suites" / "lab_03_harness.py").is_file())
 
     def test_course_has_ascii_slug_and_upgrade_migration(self):
         course_xml = ET.parse(MODULE / "data" / "ai_agents_course.xml").getroot()
