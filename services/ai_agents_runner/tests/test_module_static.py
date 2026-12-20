@@ -191,7 +191,7 @@ class LabModuleStaticTests(unittest.TestCase):
         model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
         self.assertIn("from . import karma", (MODULE / "models" / "__init__.py").read_text(encoding="utf-8"))
-        self.assertIn("'gamification'", manifest["depends"])
+        self.assertIn("gamification", manifest["depends"])
         for required in (
             "def _award_lab_karma(self, score):",
             "FOR UPDATE",
