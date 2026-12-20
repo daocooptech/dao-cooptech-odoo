@@ -279,6 +279,8 @@ class CoopEducationAttempt(models.Model):
                 # Never award points from exit_code/stdout. Only a complete, trusted
                 # suite result for a server-allowlisted lab can produce a grade.
                 evaluation = result.get('evaluation')
+                if state == 'executed' and suite and evaluation is None:
+                    raise ValueError('Trusted acceptance suite result is missing')
                 if state == 'executed' and evaluation is not None:
                     if not suite or not isinstance(evaluation, dict):
                         raise ValueError('Unexpected evaluation payload')
