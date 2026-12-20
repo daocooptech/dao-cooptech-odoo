@@ -11,7 +11,7 @@ MODULE = ROOT / "coop_education"
 class LabModuleStaticTests(unittest.TestCase):
     def test_manifest_references_existing_data_files(self):
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "20.0.1.0.17")
+        self.assertEqual(manifest["version"], "20.0.1.0.18")
         for relative in manifest["data"]:
             self.assertTrue((MODULE / relative).is_file(), relative)
 
@@ -57,6 +57,14 @@ class LabModuleStaticTests(unittest.TestCase):
         self.assertIn("'LAB-05':", model)
         self.assertIn('("LAB-05", "lab-05-v1")', runner)
         self.assertTrue((ROOT / "services" / "ai_agents_runner" / "suites" / "lab_05_harness.py").is_file())
+
+    def test_stale_running_attempts_are_recovered_without_retry(self):
+        model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
+        self.assertIn("started_at = fields.Datetime", model)
+        self.assertIn("def _cron_recover_stale_attempts(self):", model)
+        self.assertIn("self._cron_recover_stale_attempts()", model)
+        self.assertIn("'started_at': fields.Datetime.now()", model)
+        self.assertIn("'state': 'submitted', 'started_at': False", model)
 
     def test_lab18_to_lab20_have_registered_runner_suites(self):
         model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
