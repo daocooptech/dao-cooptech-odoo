@@ -44,6 +44,13 @@ TRUSTED_SUITES = {
             'recovery_rate',
         ),
     },
+    'LAB-05': {
+        'version': 'lab-05-v1',
+        'check_ids': (
+            'interface', 'file_roundtrip', 'immutable_goal',
+            'single_in_progress', 'completed_has_result', 'invalid_plan_rejected',
+        ),
+    },
 }
 
 
