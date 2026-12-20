@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_coop_education_lab_user,coop.education.lab user,coop.education.lab,base.group_user,r,
+access_coop_education_lab_portal,coop.education.lab portal,coop.education.lab,base.group_portal,r,
+access_coop_education_lab_system,coop.education.lab system,coop.education.lab,base.group_system,crud,
+access_coop_education_attempt_user,coop.education.attempt user,coop.education.attempt,base.group_user,cr,
+access_coop_education_attempt_portal,coop.education.attempt portal,coop.education.attempt,base.group_portal,cr,
+access_coop_education_attempt_system,coop.education.attempt system,coop.education.attempt,base.group_system,crud,
