@@ -96,9 +96,14 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
         code_path.chmod(0o444)
         entrypoint = code_path.name
         if lab_code:
-            if (lab_code, suite_version) != ("LAB-01", "lab-01-v1"):
+            suite_files = {
+                ("LAB-01", "lab-01-v1"): "lab_01_harness.py",
+                ("LAB-02", "lab-02-v1"): "lab_02_harness.py",
+            }
+            harness_name = suite_files.get((lab_code, suite_version))
+            if not harness_name:
                 raise RequestError(400, "Неизвестный набор приёмочных тестов.")
-            harness_source = Path(__file__).parent / "suites" / "lab_01_harness.py"
+            harness_source = Path(__file__).parent / "suites" / harness_name
             harness_path = Path(workdir) / "harness.py"
             harness_path.write_text(harness_source.read_text(encoding="utf-8"), encoding="utf-8")
             harness_path.chmod(0o444)
@@ -209,7 +214,9 @@ class Handler(BaseHTTPRequestHandler):
             suite_version = payload.get("suite_version")
             if (lab_code is None) != (suite_version is None):
                 raise RequestError(400, "Код лабораторной и версия набора должны передаваться вместе.")
-            if lab_code is not None and (lab_code, suite_version) != ("LAB-01", "lab-01-v1"):
+            if lab_code is not None and (lab_code, suite_version) not in {
+                ("LAB-01", "lab-01-v1"), ("LAB-02", "lab-02-v1")
+            }:
                 raise RequestError(400, "Неизвестный набор приёмочных тестов.")
             source = payload.get("source_code")
             if not isinstance(source, str) or not source.strip():
