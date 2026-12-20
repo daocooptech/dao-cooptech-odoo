@@ -121,11 +121,6 @@ def run_suite():
         record("invalid_never_executes", False, type(exc).__name__ + ": " + str(exc))
         record("valid_observation", False, "Не получено ожидаемое наблюдение.")
 
-    # Keep a fixed six-check contract: merge valid observation into the interface
-    # check's evidence, while invalid_never_executes covers all rejected requests.
-    valid = checks.pop()
-    checks[-1]["message"] = (checks[-1]["message"] + " " + str(valid["passed"])).strip()
-    checks[-1]["passed"] = checks[-1]["passed"] and valid["passed"]
     return {"suite_version": "lab-03-v1", "checks": checks,
             "stdout": _bounded(output.getvalue()), "stderr": _bounded(errors.getvalue())}
 
