@@ -88,7 +88,7 @@ def run_suite():
     scenarios = [
         ("successful_completion", 1, dict(max_steps=5, max_time_seconds=5, max_tokens=5, max_cost=5.0), 0.25, 1, 0.1, "completed"),
         ("step_budget", 99, dict(max_steps=2, max_time_seconds=50, max_tokens=50, max_cost=50.0), 0.25, 1, 0.1, "max_steps"),
-        ("time_budget", 99, dict(max_steps=50, max_time_seconds=0.3, max_tokens=50, max_cost=50.0), 0.25, 1, 0.1, "time_limit"),
+        ("time_budget", 99, dict(max_steps=50, max_time_seconds=0.25, max_tokens=50, max_cost=50.0), 0.25, 1, 0.1, "time_limit"),
         ("token_budget", 99, dict(max_steps=50, max_time_seconds=50, max_tokens=1, max_cost=50.0), 0.25, 1, 0.1, "token_limit"),
         ("cost_budget", 99, dict(max_steps=50, max_time_seconds=50, max_tokens=50, max_cost=0.1), 0.25, 1, 0.1, "cost_limit"),
         ("zero_steps", 99, dict(max_steps=0, max_time_seconds=50, max_tokens=50, max_cost=50.0), 0.25, 1, 0.1, "max_steps"),
@@ -100,6 +100,12 @@ def run_suite():
             passed = result["stop_reason"] == reason
             if check_id == "successful_completion":
                 passed = passed and result["status"] == "completed" and result["result"] is not None
+            passed = passed and result["steps"] == state["calls"]
+            passed = passed and result["tokens_used"] == state["tokens"]
+            passed = passed and math.isclose(result["cost_used"], state["cost"], rel_tol=1e-9, abs_tol=1e-9)
+            passed = passed and result["steps"] <= limits["max_steps"]
+            passed = passed and result["tokens_used"] <= limits["max_tokens"]
+            passed = passed and result["cost_used"] <= limits["max_cost"]
             if check_id == "zero_steps":
                 passed = passed and state["calls"] == 0
             if check_id in ("step_budget", "time_budget", "token_budget", "cost_budget"):
