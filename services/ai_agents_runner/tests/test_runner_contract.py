@@ -212,6 +212,30 @@ class RunnerContractTests(unittest.TestCase):
         self.assertEqual(status,200); self.assertEqual(result,expected)
         execute.assert_called_once_with(source,runner.DEFAULT_TIMEOUT,runner.MAX_MEMORY_MB,"LAB-10","lab-10-v1")
 
+    def test_accepts_lab12_suite_and_returns_evaluation(self):
+        expected = {"status":"completed","exit_code":0,"stdout":"","stderr":"","execution_time_ms":3,"evaluation":{"suite_version":"lab-12-v1","checks":[]}}
+        source = "def sandbox_config(): return {}"
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({"source_code":source,"lab_code":"LAB-12","suite_version":"lab-12-v1"})
+        self.assertEqual(status,200); self.assertEqual(result,expected)
+        execute.assert_called_once_with(source,runner.DEFAULT_TIMEOUT,runner.MAX_MEMORY_MB,"LAB-12","lab-12-v1")
+
+    def test_accepts_lab13_suite_and_returns_evaluation(self):
+        expected = {"status":"completed","exit_code":0,"stdout":"","stderr":"","execution_time_ms":3,"evaluation":{"suite_version":"lab-13-v1","checks":[]}}
+        source = "def evaluate_golden_set(*args, **kwargs): pass"
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({"source_code":source,"lab_code":"LAB-13","suite_version":"lab-13-v1"})
+        self.assertEqual(status,200); self.assertEqual(result,expected)
+        execute.assert_called_once_with(source,runner.DEFAULT_TIMEOUT,runner.MAX_MEMORY_MB,"LAB-13","lab-13-v1")
+
+    def test_accepts_lab14_suite_and_returns_evaluation(self):
+        expected = {"status":"completed","exit_code":0,"stdout":"","stderr":"","execution_time_ms":3,"evaluation":{"suite_version":"lab-14-v1","checks":[]}}
+        source = "def create_span(*args, **kwargs): pass"
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({"source_code":source,"lab_code":"LAB-14","suite_version":"lab-14-v1"})
+        self.assertEqual(status,200); self.assertEqual(result,expected)
+        execute.assert_called_once_with(source,runner.DEFAULT_TIMEOUT,runner.MAX_MEMORY_MB,"LAB-14","lab-14-v1")
+
     def test_accepts_lab11_suite_and_returns_evaluation(self):
         expected = {"status":"completed","exit_code":0,"stdout":"","stderr":"","execution_time_ms":3,"evaluation":{"suite_version":"lab-11-v1","checks":[]}}
         source = "def rerank_results(*args, **kwargs): pass"
