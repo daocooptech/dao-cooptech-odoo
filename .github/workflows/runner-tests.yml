@@ -1,7 +1,9 @@
 name: AI Agents Runner contract tests
 
 on:
-  pull_request:
+  push:
+    branches:
+      - feature/ai-agents-labs
     paths:
       - "services/ai_agents_runner/**"
       - "coop_education/**"
