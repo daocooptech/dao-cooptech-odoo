@@ -33,6 +33,7 @@ TRUSTED_SUITES = {
         'check_ids': (
             'interface', 'unknown_fields', 'required_and_types',
             'business_constraints', 'permissions', 'invalid_never_executes',
+            'valid_observation',
         ),
     },
 }
