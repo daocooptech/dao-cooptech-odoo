@@ -36,6 +36,14 @@ TRUSTED_SUITES = {
             'valid_observation',
         ),
     },
+    'LAB-04': {
+        'version': 'lab-04-v1',
+        'check_ids': (
+            'interface', 'error_classification', 'transient_retry',
+            'permanent_no_retry', 'retry_ceiling', 'idempotent_side_effect',
+            'recovery_rate',
+        ),
+    },
 }
 
 
