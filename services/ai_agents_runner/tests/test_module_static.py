@@ -11,7 +11,7 @@ MODULE = ROOT / "coop_education"
 class LabModuleStaticTests(unittest.TestCase):
     def test_manifest_references_existing_data_files(self):
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "20.0.1.0.13")
+        self.assertEqual(manifest["version"], "20.0.1.0.14")
         for relative in manifest["data"]:
             self.assertTrue((MODULE / relative).is_file(), relative)
 
