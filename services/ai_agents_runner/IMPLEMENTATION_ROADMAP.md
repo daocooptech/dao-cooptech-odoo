@@ -1,0 +1,69 @@
+# AI Agents course — delivery roadmap
+
+This is the execution checklist for the course work. Work is delivered in bounded
+milestones; once a milestone meets its acceptance criteria, move to the next one.
+Do not keep polishing a completed milestone unless a regression or security issue
+blocks release.
+
+## Main plan
+
+| # | Workstream | Status | Exit condition |
+|---|---|---|---|
+| 1 | Audit Odoo version and website_slides interfaces | Done | Target Odoo version and integration points documented and verified |
+| 2 | Course structure and learning design | Done | 14 modules, 20 labs, 6 projects mapped |
+| 3 | Adapt learning materials | Done for initial course content | Course materials and lab briefs loaded |
+| 4 | Integrate course into coop_education | Done, deployed in PR #1 | Course visible in public catalogue; 14 quizzes / 42 questions |
+| 5 | Student labs, submissions, attempts and grading | In progress | Students submit work; each published lab has a trusted acceptance suite; scores and pass state are computed server-side |
+| 6 | Isolated Python Runner | Implemented, not deployed | Runner runs only in dedicated VM with gVisor; end-to-end Odoo → Runner → trusted suite → score test passes |
+| 7 | End-to-end course QA and release | Not started | Fresh install/update, all labs, quiz/progress, permissions, URLs, backup/rollback verified |
+
+## Workstream 5 — bounded milestones
+
+### 5.1 Student workflow and data model — implemented
+- [x] Lab and attempt models, access rules, portal pages and submission history.
+- [x] Submission ownership, attempt limits, source size limits and CSRF protection.
+- [x] Server-side score calculation and detailed acceptance-check results.
+- [x] A successful process exit alone does not award points or mark a lab passed.
+
+### 5.2 Trusted grading framework — in progress
+- [x] Versioned, server-controlled suite registry; student input cannot provide test code.
+- [x] LAB-01 suite with eight deterministic checks.
+- [x] Odoo validates suite response and calculates score.
+- [ ] LAB-02 suite: registered tool routing, typed argument forwarding, observation return, unknown tool rejection, and 9/10 fixture selection.
+- [ ] LAB-03 suite: reject unknown fields, enforce required fields/types/business rules, and prove invalid calls never reach the tool.
+- [ ] LAB-04 suite: classify errors, retry transient failures only, enforce retry ceiling, idempotency, and recovery threshold.
+- [ ] Remaining labs: add suites in curriculum order, grouped by common interfaces; no suite may be enabled until its assignment contract and deterministic tests agree.
+
+**Definition of done for each lab:** assignment states exact student interface; suite runs in sandbox from a fixed allowlist; positive and negative cases are deterministic; Odoo validates every check ID and score; passing all required checks awards the configured points; partial scores follow the declared rubric; a passing process without acceptance checks earns zero.
+
+## Workstream 6 — Runner
+
+- [x] HTTP API, bearer authentication, request allowlist and execution limits.
+- [x] Mandatory gVisor runtime and fail-closed behavior.
+- [x] Network-disabled, read-only, non-root sandbox with resource limits.
+- [x] Odoo cron integration and bounded concurrency.
+- [x] LAB-01 harness invocation contract.
+- [ ] Finish security review of process/output lifecycle and stale-attempt recovery.
+- [ ] Deploy Runner to a separate VPS (not the Odoo host) when available.
+- [ ] Configure private connectivity and secrets outside Git.
+- [ ] Run live gVisor integration tests and verify timeout/output-limit cleanup.
+
+**Infrastructure decision:** until a second VPS is available, do not install Runner on the production Odoo host. Keep implementation and CI work moving without deploying an executor there.
+
+## Workstream 7 — release verification
+
+- [ ] Odoo 20 runtime module update and migration test on a backup/test database.
+- [ ] Verify ASCII course URL and legacy URL behavior.
+- [ ] Student/admin permission matrix and cross-user attempt isolation.
+- [ ] Submit, execute, grade, retry, timeout and failure end-to-end scenarios.
+- [ ] Verify progress, quiz completion and score display.
+- [ ] Backup and rollback rehearsal; then obtain explicit approval before merge/deploy.
+
+## Working rules
+
+1. Work in milestone-sized batches, not endless micro-hardening.
+2. Keep the current Odoo site untouched until explicit release approval.
+3. Do not mark a lab passed from exit code alone.
+4. Do not enable a suite before its assignment contract, tests and Odoo score mapping agree.
+5. After a milestone passes CI, move on; revisit only for a concrete blocker or regression.
+6. Keep CI to one cancellable run per feature-branch update.
