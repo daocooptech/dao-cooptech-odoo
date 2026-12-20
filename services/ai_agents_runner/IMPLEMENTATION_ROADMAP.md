@@ -34,7 +34,21 @@ blocks release.
 - [x] LAB-04 suite: classify errors, retry transient failures only, enforce retry ceiling, idempotency, and recovery threshold.
 - [x] LAB-05 suite: persisted JSON plan, immutable goal, bounded in-progress tasks, completed-result validation, malformed-plan rejection.
 - [x] LAB-06 suite: machine-first validation, critic input boundary, structured findings, two-iteration cap, machine gate.
-- [x] LAB-07 suite: bounded context compaction with preserved decisions/tasks/facts and zero decision loss.\n- [x] LAB-08 suite: completed episodic memory, relevance retrieval, bounded context and step-effect measurement.\n- [x] LAB-09 suite: deterministic document index, source provenance, recall@30 and deletion regression.\n- [x] LAB-10 suite: MCP JSON-RPC initialization, tool discovery, file read and canonical-path boundary checks.\n- [x] LAB-11 suite: reranking, provenance preservation and citation validation.\n- [x] LAB-12 suite: rootless sandbox policy, network/filesystem restrictions and resource limits.\n- [x] LAB-13 suite: golden-set evaluation, Wilson interval and regression gate.\n- [x] LAB-14 suite: trace/run ID propagation, span hierarchy and sensitive-attribute redaction.\n- [x] LAB-15 suite: specialist role routing, supervisor budget, unavailable-role handling and baseline comparison.\n- [x] LAB-16 suite: untrusted-content classification, injection scenarios, tool permissions and confirmation gate.\n- [x] LAB-17 suite: budget stop, prompt-versioned cache and cost-per-success metric.\n- [x] LAB-18 suite: prompt version loading, trace binding, changelog and golden-set release gate.\n- [x] LAB-19 suite: deterministic canary selection, metric thresholds and rollback.\n- [x] LAB-20 suite: 30-case failure taxonomy, diagnostic next steps and conservative unknown classification.\n- [x] All 20 labs now have versioned trusted harnesses; complete integration QA remains.
+- [x] LAB-07 suite: bounded context compaction with preserved decisions/tasks/facts and zero decision loss.
+- [x] LAB-08 suite: completed episodic memory, relevance retrieval, bounded context and step-effect measurement.
+- [x] LAB-09 suite: deterministic document index, source provenance, recall@30 and deletion regression.
+- [x] LAB-10 suite: MCP JSON-RPC initialization, tool discovery, file read and canonical-path boundary checks.
+- [x] LAB-11 suite: reranking, provenance preservation and citation validation.
+- [x] LAB-12 suite: rootless sandbox policy, network/filesystem restrictions and resource limits.
+- [x] LAB-13 suite: golden-set evaluation, Wilson interval and regression gate.
+- [x] LAB-14 suite: trace/run ID propagation, span hierarchy and sensitive-attribute redaction.
+- [x] LAB-15 suite: specialist role routing, supervisor budget, unavailable-role handling and baseline comparison.
+- [x] LAB-16 suite: untrusted-content classification, injection scenarios, tool permissions and confirmation gate.
+- [x] LAB-17 suite: budget stop, prompt-versioned cache and cost-per-success metric.
+- [x] LAB-18 suite: prompt version loading, trace binding, changelog and golden-set release gate.
+- [x] LAB-19 suite: deterministic canary selection, metric thresholds and rollback.
+- [x] LAB-20 suite: 30-case failure taxonomy, diagnostic next steps and conservative unknown classification.
+- [x] All 20 labs now have versioned trusted harnesses; complete integration QA remains.
 
 **Definition of done for each lab:** assignment states exact student interface; suite runs in sandbox from a fixed allowlist; positive and negative cases are deterministic; Odoo validates every check ID and score; passing all required checks awards the configured points; partial scores follow the declared rubric; a passing process without acceptance checks earns zero.
 
