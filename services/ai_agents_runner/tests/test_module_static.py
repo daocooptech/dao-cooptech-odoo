@@ -11,7 +11,7 @@ MODULE = ROOT / "coop_education"
 class LabModuleStaticTests(unittest.TestCase):
     def test_manifest_references_existing_data_files(self):
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "20.0.1.0.6")
+        self.assertEqual(manifest["version"], "20.0.1.0.7")
         for relative in manifest["data"]:
             self.assertTrue((MODULE / relative).is_file(), relative)
 
@@ -96,6 +96,11 @@ class LabModuleStaticTests(unittest.TestCase):
         self.assertIn("attempt.score", template)
         self.assertIn("attempt.checks_passed", template)
         self.assertIn("attempt.evaluation_details", template)
+
+    def test_runner_accepts_only_registered_suite_and_has_harness(self):
+        runner = (ROOT / "services" / "ai_agents_runner" / "runner.py").read_text(encoding="utf-8")
+        self.assertIn('("LAB-01", "lab-01-v1")', runner)
+        self.assertTrue((ROOT / "services" / "ai_agents_runner" / "suites" / "lab_01_harness.py").is_file())
 
     def test_new_lab_xml_is_well_formed(self):
         for relative in (
