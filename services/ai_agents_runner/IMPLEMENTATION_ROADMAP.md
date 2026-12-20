@@ -25,7 +25,7 @@ blocks release.
 - [x] Server-side score calculation and detailed acceptance-check results.
 - [x] A successful process exit alone does not award points or mark a lab passed.
 
-### 5.2 Trusted grading framework — in progress (LAB-01–08 implemented; LAB-09–20 next)
+### 5.2 Trusted grading framework — in progress (LAB-01–11 implemented; LAB-12–20 next)
 - [x] Versioned, server-controlled suite registry; student input cannot provide test code.
 - [x] LAB-01 suite with eight deterministic checks.
 - [x] Odoo validates suite response and calculates score.
@@ -34,7 +34,7 @@ blocks release.
 - [x] LAB-04 suite: classify errors, retry transient failures only, enforce retry ceiling, idempotency, and recovery threshold.
 - [x] LAB-05 suite: persisted JSON plan, immutable goal, bounded in-progress tasks, completed-result validation, malformed-plan rejection.
 - [x] LAB-06 suite: machine-first validation, critic input boundary, structured findings, two-iteration cap, machine gate.
-- [x] LAB-07 suite: bounded context compaction with preserved decisions/tasks/facts and zero decision loss.\n- [x] LAB-08 suite: completed episodic memory, relevance retrieval, bounded context and step-effect measurement.\n- [ ] Remaining labs: add suites in curriculum order, grouped by common interfaces; no suite may be enabled until its assignment contract and deterministic tests agree.
+- [x] LAB-07 suite: bounded context compaction with preserved decisions/tasks/facts and zero decision loss.\n- [x] LAB-08 suite: completed episodic memory, relevance retrieval, bounded context and step-effect measurement.\n- [x] LAB-09 suite: deterministic document index, source provenance, recall@30 and deletion regression.\n- [x] LAB-10 suite: MCP JSON-RPC initialization, tool discovery, file read and canonical-path boundary checks.\n- [x] LAB-11 suite: reranking, provenance preservation and citation validation.\n- [ ] Remaining labs: add suites in curriculum order, grouped by common interfaces; no suite may be enabled until its assignment contract and deterministic tests agree.
 
 **Definition of done for each lab:** assignment states exact student interface; suite runs in sandbox from a fixed allowlist; positive and negative cases are deterministic; Odoo validates every check ID and score; passing all required checks awards the configured points; partial scores follow the declared rubric; a passing process without acceptance checks earns zero.
 
