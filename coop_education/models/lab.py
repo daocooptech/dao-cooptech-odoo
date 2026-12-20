@@ -51,6 +51,7 @@ TRUSTED_SUITES = {
             'single_in_progress', 'completed_has_result', 'invalid_plan_rejected',
         ),
     },
+    'LAB-06': {'version': 'lab-06-v1', 'check_ids': ('interface', 'machine_first', 'critic_context', 'structured_findings', 'iteration_limit', 'machine_gate')},
 }
 
 
