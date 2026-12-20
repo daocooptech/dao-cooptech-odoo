@@ -65,6 +65,32 @@ class RunnerContractTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("error", result)
 
+    def test_rejects_unknown_acceptance_suite(self):
+        status, result = self.post({
+            "source_code": "print(1)", "lab_code": "LAB-99",
+            "suite_version": "unknown",
+        })
+        self.assertEqual(status, 400)
+        self.assertIn("error", result)
+
+    def test_accepts_lab01_suite_and_returns_evaluation(self):
+        expected = {
+            "status": "completed", "exit_code": 0, "stdout": "",
+            "stderr": "", "execution_time_ms": 3,
+            "evaluation": {"suite_version": "lab-01-v1", "checks": []},
+        }
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({
+                "source_code": "def run_agent(*args, **kwargs): pass",
+                "lab_code": "LAB-01", "suite_version": "lab-01-v1",
+            })
+        self.assertEqual(status, 200)
+        self.assertEqual(result, expected)
+        execute.assert_called_once_with(
+            "def run_agent(*args, **kwargs): pass",
+            runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB, "LAB-01", "lab-01-v1",
+        )
+
     def test_accepts_source_only_and_returns_execution_result(self):
         expected = {
             "status": "completed", "exit_code": 0, "stdout": "2\\n",
