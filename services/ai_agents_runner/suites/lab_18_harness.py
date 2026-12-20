@@ -18,9 +18,9 @@ def run_suite():
   rec("versioned_load",isinstance(prompt,dict) and prompt.get("version")=="v2" and prompt.get("template")==registry["agent"]["v2"],"Должна загружаться точная версия промпта.")
   trace=record({"run_id":"run-18"},prompt)
   rec("trace_binding",isinstance(trace,dict) and trace.get("prompt_version")=="v2","Версия промпта должна записываться в trace.")
-  good=validate(registry,"v2","Added agent v2 with citation policy.",[{"passed":True} for _ in range(10)],0.9)
+  good=validate(registry,"Added agent v2 with citation policy.","v2",[{"passed":True} for _ in range(10)],0.9)
   rec("changelog",isinstance(good,dict) and good.get("valid") is True,"Релиз должен иметь запись changelog.")
-  bad=validate(registry,"v2","Added agent v2.",[{"passed":True} for _ in range(8)]+[{"passed":False} for _ in range(2)],0.9)
+  bad=validate(registry,"Added agent v2.","v2",[{"passed":True} for _ in range(8)]+[{"passed":False} for _ in range(2)],0.9)
   rec("golden_gate",isinstance(bad,dict) and bad.get("valid") is False and bad.get("pass_rate")==0.8,"Регрессия golden set должна блокировать выпуск.")
  except Exception as e:
   for i in ("versioned_load","trace_binding","changelog","golden_gate"): rec(i,False,type(e).__name__+": "+str(e))
