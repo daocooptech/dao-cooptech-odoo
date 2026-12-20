@@ -36,7 +36,7 @@ class Lab02SuiteTests(unittest.TestCase):
         with patch.object(suite, "_load_solution", return_value=(select_tool, execute_tool_call)):
             result = suite.run_suite()
         self.assertEqual(result["suite_version"], "lab-02-v1")
-        self.assertEqual(len(result["checks"]), 5)
+        self.assertEqual(len(result["checks"]), 6)
         self.assertTrue(all(check["passed"] for check in result["checks"]), result["checks"])
 
     def test_solution_that_executes_unregistered_tool_fails(self):
