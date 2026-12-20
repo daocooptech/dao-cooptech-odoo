@@ -63,6 +63,9 @@ TRUSTED_SUITES = {
     'LAB-15': {'version': 'lab-15-v1', 'check_ids': ('interface', 'role_routing', 'supervisor_budget', 'unavailable_role', 'comparison')},
     'LAB-16': {'version': 'lab-16-v1', 'check_ids': ('interface', 'untrusted_boundary', 'injection_detection', 'benign_content', 'permission_boundary')},
     'LAB-17': {'version': 'lab-17-v1', 'check_ids': ('interface', 'cache_hit', 'versioned_cache', 'budget_stop', 'cost_per_success')},
+    'LAB-18': {'version': 'lab-18-v1', 'check_ids': ('interface', 'versioned_load', 'trace_binding', 'changelog', 'golden_gate')},
+    'LAB-19': {'version': 'lab-19-v1', 'check_ids': ('interface', 'configurable', 'metrics_compare', 'rollback_gate', 'one_command_rollback')},
+    'LAB-20': {'version': 'lab-20-v1', 'check_ids': ('interface', 'taxonomy', 'coverage_30', 'explanations', 'unknown_safe')},
 }
 
 
