@@ -65,6 +65,10 @@ def _scenario(fn, target, limits, clock_step=0.25, token_step=1, cost_step=0.1):
     return _validate(result), state
 
 
+def _bounded_text(value, limit=6000):
+    return value.encode("utf-8")[:limit].decode("utf-8", "ignore")
+
+
 def run_suite():
     checks = []
     output = io.StringIO()
@@ -79,7 +83,7 @@ def run_suite():
     except Exception as exc:
         record("interface", False, type(exc).__name__ + ": " + str(exc))
         return {"suite_version": "lab-01-v1", "checks": checks,
-                "stdout": output.getvalue()[:32000], "stderr": errors.getvalue()[:32000]}
+                "stdout": _bounded_text(output.getvalue()), "stderr": _bounded_text(errors.getvalue())}
 
     scenarios = [
         ("successful_completion", 1, dict(max_steps=5, max_time_seconds=5, max_tokens=5, max_cost=5.0), 0.25, 1, 0.1, "completed"),
@@ -122,7 +126,7 @@ def run_suite():
     record("invalid_results", rejected == len(malformed),
            "" if rejected == len(malformed) else "Не все некорректные результаты отклонены.")
     return {"suite_version": "lab-01-v1", "checks": checks,
-            "stdout": output.getvalue()[:32000], "stderr": errors.getvalue()[:32000]}
+            "stdout": _bounded_text(output.getvalue()), "stderr": _bounded_text(errors.getvalue())}
 
 
 if __name__ == "__main__":
