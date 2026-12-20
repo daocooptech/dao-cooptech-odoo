@@ -61,14 +61,15 @@ Execution: `POST /v1/execute` with `Authorization: Bearer <token>` and JSON:
 }
 ```
 
-The service returns stdout, stderr, exit code, execution time, and completed /
-failed status. It does **not** grade a lab: automatic grading requires trusted,
-versioned test suites maintained on the Runner host and selected by a
-server-controlled lab identifier. Student input must never contain the tests.
+For ordinary script requests the service returns stdout, stderr, exit code,
+execution time, and completed / failed status. For the allowlisted LAB-01 suite
+it additionally returns the versioned evaluation checks. Odoo validates the
+complete check set and calculates the score itself. Student input never
+contains or selects test code.
 
 ## Current integration status
 
-This service is not yet connected to Odoo and is not deployed. The API only
-executes code; it does not yet run the lab-specific acceptance tests. The
+This service is not yet connected to Odoo and is not deployed. The API supports the allowlisted `LAB-01` / `lab-01-v1` trusted harness
+inside the sandbox. Other labs currently receive execution-only results. The
 first rollout should be on an isolated test VM after an operator provisions
 gVisor and verifies the negative isolation tests.
