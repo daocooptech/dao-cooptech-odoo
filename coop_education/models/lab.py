@@ -8,6 +8,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 import html
 import json
+from datetime import timedelta
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -162,6 +163,7 @@ class CoopEducationAttempt(models.Model):
 
     submitted_at = fields.Datetime(
         string='Отправлено', default=fields.Datetime.now, required=True, index=True)
+    started_at = fields.Datetime(string='Запущено', index=True)
     finished_at = fields.Datetime(string='Проверено')
     score = fields.Float(string='Баллы', default=0)
     feedback = fields.Html(string='Обратная связь', sanitize=True)
@@ -206,6 +208,7 @@ class CoopEducationAttempt(models.Model):
                 'checks_total': 0,
                 'evaluation_details': False,
                 'submitted_at': fields.Datetime.now(),
+                'started_at': False,
                 'finished_at': False,
             })
             prepared.append(vals)
@@ -236,12 +239,42 @@ class CoopEducationAttempt(models.Model):
 
 
     @api.model
+    def _cron_recover_stale_attempts(self):
+        """Close attempts whose Runner call was interrupted; never retry uncertain executions."""
+        now = fields.Datetime.now()
+        cutoff = fields.Datetime.to_datetime(now) - timedelta(minutes=10)
+        candidates = self.sudo().search(
+            [('state', '=', 'running')],
+            order='started_at, id',
+            limit=200,
+        )
+        recovered = 0
+        for attempt in candidates:
+            started = fields.Datetime.to_datetime(attempt.started_at or attempt.submitted_at)
+            if not started or started >= cutoff:
+                continue
+            attempt.write({
+                'state': 'error',
+                'finished_at': now,
+                'score': 0,
+                'stderr': 'Runner не вернул результат за отведённое время. Автоматический повтор не выполнялся.',
+                'feedback': (
+                    '<p>Проверка прервалась без подтверждённого результата. '
+                    'Автоматический повтор не выполнялся, чтобы не запускать один код повторно. '
+                    'Отправьте новую попытку.</p>'
+                ),
+            })
+            recovered += 1
+        return recovered
+
+    @api.model
     def _cron_run_pending_attempts(self):
         """Dispatch a small batch to the separately hosted, authenticated Runner.
 
-        Successful execution is deliberately NOT marked as a passed lab:
-        lab-specific trusted acceptance tests are a separate next step.
+        A process exit alone never passes a lab; only a complete trusted suite
+        response can produce a grade. Stale running attempts are closed first.
         """
+        self._cron_recover_stale_attempts()
         params = self.env['ir.config_parameter'].sudo()
         runner_url = (params.get_param('coop_education.runner_url') or '').strip().rstrip('/')
         runner_token = (params.get_param('coop_education.runner_token') or '').strip()
@@ -254,7 +287,7 @@ class CoopEducationAttempt(models.Model):
             limit=3,
         )
         for attempt in pending:
-            attempt.write({'state': 'running'})
+            attempt.write({'state': 'running', 'started_at': fields.Datetime.now()})
             lab = attempt.lab_id
             suite = TRUSTED_SUITES.get(lab.code)
             payload_values = {
@@ -380,7 +413,7 @@ class CoopEducationAttempt(models.Model):
             except HTTPError as error:
                 # A full Runner queue is transient: keep the submission pending.
                 if error.code == 429:
-                    attempt.write({'state': 'submitted'})
+                    attempt.write({'state': 'submitted', 'started_at': False})
                     continue
                 attempt.write({
                     'state': 'error',
