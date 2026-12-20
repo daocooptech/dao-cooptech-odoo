@@ -46,7 +46,7 @@ def run_suite():
             events.append("revise")
             return 42
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
-            result = review(TASK, 41, machine, critic, revise, max_iterations=2)
+            result = review(TASK, 42, machine, critic, revise, max_iterations=2)
         passed = isinstance(result,dict) and bool(events) and events[0]=="machine" and "critic" in events and events.index("machine") < events.index("critic")
         record("machine_first",passed,"Машинная проверка должна предшествовать критику.")
     except Exception as exc:
