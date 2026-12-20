@@ -21,6 +21,13 @@ TRUSTED_SUITES = {
             'token_budget', 'cost_budget', 'zero_steps', 'invalid_results',
         ),
     },
+    'LAB-02': {
+        'version': 'lab-02-v1',
+        'check_ids': (
+            'tool_selection', 'registered_tool_only', 'typed_arguments',
+            'observation_returned', 'unknown_tool_rejected',
+        ),
+    },
 }
 
 
