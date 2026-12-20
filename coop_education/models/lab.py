@@ -24,7 +24,7 @@ TRUSTED_SUITES = {
     'LAB-02': {
         'version': 'lab-02-v1',
         'check_ids': (
-            'tool_selection', 'registered_tool_only', 'typed_arguments',
+            'interface', 'tool_selection', 'registered_tool_only', 'typed_arguments',
             'observation_returned', 'unknown_tool_rejected',
         ),
     },
