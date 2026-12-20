@@ -311,5 +311,26 @@ class RunnerContractTests(unittest.TestCase):
         execute.assert_called_once_with(source,runner.DEFAULT_TIMEOUT,runner.MAX_MEMORY_MB,"LAB-06","lab-06-v1")
 
 
+    def test_terminate_container_kills_container_and_process(self):
+        process = unittest.mock.Mock()
+        process.poll.return_value = None
+        with patch("runner.Path.read_text", return_value="container-id"), patch("runner.subprocess.run") as run:
+            runner._terminate_container(process, "/tmp/container.cid")
+        run.assert_called_once_with(
+            [runner.DOCKER, "kill", "container-id"],
+            capture_output=True, timeout=3, check=False
+        )
+        process.kill.assert_called_once_with()
+        process.wait.assert_called_once_with(timeout=2)
+
+    def test_terminate_container_handles_missing_cid_file(self):
+        process = unittest.mock.Mock()
+        process.poll.return_value = None
+        with patch("runner.Path.read_text", side_effect=FileNotFoundError), patch("runner.subprocess.run") as run:
+            runner._terminate_container(process, "/tmp/missing.cid")
+        run.assert_not_called()
+        process.kill.assert_called_once_with()
+        process.wait.assert_called_once_with(timeout=2)
+
 if __name__ == "__main__":
     unittest.main()
