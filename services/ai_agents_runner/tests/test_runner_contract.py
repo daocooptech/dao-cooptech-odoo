@@ -188,6 +188,16 @@ class RunnerContractTests(unittest.TestCase):
                 "print(1 + 1)", runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB, None, None
             )
 
+    def test_accepts_lab06_suite_and_returns_evaluation(self):
+        expected = {"status":"completed","exit_code":0,"stdout":"","stderr":"",
+                    "execution_time_ms":3,"evaluation":{"suite_version":"lab-06-v1","checks":[]}}
+        source = "def review_with_reflection(*args, **kwargs): pass"
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({"source_code":source,"lab_code":"LAB-06","suite_version":"lab-06-v1"})
+        self.assertEqual(status,200)
+        self.assertEqual(result,expected)
+        execute.assert_called_once_with(source,runner.DEFAULT_TIMEOUT,runner.MAX_MEMORY_MB,"LAB-06","lab-06-v1")
+
 
 if __name__ == "__main__":
     unittest.main()

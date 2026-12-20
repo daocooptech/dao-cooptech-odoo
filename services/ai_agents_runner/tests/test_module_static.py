@@ -58,6 +58,13 @@ class LabModuleStaticTests(unittest.TestCase):
         self.assertIn('("LAB-05", "lab-05-v1")', runner)
         self.assertTrue((ROOT / "services" / "ai_agents_runner" / "suites" / "lab_05_harness.py").is_file())
 
+    def test_lab06_has_registered_runner_suite(self):
+        model=(MODULE/"models"/"lab.py").read_text(encoding="utf-8")
+        runner=(ROOT/"services"/"ai_agents_runner"/"runner.py").read_text(encoding="utf-8")
+        self.assertIn("'LAB-06':",model)
+        self.assertIn('("LAB-06", "lab-06-v1")',runner)
+        self.assertTrue((ROOT/"services"/"ai_agents_runner"/"suites"/"lab_06_harness.py").is_file())
+
     def test_course_has_ascii_slug_and_upgrade_migration(self):
         course_xml = ET.parse(MODULE / "data" / "ai_agents_course.xml").getroot()
         course = course_xml.find(".//record[@id='course_ai_agents']")
