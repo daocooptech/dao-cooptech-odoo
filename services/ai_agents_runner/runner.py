@@ -3,8 +3,9 @@
 
 This service must run on a dedicated runner VM. It requires Docker's runsc
 (gVisor) runtime and refuses to execute code if that runtime is unavailable.
-It accepts source code only; callers cannot select images, commands, mounts,
-environment variables, or test suites.
+Callers can submit source code and select only a fixed server-side allowlisted
+lab/suite identifier; they cannot supply tests, images, commands, mounts, or
+environment variables.
 """
 import hmac
 import json
@@ -195,7 +196,11 @@ class Handler(BaseHTTPRequestHandler):
         if length < 2 or length > MAX_CODE_BYTES + 1024:
             return self._json(413, {"error": "request_too_large"})
         try:
-            payload = json.loads(self.rfile.read(length))
+            self.connection.settimeout(5)
+            raw_body = self.rfile.read(length)
+            if len(raw_body) != length:
+                raise RequestError(400, "Неполное тело запроса.")
+            payload = json.loads(raw_body)
             allowed = {"source_code", "time_limit_seconds", "memory_limit_mb",
                        "lab_code", "suite_version"}
             if not isinstance(payload, dict) or set(payload) - allowed:
@@ -211,10 +216,14 @@ class Handler(BaseHTTPRequestHandler):
                 raise RequestError(400, "Поле source_code обязательно.")
             if len(source.encode("utf-8")) > MAX_CODE_BYTES:
                 raise RequestError(413, "Исходный код слишком большой.")
-            timeout = int(payload.get("time_limit_seconds", DEFAULT_TIMEOUT))
-            memory = int(payload.get("memory_limit_mb", MAX_MEMORY_MB))
-            if not 1 <= timeout <= MAX_TIMEOUT or not 32 <= memory <= MAX_MEMORY_MB:
-                raise RequestError(400, "Лимиты выполнения вне разрешённого диапазона.")
+            timeout = payload.get("time_limit_seconds", DEFAULT_TIMEOUT)
+            memory = payload.get("memory_limit_mb", MAX_MEMORY_MB)
+            if (
+                type(timeout) is not int or type(memory) is not int
+                or not 1 <= timeout <= MAX_TIMEOUT
+                or not 32 <= memory <= MAX_MEMORY_MB
+            ):
+                raise RequestError(400, "Лимиты выполнения должны быть целыми числами в разрешённом диапазоне.")
             if not EXECUTION_SLOTS.acquire(blocking=False):
                 return self._json(429, {"error": "runner_busy"})
             try:
