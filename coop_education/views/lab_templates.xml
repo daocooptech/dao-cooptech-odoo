@@ -48,7 +48,7 @@
             <form t-att-action="'/my/labs/%s/submit' % lab.id" method="post">
               <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
               <textarea name="source_code" class="form-control font-monospace" rows="18" maxlength="100000" required="required"><t t-esc="lab.starter_code or lab.solution_template or ''"/></textarea>
-              <p class="text-muted small mt-2">Сейчас код только сохраняется в Odoo и не исполняется. После подключения отдельной защищённой среды Runner выполнит решение, проверит его доверенными тестами и начислит баллы. До подключения Runner баллы не начисляются.</p>
+              <p class="text-muted small mt-2">Сейчас код только сохраняется в Odoo и не исполняется. После подключения отдельной защищённой среды Runner решение будет проверено доверенными тестами. Частичные баллы будут начисляться в карму платформы, при повторной сдаче учитывается только улучшение лучшего результата.</p>
               <button type="submit" class="btn btn-primary">Отправить решение</button>
             </form>
           </div>
@@ -65,7 +65,8 @@
               <small class="text-muted"><t t-esc="attempt.submitted_at"/></small>
               <div t-if="attempt.feedback" class="mt-2" t-field="attempt.feedback"/>
               <div t-if="attempt.evaluation_status == 'graded'" class="mt-2">
-                <strong>Баллы: <t t-esc="attempt.score"/> / <t t-esc="attempt.lab_id.points"/></strong>
+                <strong>Баллы за работу: <t t-esc="attempt.score"/> / <t t-esc="attempt.lab_id.points"/></strong>
+                <span t-if="attempt.karma_processed" class="text-success"> · В карму платформы добавлено: <t t-esc="attempt.karma_gain"/></span>
                 <span class="text-muted"> · Проверки: <t t-esc="attempt.checks_passed"/> / <t t-esc="attempt.checks_total"/></span>
                 <div t-if="attempt.evaluation_details" t-field="attempt.evaluation_details" class="mt-2"/>
               </div>
