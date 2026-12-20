@@ -11,7 +11,7 @@ MODULE = ROOT / "coop_education"
 class LabModuleStaticTests(unittest.TestCase):
     def test_manifest_references_existing_data_files(self):
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "20.0.1.0.14")
+        self.assertEqual(manifest["version"], "20.0.1.0.15")
         for relative in manifest["data"]:
             self.assertTrue((MODULE / relative).is_file(), relative)
 
@@ -57,6 +57,15 @@ class LabModuleStaticTests(unittest.TestCase):
         self.assertIn("'LAB-05':", model)
         self.assertIn('("LAB-05", "lab-05-v1")', runner)
         self.assertTrue((ROOT / "services" / "ai_agents_runner" / "suites" / "lab_05_harness.py").is_file())
+
+    def test_lab12_to_lab14_have_registered_runner_suites(self):
+        model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
+        runner = (ROOT / "services" / "ai_agents_runner" / "runner.py").read_text(encoding="utf-8")
+        for code, version in (("LAB-12", "lab-12-v1"), ("LAB-13", "lab-13-v1"), ("LAB-14", "lab-14-v1")):
+            self.assertIn(f"'{code}':", model)
+            self.assertIn(f'("{code}", "{version}")', runner)
+            suite = ROOT / "services" / "ai_agents_runner" / "suites" / f"lab_{code[-2:]}_harness.py"
+            self.assertTrue(suite.is_file())
 
     def test_lab09_to_lab11_have_registered_runner_suites(self):
         model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
