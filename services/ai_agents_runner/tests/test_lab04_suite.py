@@ -48,13 +48,15 @@ class Lab04SuiteTests(unittest.TestCase):
     def test_unbounded_retries_fail_retry_ceiling_check(self):
         def retry_forever(operation, *, max_attempts, retryable_errors, sleep, idempotency_key):
             attempts = 0
-            while True:
+            while attempts < max_attempts + 2:
                 attempts += 1
                 try:
                     return {"status": "success", "attempts": attempts,
                             "error_code": None, "result": operation(idempotency_key)}
                 except Exception:
                     sleep(0.1)
+            return {"status": "failed", "attempts": attempts,
+                    "error_code": "timeout", "result": None}
         with patch.object(suite, "_load_solution", return_value=(classify_error, retry_forever)):
             result = suite.run_suite()
         check = next(item for item in result["checks"] if item["id"] == "retry_ceiling")
