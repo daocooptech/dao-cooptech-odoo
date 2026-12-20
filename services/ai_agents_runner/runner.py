@@ -104,7 +104,7 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
                 ("LAB-05", "lab-05-v1"): "lab_05_harness.py",
                 ("LAB-06", "lab-06-v1"): "lab_06_harness.py",
                 ("LAB-07", "lab-07-v1"): "lab_07_harness.py",
-                ("LAB-08", "lab-08-v1"): "lab_08_harness.py",
+                ("LAB-08", "lab-08-v1"): "lab_08_harness.py",\n                ("LAB-09", "lab-09-v1"): "lab_09_harness.py",\n                ("LAB-10", "lab-10-v1"): "lab_10_harness.py",\n                ("LAB-11", "lab-11-v1"): "lab_11_harness.py",
             }
             harness_name = suite_files.get((lab_code, suite_version))
             if not harness_name:
