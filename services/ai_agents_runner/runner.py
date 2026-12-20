@@ -221,7 +221,7 @@ class Handler(BaseHTTPRequestHandler):
             if lab_code is not None and (lab_code, suite_version) not in {
                 ("LAB-01", "lab-01-v1"), ("LAB-02", "lab-02-v1"),
                 ("LAB-03", "lab-03-v1"), ("LAB-04", "lab-04-v1"),
-                ("LAB-05", "lab-05-v1")
+                ("LAB-05", "lab-05-v1"), ("LAB-06", "lab-06-v1")
             }:
                 raise RequestError(400, "Неизвестный набор приёмочных тестов.")
             source = payload.get("source_code")
