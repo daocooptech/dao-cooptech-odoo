@@ -1,4 +1,5 @@
 name: AI Agents Runner contract tests
+# Keep contract tests runnable on each integration update.
 
 on:
   push:
