@@ -16,9 +16,9 @@
     'author': 'ДАО КООПТЕХ',
     'website': 'https://daocooptech.ru',
     'category': 'Cooperative',
-    'version': '20.0.1.0.19',
+    'version': '20.0.1.0.20',
     'license': 'LGPL-3',
-    'depends': ['website_slides', 'coop_base', 'coop_theme'],
+    'depends': ['website_slides', 'gamification', 'coop_base', 'coop_theme'],
     'data': [
         'security/ir.access.csv',
         'data/ai_agents_course.xml',
