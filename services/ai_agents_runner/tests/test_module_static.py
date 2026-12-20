@@ -58,6 +58,15 @@ class LabModuleStaticTests(unittest.TestCase):
         self.assertIn('("LAB-05", "lab-05-v1")', runner)
         self.assertTrue((ROOT / "services" / "ai_agents_runner" / "suites" / "lab_05_harness.py").is_file())
 
+    def test_lab09_to_lab11_have_registered_runner_suites(self):
+        model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
+        runner = (ROOT / "services" / "ai_agents_runner" / "runner.py").read_text(encoding="utf-8")
+        for code, version in (("LAB-09", "lab-09-v1"), ("LAB-10", "lab-10-v1"), ("LAB-11", "lab-11-v1")):
+            self.assertIn(f"'{code}':", model)
+            self.assertIn(f'("{code}", "{version}")', runner)
+            suite = ROOT / "services" / "ai_agents_runner" / "suites" / f"lab_{code[-2:]}_harness.py"
+            self.assertTrue(suite.is_file())
+
     def test_lab07_and_lab08_have_registered_runner_suites(self):
         model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
         runner = (ROOT / "services" / "ai_agents_runner" / "runner.py").read_text(encoding="utf-8")
