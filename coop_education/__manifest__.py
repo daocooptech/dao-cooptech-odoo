@@ -16,12 +16,11 @@
     'author': 'ДАО КООПТЕХ',
     'website': 'https://daocooptech.ru',
     'category': 'Cooperative',
-    'version': '20.0.1.0.18',
+    'version': '20.0.1.0.19',
     'license': 'LGPL-3',
     'depends': ['website_slides', 'coop_base', 'coop_theme'],
     'data': [
         'security/ir.access.csv',
-        'security/lab_rules.xml',
         'data/ai_agents_course.xml',
         'data/ai_agents_labs.xml',
         'data/lab_runner_cron.xml',
