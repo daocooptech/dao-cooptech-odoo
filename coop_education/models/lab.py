@@ -54,6 +54,9 @@ TRUSTED_SUITES = {
     'LAB-06': {'version': 'lab-06-v1', 'check_ids': ('interface', 'machine_first', 'critic_context', 'structured_findings', 'iteration_limit', 'machine_gate')},
     'LAB-07': {'version': 'lab-07-v1', 'check_ids': ('interface', 'preserve_state', 'budget', 'decision_loss', 'no_unneeded_compaction')},
     'LAB-08': {'version': 'lab-08-v1', 'check_ids': ('interface', 'completed_only', 'relevance', 'bounded_context', 'step_effect')},
+    'LAB-09': {'version': 'lab-09-v1', 'check_ids': ('interface', 'repeatable', 'provenance', 'recall', 'deletion_effect')},
+    'LAB-10': {'version': 'lab-10-v1', 'check_ids': ('interface', 'two_clients', 'tools_list', 'allowed_read', 'path_traversal')},
+    'LAB-11': {'version': 'lab-11-v1', 'check_ids': ('interface', 'ranking', 'provenance', 'citation_required', 'citation_source')},
 }
 
 
