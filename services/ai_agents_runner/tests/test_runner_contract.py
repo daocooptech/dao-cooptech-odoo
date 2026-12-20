@@ -188,6 +188,22 @@ class RunnerContractTests(unittest.TestCase):
                 "print(1 + 1)", runner.DEFAULT_TIMEOUT, runner.MAX_MEMORY_MB, None, None
             )
 
+    def test_accepts_lab07_suite_and_returns_evaluation(self):
+        expected = {"status":"completed","exit_code":0,"stdout":"","stderr":"","execution_time_ms":3,"evaluation":{"suite_version":"lab-07-v1","checks":[]}}
+        source = "def compact_context(*args, **kwargs): pass"
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({"source_code":source,"lab_code":"LAB-07","suite_version":"lab-07-v1"})
+        self.assertEqual(status,200); self.assertEqual(result,expected)
+        execute.assert_called_once_with(source,runner.DEFAULT_TIMEOUT,runner.MAX_MEMORY_MB,"LAB-07","lab-07-v1")
+
+    def test_accepts_lab08_suite_and_returns_evaluation(self):
+        expected = {"status":"completed","exit_code":0,"stdout":"","stderr":"","execution_time_ms":3,"evaluation":{"suite_version":"lab-08-v1","checks":[]}}
+        source = "def save_episode(*args, **kwargs): pass"
+        with patch("runner.execute_python", return_value=expected) as execute:
+            status, result = self.post({"source_code":source,"lab_code":"LAB-08","suite_version":"lab-08-v1"})
+        self.assertEqual(status,200); self.assertEqual(result,expected)
+        execute.assert_called_once_with(source,runner.DEFAULT_TIMEOUT,runner.MAX_MEMORY_MB,"LAB-08","lab-08-v1")
+
     def test_accepts_lab06_suite_and_returns_evaluation(self):
         expected = {"status":"completed","exit_code":0,"stdout":"","stderr":"",
                     "execution_time_ms":3,"evaluation":{"suite_version":"lab-06-v1","checks":[]}}
