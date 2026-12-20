@@ -60,6 +60,9 @@ TRUSTED_SUITES = {
     'LAB-12': {'version': 'lab-12-v1', 'check_ids': ('interface', 'non_root', 'isolation', 'resource_limits', 'unsafe_report_rejected')},
     'LAB-13': {'version': 'lab-13-v1', 'check_ids': ('interface', 'unique_cases', 'pass_rate', 'wilson_interval', 'regression_gate')},
     'LAB-14': {'version': 'lab-14-v1', 'check_ids': ('interface', 'run_id', 'trace_link', 'redaction', 'span_ids')},
+    'LAB-15': {'version': 'lab-15-v1', 'check_ids': ('interface', 'role_routing', 'supervisor_budget', 'unavailable_role', 'comparison')},
+    'LAB-16': {'version': 'lab-16-v1', 'check_ids': ('interface', 'untrusted_boundary', 'injection_detection', 'benign_content', 'permission_boundary')},
+    'LAB-17': {'version': 'lab-17-v1', 'check_ids': ('interface', 'cache_hit', 'versioned_cache', 'budget_stop', 'cost_per_success')},
 }
 
 
