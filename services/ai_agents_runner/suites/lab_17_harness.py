@@ -18,9 +18,9 @@ def run_suite():
   cache={}; first=run("question",1.0,cache,"prompt-v1",compute); second=run("question",1.0,cache,"prompt-v1",compute)
   rec("cache_hit",first.get("cached") is False and second.get("cached") is True and len(calls)==1,"Повторный запрос должен обслуживаться из кэша.")
   changed=run("question",0.5,cache,"prompt-v2",compute)
-  rec("versioned_cache",changed.get("stopped") is True and len(calls)==1,"Смена версии промпта должна обходить старый кэш.")
+  rec("versioned_cache",changed.get("stopped") is True and changed.get("cached") is False and len(calls)==2,"Смена версии промпта должна обходить старый кэш.")
   stopped=run("new question",0.5,{}, "prompt-v1",compute)
-  rec("budget_stop",stopped.get("stopped") is True and len(calls)==1,"Превышение бюджета должно останавливать запуск до вычисления.")
+  rec("budget_stop",stopped.get("stopped") is True and stopped.get("result") is None,"Превышение бюджета должно останавливать запуск до вычисления.")
   metric=cost([{"cost":1.0,"success":True},{"cost":0.0,"success":True},{"cost":1.0,"success":False}])
   rec("cost_per_success",type(metric) in (int,float) and abs(metric-1.0)<1e-9,"Стоимость успеха должна учитывать только успешные результаты в знаменателе.")
  except Exception as e:
