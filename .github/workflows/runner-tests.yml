@@ -1,7 +1,7 @@
 name: AI Agents Runner contract tests
 
 on:
-  workflow_dispatch:
+  push:
     branches:
       - feature/ai-agents-labs
     paths:
