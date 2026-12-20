@@ -12,7 +12,7 @@ MODULE = ROOT / "coop_education"
 class LabModuleStaticTests(unittest.TestCase):
     def test_manifest_references_existing_data_files(self):
         manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "20.0.1.0.19")
+        self.assertEqual(manifest["version"], "20.0.1.0.20")
         for relative in manifest["data"]:
             self.assertTrue((MODULE / relative).is_file(), relative)
 
@@ -186,6 +186,27 @@ class LabModuleStaticTests(unittest.TestCase):
         ):
             with self.subTest(required=required):
                 self.assertIn(required, model)
+
+    def test_lab_grades_credit_only_best_score_delta_as_platform_karma(self):
+        model = (MODULE / "models" / "lab.py").read_text(encoding="utf-8")
+        manifest = ast.literal_eval((MODULE / "__manifest__.py").read_text(encoding="utf-8"))
+        self.assertIn("from . import karma", (MODULE / "models" / "__init__.py").read_text(encoding="utf-8"))
+        self.assertIn("gamification", manifest["depends"])
+        for required in (
+            "def _award_lab_karma(self, score):",
+            "FOR UPDATE",
+            "MAX(score)",
+            "evaluation_status = 'graded'",
+            "current_points - previous_points",
+            "source=self",
+            "'karma_processed': True",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, model)
+        karma_model = (MODULE / "models" / "karma.py").read_text(encoding="utf-8")
+        self.assertIn("coop.education.attempt", karma_model)
+        template = (MODULE / "views" / "lab_templates.xml").read_text(encoding="utf-8")
+        self.assertIn("attempt.karma_gain", template)
 
     def test_student_portal_displays_points_and_test_breakdown(self):
         template = (MODULE / "views" / "lab_templates.xml").read_text(encoding="utf-8")

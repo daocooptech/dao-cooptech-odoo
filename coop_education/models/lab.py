@@ -176,6 +176,8 @@ class CoopEducationAttempt(models.Model):
         ('graded', 'Оценено'),
         ('not_available', 'Набор тестов пока не подключён'),
     ], string='Статус оценки', default='pending', required=True, index=True)
+    karma_processed = fields.Boolean(string='Баллы платформы начислены', default=False, readonly=True, copy=False, index=True)
+    karma_gain = fields.Integer(string='Начислено баллов платформы', default=0, readonly=True, copy=False)
     checks_passed = fields.Integer(string='Пройдено проверок', default=0)
     checks_total = fields.Integer(string='Всего проверок', default=0)
     evaluation_details = fields.Html(string='Результаты проверок', sanitize=True)
@@ -204,6 +206,8 @@ class CoopEducationAttempt(models.Model):
                 'execution_time_ms': 0,
                 'runner_job_id': False,
                 'evaluation_status': 'pending',
+                'karma_processed': False,
+                'karma_gain': 0,
                 'checks_passed': 0,
                 'checks_total': 0,
                 'evaluation_details': False,
@@ -397,8 +401,11 @@ class CoopEducationAttempt(models.Model):
                         )
                         for check_id in expected_ids
                     )
+                    karma_gain = attempt._award_lab_karma(awarded)
                     write_values.update({
                         'state': 'passed' if all_passed else 'failed',
+                        'karma_processed': True,
+                        'karma_gain': karma_gain,
                         'score': awarded,
                         'evaluation_status': 'graded',
                         'checks_passed': passed_count,
@@ -443,6 +450,55 @@ class CoopEducationAttempt(models.Model):
             if len((attempt.source_code or '').encode('utf-8')) > 100_000:
                 raise ValidationError(
                     _('Решение слишком большое: максимум 100 000 байт.'))
+
+    def _award_lab_karma(self, score):
+        """Credit only an improvement over the student's previous best lab score.
+
+        The lab row serializes awards for the same student/lab. The attempt row
+        makes the operation idempotent if the grading path is ever re-entered.
+        Karma and the attempt grade are written in the same database transaction.
+        """
+        self.ensure_one()
+        self.env.cr.execute(
+            "SELECT id FROM coop_education_lab WHERE id = %s FOR UPDATE",
+            [self.lab_id.id],
+        )
+        self.env.cr.execute(
+            "SELECT id FROM coop_education_attempt WHERE id = %s FOR UPDATE",
+            [self.id],
+        )
+        self.invalidate_recordset(['karma_processed', 'karma_gain'])
+        if self.karma_processed:
+            return self.karma_gain
+
+        self.env.cr.execute(
+            """
+            SELECT COALESCE(MAX(score), 0)
+              FROM coop_education_attempt
+             WHERE lab_id = %s
+               AND user_id = %s
+               AND evaluation_status = 'graded'
+               AND id != %s
+            """,
+            [self.lab_id.id, self.user_id.id, self.id],
+        )
+        previous_best = self.env.cr.fetchone()[0] or 0
+        # Odoo's standard gamification karma is an integer. Round cumulative
+        # best scores, then credit only the positive difference.
+        current_points = int(float(score) + 0.5)
+        previous_points = int(float(previous_best) + 0.5)
+        gain = max(0, current_points - previous_points)
+        if gain:
+            self.user_id._add_karma(
+                gain,
+                source=self,
+                reason=_('Laboratory achievement'),
+            )
+        self.write({
+            'karma_processed': True,
+            'karma_gain': gain,
+        })
+        return gain
 
     @api.constrains('lab_id', 'score')
     def _check_score_limit(self):
