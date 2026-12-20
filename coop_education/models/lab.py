@@ -212,13 +212,17 @@ class CoopEducationAttempt(models.Model):
             attempt.write({'state': 'running'})
             lab = attempt.lab_id
             suite = TRUSTED_SUITES.get(lab.code)
-            payload = json.dumps({
+            payload_values = {
                 'source_code': attempt.source_code,
-                'lab_code': lab.code,
-                'suite_version': suite['version'] if suite else None,
                 'time_limit_seconds': min(max(lab.time_limit_seconds, 1), 15),
                 'memory_limit_mb': min(max(lab.memory_limit_mb, 32), 128),
-            }).encode('utf-8')
+            }
+            if suite:
+                payload_values.update({
+                    'lab_code': lab.code,
+                    'suite_version': suite['version'],
+                })
+            payload = json.dumps(payload_values).encode('utf-8')
             request = Request(
                 runner_url + '/v1/execute',
                 data=payload,
