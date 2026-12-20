@@ -102,7 +102,9 @@ def execute_python(source, timeout_seconds=DEFAULT_TIMEOUT, memory_mb=MAX_MEMORY
                 ("LAB-03", "lab-03-v1"): "lab_03_harness.py",
                 ("LAB-04", "lab-04-v1"): "lab_04_harness.py",
                 ("LAB-05", "lab-05-v1"): "lab_05_harness.py",
-                ("LAB-06", "lab-06-v1"): "lab_06_harness.py",\n                ("LAB-07", "lab-07-v1"): "lab_07_harness.py",\n                ("LAB-08", "lab-08-v1"): "lab_08_harness.py",
+                ("LAB-06", "lab-06-v1"): "lab_06_harness.py",
+                ("LAB-07", "lab-07-v1"): "lab_07_harness.py",
+                ("LAB-08", "lab-08-v1"): "lab_08_harness.py",
             }
             harness_name = suite_files.get((lab_code, suite_version))
             if not harness_name:
@@ -221,7 +223,8 @@ class Handler(BaseHTTPRequestHandler):
             if lab_code is not None and (lab_code, suite_version) not in {
                 ("LAB-01", "lab-01-v1"), ("LAB-02", "lab-02-v1"),
                 ("LAB-03", "lab-03-v1"), ("LAB-04", "lab-04-v1"),
-                ("LAB-05", "lab-05-v1"), ("LAB-06", "lab-06-v1"),\n                ("LAB-07", "lab-07-v1"), ("LAB-08", "lab-08-v1")
+                ("LAB-05", "lab-05-v1"), ("LAB-06", "lab-06-v1"),
+                ("LAB-07", "lab-07-v1"), ("LAB-08", "lab-08-v1")
             }:
                 raise RequestError(400, "Неизвестный набор приёмочных тестов.")
             source = payload.get("source_code")
