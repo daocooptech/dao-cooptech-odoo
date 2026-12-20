@@ -6,14 +6,9 @@ on:
       - "services/ai_agents_runner/**"
       - "coop_education/**"
       - ".github/workflows/runner-tests.yml"
-  push:
-    branches:
-      - main
-      - feature/ai-agents-labs
-    paths:
-      - "services/ai_agents_runner/**"
-      - "coop_education/**"
-      - ".github/workflows/runner-tests.yml"
+concurrency:
+  group: runner-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   runner-contract:
